@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use autoGSA, please cite the paper below."
+title: "autoGSA: agent skill for active-learning surrogate-based global sensitivity analysis"
+type: software
+license: MIT
+repository-code: "https://github.com/Hugo-build/autoGSA"
+authors:
+  - family-names: Ma
+    given-names: Yu
+  - family-names: Li
+    given-names: Lin
+  - family-names: Xing
+    given-names: Yihan
+preferred-citation:
+  type: article
+  title: "Human-AI-in-the-loop global sensitivity analysis framework for marine engineering systems"
+  authors:
+    - family-names: Ma
+      given-names: Yu
+    - family-names: Li
+      given-names: Lin
+    - family-names: Xing
+      given-names: Yihan
+  journal: "Journal of Physics: Conference Series"
+  volume: 3355
+  start: "012007"
+  year: 2026
+  doi: "10.1088/1742-6596/3355/1/012007"
+  conference:
+    name: "5th Conference of Computational Methods and Ocean Technology (COTech 2026)"

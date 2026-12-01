@@ -87,6 +87,28 @@ closest case study's settings, runs the study, checks it, writes the interpretat
 
 Inputs may be uniform, lognormal (arithmetic mean and CoV) or normal, and are assumed independent.
 
+## Citation
+
+If you use autoGSA in your work, please cite:
+
+> Ma Y, Li L and Xing Y 2026 Human-AI-in-the-loop global sensitivity analysis framework for marine
+> engineering systems. *J. Phys.: Conf. Ser.* **3355** 012007.
+> [doi:10.1088/1742-6596/3355/1/012007](https://doi.org/10.1088/1742-6596/3355/1/012007)
+
+```bibtex
+@article{ma2026hail_gsa,
+  author  = {Ma, Yu and Li, Lin and Xing, Yihan},
+  title   = {Human-AI-in-the-loop global sensitivity analysis framework for marine engineering systems},
+  journal = {Journal of Physics: Conference Series},
+  volume  = {3355},
+  pages   = {012007},
+  year    = {2026},
+  doi     = {10.1088/1742-6596/3355/1/012007}
+}
+```
+
+GitHub's "Cite this repository" button uses the same reference, from [`CITATION.cff`](CITATION.cff).
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
