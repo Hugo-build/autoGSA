@@ -86,3 +86,7 @@ closest case study's settings, runs the study, checks it, writes the interpretat
   reference, and unit tests.
 
 Inputs may be uniform, lognormal (arithmetic mean and CoV) or normal, and are assumed independent.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

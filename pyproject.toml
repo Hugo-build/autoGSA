@@ -3,6 +3,7 @@ name = "autogsa"
 version = "0.1.0"
 description = "Agent skill for active-learning surrogate-based global sensitivity analysis (Kriging + Sobol indices)"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=2.0",
