@@ -1,6 +1,8 @@
 # autoGSA
 
-![](./asset/HAIL_flowChart.png)
+<p align="center">
+  <img src="asset/HAIL_flowChart.png" alt="Human-AI-in-the-loop GSA framework" width="420">
+</p>
 
 An agent skill for **active-learning surrogate-based global sensitivity analysis (GSA)**.
 It lets an LLM coding agent take a simulator and a set of uncertain inputs, and return a
@@ -19,7 +21,9 @@ held-out test set → R², MAE, RMSE      Sobol checkpoints → stability      f
 reference check (analytical / direct Monte Carlo) → agent-written interpretation → report.html
 ```
 
-![](asset/flowChart_sgsa.png)
+<p align="center">
+  <img src="asset/flowChart_sgsa.png" alt="Surrogate-based GSA workflow" width="640">
+</p>
 
 ## What's inside
 
