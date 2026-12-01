@@ -1,0 +1,27 @@
+{
+  "run_id": "2026-12-01T154124Z-72cd511e",
+  "overview": "Active-learning Kriging GSA of the ten-bar truss tip displacement with 75 FE evaluations (16 Latin-hypercube + 59 variance-impact-distance acquisitions). The surrogate is almost exact on held-out data (R² 0.99998), and every Sobol index matches the direct Monte Carlo reference (524288 FE solves) within 0.0012. The tip load P2 and the horizontal-member area A_h dominate; the vertical-member area A_v has no practical influence.",
+  "assumptions": [
+    "Linear-elastic, small-displacement pin-jointed truss. Members are grouped into three area variables; E is common to all members; loads P2 and P4 act downwards at nodes 2 and 4 and are independent.",
+    "Quantity of interest: downward displacement of node 2 in mm (nominal 33.36 mm at 30 in², 68.9 GPa, 444.8 kN)."
+  ],
+  "implementation": [
+    "Batched direct-stiffness solver for 8 free degrees of freedom; model checks confirm equilibrium, work = strain energy, linearity in load and the 1/E scaling.",
+    "Settings follow the paper's Table 4, Case II: α_II = [σ² + 2|μ − μ̄|σ]·d(x, X), n_init = 16, N_max = 75, pool 7000, checkpoint every 6, 1000 held-out test points. The reference uses 65536 base samples of the FE model directly."
+  ],
+  "analysis": [
+    "Ranking by total effect: P2 (ST 0.348, CI 0.341–0.357), A_h (0.315, 0.308–0.322), E (0.162, 0.158–0.166), A_d (0.135, 0.132–0.138), P4 (0.045, 0.044–0.046), A_v (0.0002). The reference ranking is the same: 0.349, 0.314, 0.162, 0.135, 0.045, 0.0002.",
+    "S1 ≈ ST for every input and 1 − ΣS1 = 0.005 (CI −0.017 to 0.026), so the response is almost additive over these ±5–20% input ranges. The displacement is a smooth, nearly multiplicative function (∝ P/(E·A)) with small coefficients of variation.",
+    "A_v is practically inactive (ST 0.0002). The GP learned a length-scale of 572 for A_v, against 16–52 for the other inputs. The vertical members carry force, but their stretching contributes little to the node-2 vertical displacement compared with the horizontal and diagonal members.",
+    "Held-out accuracy is R² 0.996 already with the 16 initial samples and 0.99998 at 75 (MAE 0.016 mm, RMSE 0.021 mm on a ~33 mm response). The checkpoint changes fall below 0.001 from 52 samples onward, so the budget could have stopped near 50.",
+    "Maximum index error against the Monte Carlo reference is 0.0011, far inside the 0.05 tolerance. Five of six reference values lie inside the surrogate bootstrap intervals; A_v differs by less than 1e-4.",
+    "Compared with the paper's Figure 9, the ranking differs (paper: A_h > A_d ≈ P2 > E > P4 > A_v). The paper does not state which displacement or stress it used, and its Table 3 describes a single shared load. The numbers here belong to the stated model and are verified against its own direct Monte Carlo reference."
+  ],
+  "warnings": [
+    "Linear-elastic small-displacement model with no buckling, yielding or stress limit, so the ranking applies only to tip displacement within these input ranges.",
+    "31 optimiser convergence warnings were raised, mostly because the A_v length-scale approaches its upper bound. This shows that input is inactive; it is not a fitting failure."
+  ],
+  "next_actions": [
+    "Add member stress (max |σ_i|) as a second quantity of interest to obtain a Sobol index matrix, as in the paper's Table 1. Note that E cancels from stresses in this statically indeterminate truss only when E is common to all members."
+  ]
+}

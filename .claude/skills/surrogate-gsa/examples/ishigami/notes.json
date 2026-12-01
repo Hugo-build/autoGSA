@@ -1,0 +1,27 @@
+{
+  "run_id": "2026-12-01T154106Z-2954ee8b",
+  "overview": "Active-learning Kriging GSA of the Ishigami function with 150 model evaluations (10 Latin-hypercube + 140 maximum-variance acquisitions). The surrogate reproduces the analytical total-effect ranking x1 > x2 > x3 and the zero first-order effect of x3. Largest index error is 0.071 (x2 first-order), within the 0.10 tolerance; held-out R² is 0.932.",
+  "assumptions": [
+    "y = sin x1 + 7 sin² x2 + 0.1 x3⁴ sin x1 with independent x_i ~ U(−π, π).",
+    "Reference indices are the closed-form Ishigami values (S1 = 0.3139, 0.4424, 0; ST = 0.5576, 0.4424, 0.2437)."
+  ],
+  "implementation": [
+    "Settings follow the paper's Table 4, Case I: Matérn 5/2 ARD GPR on unit-hypercube inputs, standardised y, α_I = σ(x), n_init = 10, N_max = 150, pool 6000, checkpoint every 5, 2000 held-out test points.",
+    "Final Sobol indices use 16384 base samples (81920 surrogate evaluations) on a scrambled Sobol QMC pick-freeze design with 200 paired-row bootstrap resamples."
+  ],
+  "analysis": [
+    "Ranking by total effect: x1 (ST 0.625, 95% CI 0.604–0.644), x2 (0.390, 0.381–0.399), x3 (0.255, 0.248–0.260). This matches the analytical order 0.558 > 0.442 > 0.244.",
+    "First-order effects: x1 0.371, x2 0.371, x3 0.0005 (CI −0.010 to 0.012). The surrogate correctly finds that x3 acts only through its interaction with x1 (ST − S1 ≈ 0.25), but it under-resolves the 7 sin² x2 term (S1 0.371 vs 0.442) and shifts that variance to x1 (0.371 vs 0.314). The S1 values of x1 and x2 come out nearly equal, so their first-order order is not resolved.",
+    "Aggregate interaction share 1 − ΣS1 = 0.258 (CI 0.231–0.284) against the exact 0.244.",
+    "The learning curve is not monotone. R² stays below 0.45 until about 95 samples while the GP length-scales settle, then rises sharply to 0.79 at 100 and 0.932 at 150 (MAE 0.73, RMSE 0.96). This matches the behaviour reported in the paper (R² 0.930).",
+    "Over the last five checkpoints the maximum index change is 0.004–0.023, so the ranking is stable. A change of 0.009 at the last checkpoint and R² still rising show the surrogate has not fully converged at N_max = 150.",
+    "The bootstrap intervals cover only Monte Carlo error on the surrogate, not surrogate error, so they do not contain the exact values for x1 and x2. Use the reference comparison, not the CI, to judge accuracy."
+  ],
+  "warnings": [
+    "Surrogate bias, not sampling noise, dominates the index error. Report the analytical comparison together with the bootstrap intervals.",
+    "R² 0.93 means about 7% of output variance is not captured. A larger budget, or a domain-aware acquisition, is needed for first-order indices to better than about 0.05."
+  ],
+  "next_actions": [
+    "If tighter first-order indices are required, extend the budget to 200–250 samples and stop once the checkpoint change stays below 0.01 for three consecutive checkpoints."
+  ]
+}

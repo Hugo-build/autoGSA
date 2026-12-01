@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ishigami GSA report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F8F8F6;--panel:#FFFFFF;--ink:#171A1D;--mist:#5F656D;--mist-weak:#8A9097;--line:#E4E6E5;
+--accent:#234F7D;--accent-weak:rgba(35,79,125,.10);--sur:#2F6DB0;--ref:#C2603A;--good:#2E7550;--bad:#B3261E;
+--radius:4px;--sans:'Manrope',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151617;--panel:#1C1D1F;--ink:#ECEDEE;
+--mist:#A4A9AF;--mist-weak:#7D838A;--line:#2C2E31;--accent:#8DB4E2;--accent-weak:rgba(141,180,226,.12);
+--sur:#5B93D6;--ref:#D0663E;--good:#6FC596;--bad:#F2877F}}
+:root[data-theme="dark"]{--paper:#151617;--panel:#1C1D1F;--ink:#ECEDEE;--mist:#A4A9AF;--mist-weak:#7D838A;--line:#2C2E31;
+--accent:#8DB4E2;--accent-weak:rgba(141,180,226,.12);--sur:#5B93D6;--ref:#D0663E;--good:#6FC596;--bad:#F2877F}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:400;letter-spacing:-.01em;margin:0}p{margin:0 0 1em;max-width:72ch}a{color:var(--accent)}
+header.masthead{padding:48px 0 0;border-bottom:1px solid var(--line)}
+.wrap{max-width:1400px;margin:0 auto}.mast-inner{max-width:960px;padding:0 40px}
+.kicker{font-size:13px;color:var(--mist);margin:0 0 12px}
+.masthead h1{font-size:clamp(26px,4vw,40px);font-weight:300;margin-bottom:12px}
+.lede{color:var(--mist);font-size:16px;max-width:70ch}
+.run-meta{list-style:none;display:flex;flex-wrap:wrap;gap:20px 40px;margin:24px 0 0;padding:0}
+.run-meta li{display:flex;flex-direction:column;gap:2px}.run-meta .k{font-size:12px;color:var(--mist-weak)}
+.run-meta .v{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.metric-strip{display:grid;grid-template-columns:repeat(5,1fr);margin-top:32px;border-top:1px solid var(--line)}
+.metric{padding:20px 28px;border-right:1px solid var(--line)}.metric:last-child{border-right:none}
+.metric .value{font-family:var(--mono);font-size:22px;color:var(--accent)}
+.metric .label{font-size:12px;color:var(--mist);margin-top:4px}
+.status-validated .value,.status-completed .value{color:var(--good)}.status-needs_review .value,.status-failed .value{color:var(--bad)}
+.layout{display:flex;align-items:flex-start;max-width:1400px;margin:0 auto}
+.sidenav{position:sticky;top:0;width:240px;flex-shrink:0;padding:36px 20px;height:100vh;overflow-y:auto}
+.nav-item{display:flex;gap:10px;align-items:baseline;font-size:14px;color:var(--mist);padding:9px 0 9px 14px;
+border-left:2px solid transparent;text-decoration:none}.nav-item:hover{color:var(--ink);border-left-color:var(--line)}
+.nav-num{font-family:var(--mono);font-size:12px;color:var(--mist-weak)}
+main{flex:1;min-width:0;padding:36px 40px 100px;border-left:1px solid var(--line)}
+.report-section{max-width:1000px;margin-bottom:80px;scroll-margin-top:20px}
+.report-section h2{font-size:22px;display:flex;gap:14px;align-items:baseline;margin-bottom:14px}
+.report-section h3{font-size:15px;font-weight:600;margin:28px 0 8px}
+.sec-num{font-family:var(--mono);font-size:14px;color:var(--mist-weak)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-top:20px}
+.panel-head{padding:16px 20px 0;font-size:14px;font-weight:600}
+.panel-sub{padding:2px 20px 0;font-size:12px;color:var(--mist)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+thead th{text-align:left;font-family:var(--sans);font-weight:600;font-size:12px;color:var(--mist);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}tbody tr:last-child td{border-bottom:none}
+td.num{text-align:right}th.num{text-align:right}
+.pass{color:var(--good)}.fail{color:var(--bad)}
+.grid3>*,.grid2>*{min-width:0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.mini-chart,.bar-chart{display:block;width:100%;height:auto;padding:8px 8px 10px}
+svg .grid{stroke:var(--line);stroke-width:1}svg .axis{stroke:var(--mist-weak);stroke-width:1}
+svg .tick,svg .axis-label{fill:var(--mist);font-size:11px;font-family:var(--mono)}
+svg .cat{fill:var(--ink);font-size:13px;font-family:var(--mono)}svg .val{fill:var(--mist);font-size:11px;font-family:var(--mono)}
+svg .series{fill:none;stroke:var(--sur);stroke-width:2;stroke-linejoin:round}
+svg .end-dot{fill:var(--sur);stroke:var(--panel);stroke-width:2}svg .hit{fill:transparent}svg .hit:hover{fill:var(--sur);fill-opacity:.35}
+svg .m-sur{fill:var(--sur)}svg .m-ref{fill:var(--ref)}svg .whisker{stroke:var(--ink);stroke-width:1.2;fill:none}
+svg rect:hover{opacity:.85}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:0 20px 14px;font-size:12px;color:var(--mist)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sw.sur{background:var(--sur)}.sw.ref{background:var(--ref)}
+.input-list{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.input-list li{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:var(--panel)}
+.input-list .sym{font-family:var(--mono);font-size:13px;color:var(--accent)}.input-list .desc{font-size:13px;color:var(--mist);margin-top:3px}
+ul.notes{padding-left:20px;max-width:78ch}ul.notes li{margin-bottom:10px}
+.callout{border-left:3px solid var(--bad);background:var(--panel);padding:12px 16px;margin:16px 0;font-size:14px}
+.callout.info{border-left-color:var(--accent)}
+details{margin-top:16px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;color:var(--accent);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;max-height:420px;overflow:auto}
+.footer{border-top:1px solid var(--line);padding-top:20px;font-size:13px;color:var(--mist-weak)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:960px){.layout{flex-direction:column;align-items:stretch}.sidenav{position:static;width:100%;height:auto;display:flex;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line)}
+.nav-item{white-space:nowrap;border-left:none;border-bottom:2px solid transparent;padding:6px 10px}
+main{border-left:none;padding:28px 16px 80px}.metric-strip{grid-template-columns:repeat(2,1fr)}.metric{border-bottom:1px solid var(--line)}
+.grid3,.grid2{grid-template-columns:1fr}.mast-inner{padding:0 16px}}
+@media print{.sidenav{display:none}.layout{display:block}main{border:none;padding:0}}
+</style></head><body>
+<header class="masthead"><div class="wrap"><div class="mast-inner">
+<p class="kicker">Active-learning surrogate GSA / Case I / checkpoint report</p>
+<h1>Ishigami function — active-learning surrogate GSA</h1><p class="lede">Analytical Ishigami function, a = 7, b = 0.1. Response: Ishigami output y [–].</p>
+<ul class="run-meta"><li><span class="k">Project</span><span class="v">ishigami</span></li>
+<li><span class="k">Run</span><span class="v">2026-12-01T154106Z-2954ee8b</span></li>
+<li><span class="k">Seed</span><span class="v">20260901</span></li></ul></div>
+<div class="metric-strip"><div class="metric status-validated"><div class="value">Validated</div><div class="label">Checkpoint status</div></div><div class="metric"><div class="value">150</div><div class="label">Model evaluations for training</div></div><div class="metric"><div class="value">0.9319</div><div class="label">Held-out test R²</div></div><div class="metric"><div class="value">0.0711</div><div class="label">Max |index error| vs reference</div></div><div class="metric"><div class="value">74.2%</div><div class="label">Variance from first-order effects</div></div></div></div></header>
+<div class="layout"><nav class="sidenav" aria-label="Report sections"><a class="nav-item" href="#overview"><span class="nav-num">00</span>Overview</a><a class="nav-item" href="#surrogate"><span class="nav-num">01</span>Surrogate &amp; active learning</a><a class="nav-item" href="#sobol"><span class="nav-num">02</span>Global sensitivity</a><a class="nav-item" href="#validation"><span class="nav-num">03</span>Validation</a><a class="nav-item" href="#interpretation"><span class="nav-num">04</span>Interpretation</a><a class="nav-item" href="#evidence"><span class="nav-num">05</span>Evidence</a></nav>
+<main><section id="overview" class="report-section"><h2><span class="sec-num">00</span>Overview</h2><p>Active-learning Kriging GSA of the Ishigami function with 150 model evaluations (10 Latin-hypercube + 140 maximum-variance acquisitions). The surrogate reproduces the analytical total-effect ranking x1 &gt; x2 &gt; x3 and the zero first-order effect of x3. Largest index error is 0.071 (x2 first-order), within the 0.10 tolerance; held-out R² is 0.932.</p><ul class="input-list"><li><div class="sym">x1 — Input x1</div><div class="desc">Uniform [-3.14159, 3.14159] rad</div></li><li><div class="sym">x2 — Input x2</div><div class="desc">Uniform [-3.14159, 3.14159] rad</div></li><li><div class="sym">x3 — Input x3</div><div class="desc">Uniform [-3.14159, 3.14159] rad</div></li></ul><h3>Assumptions</h3><ul class='notes'><li>y = sin x1 + 7 sin² x2 + 0.1 x3⁴ sin x1 with independent x_i ~ U(−π, π).</li><li>Reference indices are the closed-form Ishigami values (S1 = 0.3139, 0.4424, 0; ST = 0.5576, 0.4424, 0.2437).</li></ul></section><section id="surrogate" class="report-section"><h2><span class="sec-num">01</span>Surrogate &amp; active learning</h2><p>The Kriging surrogate is grown one sample at a time from a discrete candidate pool. Accuracy is measured on an independent held-out test set after every new sample. Final test accuracy: R² = 0.9319, MAE = 0.7322 –, RMSE = 0.9602 –.</p><div class="grid3"><div class="panel"><div class="panel-head">R²</div><div class="panel-sub">held-out test set</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Test R2 versus training samples"><title>Test R2 versus training samples</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">-0.500</text><line class="grid" x1="52" x2="346" y1="125.9" y2="125.9"/><text class="tick" x="46" y="129.9" text-anchor="end">0.000</text><line class="grid" x1="52" x2="346" y1="65.9" y2="65.9"/><text class="tick" x="46" y="69.9" text-anchor="end">0.500</text><text class="tick" x="136.0" y="206" text-anchor="middle">50</text><text class="tick" x="241.0" y="206" text-anchor="middle">100</text><text class="tick" x="346.0" y="206" text-anchor="middle">150</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M52.0,128.7 L54.1,131.0 L56.2,118.8 L58.3,128.9 L60.4,173.1 L62.5,144.5 L64.6,130.2 L66.7,127.0 L68.8,132.5 L70.9,123.7 L73.0,125.4 L75.1,133.9 L77.2,135.1 L79.3,133.2 L81.4,130.5 L83.5,139.8 L85.6,138.3 L87.7,139.4 L89.8,141.9 L91.9,142.3 L94.0,153.3 L96.1,153.5 L98.2,154.5 L100.3,155.1 L102.4,156.1 L104.5,162.8 L106.6,157.2 L108.7,79.4 L110.8,156.8 L112.9,79.2 L115.0,75.8 L117.1,74.7 L119.2,74.9 L121.3,75.0 L123.4,83.7 L125.5,87.4 L127.6,88.8 L129.7,87.1 L131.8,87.1 L133.9,83.0 L136.0,84.8 L138.1,88.1 L140.2,86.6 L142.3,95.7 L144.4,95.7 L146.5,94.7 L148.6,94.6 L150.7,94.6 L152.8,97.7 L154.9,100.0 L157.0,102.8 L159.1,102.1 L161.2,107.9 L163.3,108.0 L165.4,110.8 L167.5,110.2 L169.6,110.2 L171.7,111.8 L173.8,111.7 L175.9,113.9 L178.0,115.5 L180.1,115.3 L182.2,114.9 L184.3,114.8 L186.4,112.1 L188.5,114.1 L190.6,113.3 L192.7,113.8 L194.8,113.8 L196.9,113.6 L199.0,113.9 L201.1,113.8 L203.2,114.1 L205.3,113.7 L207.4,113.5 L209.5,113.7 L211.6,115.5 L213.7,109.6 L215.8,100.2 L217.9,100.2 L220.0,101.3 L222.1,100.3 L224.2,98.5 L226.3,63.6 L228.4,62.3 L230.5,66.1 L232.6,54.8 L234.7,42.3 L236.8,34.2 L238.9,29.4 L241.0,31.1 L243.1,26.7 L245.2,23.5 L247.3,22.6 L249.4,21.1 L251.5,21.1 L253.6,20.2 L255.7,20.3 L257.8,20.2 L259.9,20.0 L262.0,19.9 L264.1,19.7 L266.2,19.6 L268.3,19.4 L270.4,19.2 L272.5,18.4 L274.6,17.9 L276.7,17.9 L278.8,17.5 L280.9,17.5 L283.0,17.3 L285.1,17.6 L287.2,17.6 L289.3,17.5 L291.4,17.6 L293.5,17.5 L295.6,17.1 L297.7,17.0 L299.8,16.9 L301.9,16.6 L304.0,16.6 L306.1,16.6 L308.2,16.5 L310.3,16.5 L312.4,16.4 L314.5,16.4 L316.6,16.0 L318.7,16.0 L320.8,15.2 L322.9,15.2 L325.0,15.2 L327.1,15.2 L329.2,15.1 L331.3,15.1 L333.4,15.1 L335.5,15.2 L337.6,15.1 L339.7,14.2 L341.8,14.2 L343.9,14.0 L346.0,14.0"/><circle class="hit" cx="52.0" cy="128.7" r="5"><title>n = 10: R² = -0.023</title></circle><circle class="hit" cx="54.1" cy="131.0" r="5"><title>n = 11: R² = -0.042</title></circle><circle class="hit" cx="56.2" cy="118.8" r="5"><title>n = 12: R² = 0.059</title></circle><circle class="hit" cx="58.3" cy="128.9" r="5"><title>n = 13: R² = -0.025</title></circle><circle class="hit" cx="60.4" cy="173.1" r="5"><title>n = 14: R² = -0.393</title></circle><circle class="hit" cx="62.5" cy="144.5" r="5"><title>n = 15: R² = -0.155</title></circle><circle class="hit" cx="64.6" cy="130.2" r="5"><title>n = 16: R² = -0.036</title></circle><circle class="hit" cx="66.7" cy="127.0" r="5"><title>n = 17: R² = -0.009</title></circle><circle class="hit" cx="68.8" cy="132.5" r="5"><title>n = 18: R² = -0.054</title></circle><circle class="hit" cx="70.9" cy="123.7" r="5"><title>n = 19: R² = 0.019</title></circle><circle class="hit" cx="73.0" cy="125.4" r="5"><title>n = 20: R² = 0.004</title></circle><circle class="hit" cx="75.1" cy="133.9" r="5"><title>n = 21: R² = -0.067</title></circle><circle class="hit" cx="77.2" cy="135.1" r="5"><title>n = 22: R² = -0.076</title></circle><circle class="hit" cx="79.3" cy="133.2" r="5"><title>n = 23: R² = -0.061</title></circle><circle class="hit" cx="81.4" cy="130.5" r="5"><title>n = 24: R² = -0.038</title></circle><circle class="hit" cx="83.5" cy="139.8" r="5"><title>n = 25: R² = -0.116</title></circle><circle class="hit" cx="85.6" cy="138.3" r="5"><title>n = 26: R² = -0.103</title></circle><circle class="hit" cx="87.7" cy="139.4" r="5"><title>n = 27: R² = -0.112</title></circle><circle class="hit" cx="89.8" cy="141.9" r="5"><title>n = 28: R² = -0.133</title></circle><circle class="hit" cx="91.9" cy="142.3" r="5"><title>n = 29: R² = -0.137</title></circle><circle class="hit" cx="94.0" cy="153.3" r="5"><title>n = 30: R² = -0.228</title></circle><circle class="hit" cx="96.1" cy="153.5" r="5"><title>n = 31: R² = -0.230</title></circle><circle class="hit" cx="98.2" cy="154.5" r="5"><title>n = 32: R² = -0.238</title></circle><circle class="hit" cx="100.3" cy="155.1" r="5"><title>n = 33: R² = -0.243</title></circle><circle class="hit" cx="102.4" cy="156.1" r="5"><title>n = 34: R² = -0.251</title></circle><circle class="hit" cx="104.5" cy="162.8" r="5"><title>n = 35: R² = -0.306</title></circle><circle class="hit" cx="106.6" cy="157.2" r="5"><title>n = 36: R² = -0.260</title></circle><circle class="hit" cx="108.7" cy="79.4" r="5"><title>n = 37: R² = 0.387</title></circle><circle class="hit" cx="110.8" cy="156.8" r="5"><title>n = 38: R² = -0.257</title></circle><circle class="hit" cx="112.9" cy="79.2" r="5"><title>n = 39: R² = 0.389</title></circle><circle class="hit" cx="115.0" cy="75.8" r="5"><title>n = 40: R² = 0.418</title></circle><circle class="hit" cx="117.1" cy="74.7" r="5"><title>n = 41: R² = 0.427</title></circle><circle class="hit" cx="119.2" cy="74.9" r="5"><title>n = 42: R² = 0.424</title></circle><circle class="hit" cx="121.3" cy="75.0" r="5"><title>n = 43: R² = 0.424</title></circle><circle class="hit" cx="123.4" cy="83.7" r="5"><title>n = 44: R² = 0.352</title></circle><circle class="hit" cx="125.5" cy="87.4" r="5"><title>n = 45: R² = 0.321</title></circle><circle class="hit" cx="127.6" cy="88.8" r="5"><title>n = 46: R² = 0.310</title></circle><circle class="hit" cx="129.7" cy="87.1" r="5"><title>n = 47: R² = 0.323</title></circle><circle class="hit" cx="131.8" cy="87.1" r="5"><title>n = 48: R² = 0.323</title></circle><circle class="hit" cx="133.9" cy="83.0" r="5"><title>n = 49: R² = 0.358</title></circle><circle class="hit" cx="136.0" cy="84.8" r="5"><title>n = 50: R² = 0.343</title></circle><circle class="hit" cx="138.1" cy="88.1" r="5"><title>n = 51: R² = 0.315</title></circle><circle class="hit" cx="140.2" cy="86.6" r="5"><title>n = 52: R² = 0.327</title></circle><circle class="hit" cx="142.3" cy="95.7" r="5"><title>n = 53: R² = 0.252</title></circle><circle class="hit" cx="144.4" cy="95.7" r="5"><title>n = 54: R² = 0.251</title></circle><circle class="hit" cx="146.5" cy="94.7" r="5"><title>n = 55: R² = 0.260</title></circle><circle class="hit" cx="148.6" cy="94.6" r="5"><title>n = 56: R² = 0.261</title></circle><circle class="hit" cx="150.7" cy="94.6" r="5"><title>n = 57: R² = 0.261</title></circle><circle class="hit" cx="152.8" cy="97.7" r="5"><title>n = 58: R² = 0.235</title></circle><circle class="hit" cx="154.9" cy="100.0" r="5"><title>n = 59: R² = 0.216</title></circle><circle class="hit" cx="157.0" cy="102.8" r="5"><title>n = 60: R² = 0.192</title></circle><circle class="hit" cx="159.1" cy="102.1" r="5"><title>n = 61: R² = 0.198</title></circle><circle class="hit" cx="161.2" cy="107.9" r="5"><title>n = 62: R² = 0.150</title></circle><circle class="hit" cx="163.3" cy="108.0" r="5"><title>n = 63: R² = 0.149</title></circle><circle class="hit" cx="165.4" cy="110.8" r="5"><title>n = 64: R² = 0.126</title></circle><circle class="hit" cx="167.5" cy="110.2" r="5"><title>n = 65: R² = 0.131</title></circle><circle class="hit" cx="169.6" cy="110.2" r="5"><title>n = 66: R² = 0.131</title></circle><circle class="hit" cx="171.7" cy="111.8" r="5"><title>n = 67: R² = 0.118</title></circle><circle class="hit" cx="173.8" cy="111.7" r="5"><title>n = 68: R² = 0.119</title></circle><circle class="hit" cx="175.9" cy="113.9" r="5"><title>n = 69: R² = 0.100</title></circle><circle class="hit" cx="178.0" cy="115.5" r="5"><title>n = 70: R² = 0.087</title></circle><circle class="hit" cx="180.1" cy="115.3" r="5"><title>n = 71: R² = 0.088</title></circle><circle class="hit" cx="182.2" cy="114.9" r="5"><title>n = 72: R² = 0.092</title></circle><circle class="hit" cx="184.3" cy="114.8" r="5"><title>n = 73: R² = 0.093</title></circle><circle class="hit" cx="186.4" cy="112.1" r="5"><title>n = 74: R² = 0.115</title></circle><circle class="hit" cx="188.5" cy="114.1" r="5"><title>n = 75: R² = 0.098</title></circle><circle class="hit" cx="190.6" cy="113.3" r="5"><title>n = 76: R² = 0.106</title></circle><circle class="hit" cx="192.7" cy="113.8" r="5"><title>n = 77: R² = 0.101</title></circle><circle class="hit" cx="194.8" cy="113.8" r="5"><title>n = 78: R² = 0.101</title></circle><circle class="hit" cx="196.9" cy="113.6" r="5"><title>n = 79: R² = 0.103</title></circle><circle class="hit" cx="199.0" cy="113.9" r="5"><title>n = 80: R² = 0.101</title></circle><circle class="hit" cx="201.1" cy="113.8" r="5"><title>n = 81: R² = 0.101</title></circle><circle class="hit" cx="203.2" cy="114.1" r="5"><title>n = 82: R² = 0.099</title></circle><circle class="hit" cx="205.3" cy="113.7" r="5"><title>n = 83: R² = 0.102</title></circle><circle class="hit" cx="207.4" cy="113.5" r="5"><title>n = 84: R² = 0.103</title></circle><circle class="hit" cx="209.5" cy="113.7" r="5"><title>n = 85: R² = 0.102</title></circle><circle class="hit" cx="211.6" cy="115.5" r="5"><title>n = 86: R² = 0.087</title></circle><circle class="hit" cx="213.7" cy="109.6" r="5"><title>n = 87: R² = 0.136</title></circle><circle class="hit" cx="215.8" cy="100.2" r="5"><title>n = 88: R² = 0.214</title></circle><circle class="hit" cx="217.9" cy="100.2" r="5"><title>n = 89: R² = 0.214</title></circle><circle class="hit" cx="220.0" cy="101.3" r="5"><title>n = 90: R² = 0.205</title></circle><circle class="hit" cx="222.1" cy="100.3" r="5"><title>n = 91: R² = 0.213</title></circle><circle class="hit" cx="224.2" cy="98.5" r="5"><title>n = 92: R² = 0.228</title></circle><circle class="hit" cx="226.3" cy="63.6" r="5"><title>n = 93: R² = 0.519</title></circle><circle class="hit" cx="228.4" cy="62.3" r="5"><title>n = 94: R² = 0.530</title></circle><circle class="hit" cx="230.5" cy="66.1" r="5"><title>n = 95: R² = 0.498</title></circle><circle class="hit" cx="232.6" cy="54.8" r="5"><title>n = 96: R² = 0.593</title></circle><circle class="hit" cx="234.7" cy="42.3" r="5"><title>n = 97: R² = 0.696</title></circle><circle class="hit" cx="236.8" cy="34.2" r="5"><title>n = 98: R² = 0.764</title></circle><circle class="hit" cx="238.9" cy="29.4" r="5"><title>n = 99: R² = 0.804</title></circle><circle class="hit" cx="241.0" cy="31.1" r="5"><title>n = 100: R² = 0.790</title></circle><circle class="hit" cx="243.1" cy="26.7" r="5"><title>n = 101: R² = 0.826</title></circle><circle class="hit" cx="245.2" cy="23.5" r="5"><title>n = 102: R² = 0.852</title></circle><circle class="hit" cx="247.3" cy="22.6" r="5"><title>n = 103: R² = 0.861</title></circle><circle class="hit" cx="249.4" cy="21.1" r="5"><title>n = 104: R² = 0.872</title></circle><circle class="hit" cx="251.5" cy="21.1" r="5"><title>n = 105: R² = 0.873</title></circle><circle class="hit" cx="253.6" cy="20.2" r="5"><title>n = 106: R² = 0.881</title></circle><circle class="hit" cx="255.7" cy="20.3" r="5"><title>n = 107: R² = 0.880</title></circle><circle class="hit" cx="257.8" cy="20.2" r="5"><title>n = 108: R² = 0.880</title></circle><circle class="hit" cx="259.9" cy="20.0" r="5"><title>n = 109: R² = 0.882</title></circle><circle class="hit" cx="262.0" cy="19.9" r="5"><title>n = 110: R² = 0.883</title></circle><circle class="hit" cx="264.1" cy="19.7" r="5"><title>n = 111: R² = 0.884</title></circle><circle class="hit" cx="266.2" cy="19.6" r="5"><title>n = 112: R² = 0.885</title></circle><circle class="hit" cx="268.3" cy="19.4" r="5"><title>n = 113: R² = 0.887</title></circle><circle class="hit" cx="270.4" cy="19.2" r="5"><title>n = 114: R² = 0.888</title></circle><circle class="hit" cx="272.5" cy="18.4" r="5"><title>n = 115: R² = 0.895</title></circle><circle class="hit" cx="274.6" cy="17.9" r="5"><title>n = 116: R² = 0.899</title></circle><circle class="hit" cx="276.7" cy="17.9" r="5"><title>n = 117: R² = 0.900</title></circle><circle class="hit" cx="278.8" cy="17.5" r="5"><title>n = 118: R² = 0.903</title></circle><circle class="hit" cx="280.9" cy="17.5" r="5"><title>n = 119: R² = 0.903</title></circle><circle class="hit" cx="283.0" cy="17.3" r="5"><title>n = 120: R² = 0.904</title></circle><circle class="hit" cx="285.1" cy="17.6" r="5"><title>n = 121: R² = 0.902</title></circle><circle class="hit" cx="287.2" cy="17.6" r="5"><title>n = 122: R² = 0.902</title></circle><circle class="hit" cx="289.3" cy="17.5" r="5"><title>n = 123: R² = 0.903</title></circle><circle class="hit" cx="291.4" cy="17.6" r="5"><title>n = 124: R² = 0.902</title></circle><circle class="hit" cx="293.5" cy="17.5" r="5"><title>n = 125: R² = 0.902</title></circle><circle class="hit" cx="295.6" cy="17.1" r="5"><title>n = 126: R² = 0.906</title></circle><circle class="hit" cx="297.7" cy="17.0" r="5"><title>n = 127: R² = 0.907</title></circle><circle class="hit" cx="299.8" cy="16.9" r="5"><title>n = 128: R² = 0.907</title></circle><circle class="hit" cx="301.9" cy="16.6" r="5"><title>n = 129: R² = 0.910</title></circle><circle class="hit" cx="304.0" cy="16.6" r="5"><title>n = 130: R² = 0.910</title></circle><circle class="hit" cx="306.1" cy="16.6" r="5"><title>n = 131: R² = 0.910</title></circle><circle class="hit" cx="308.2" cy="16.5" r="5"><title>n = 132: R² = 0.911</title></circle><circle class="hit" cx="310.3" cy="16.5" r="5"><title>n = 133: R² = 0.911</title></circle><circle class="hit" cx="312.4" cy="16.4" r="5"><title>n = 134: R² = 0.912</title></circle><circle class="hit" cx="314.5" cy="16.4" r="5"><title>n = 135: R² = 0.912</title></circle><circle class="hit" cx="316.6" cy="16.0" r="5"><title>n = 136: R² = 0.915</title></circle><circle class="hit" cx="318.7" cy="16.0" r="5"><title>n = 137: R² = 0.915</title></circle><circle class="hit" cx="320.8" cy="15.2" r="5"><title>n = 138: R² = 0.922</title></circle><circle class="hit" cx="322.9" cy="15.2" r="5"><title>n = 139: R² = 0.922</title></circle><circle class="hit" cx="325.0" cy="15.2" r="5"><title>n = 140: R² = 0.922</title></circle><circle class="hit" cx="327.1" cy="15.2" r="5"><title>n = 141: R² = 0.922</title></circle><circle class="hit" cx="329.2" cy="15.1" r="5"><title>n = 142: R² = 0.922</title></circle><circle class="hit" cx="331.3" cy="15.1" r="5"><title>n = 143: R² = 0.923</title></circle><circle class="hit" cx="333.4" cy="15.1" r="5"><title>n = 144: R² = 0.923</title></circle><circle class="hit" cx="335.5" cy="15.2" r="5"><title>n = 145: R² = 0.922</title></circle><circle class="hit" cx="337.6" cy="15.1" r="5"><title>n = 146: R² = 0.923</title></circle><circle class="hit" cx="339.7" cy="14.2" r="5"><title>n = 147: R² = 0.930</title></circle><circle class="hit" cx="341.8" cy="14.2" r="5"><title>n = 148: R² = 0.931</title></circle><circle class="hit" cx="343.9" cy="14.0" r="5"><title>n = 149: R² = 0.932</title></circle><circle class="hit" cx="346.0" cy="14.0" r="5"><title>n = 150: R² = 0.932</title></circle><circle class="end-dot" cx="346.0" cy="14.0" r="4"/></svg></div><div class="panel"><div class="panel-head">MAE</div><div class="panel-sub">–</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Test MAE versus training samples"><title>Test MAE versus training samples</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">0</text><line class="grid" x1="52" x2="346" y1="134.8" y2="134.8"/><text class="tick" x="46" y="138.8" text-anchor="end">1</text><line class="grid" x1="52" x2="346" y1="83.6" y2="83.6"/><text class="tick" x="46" y="87.6" text-anchor="end">2</text><line class="grid" x1="52" x2="346" y1="32.3" y2="32.3"/><text class="tick" x="46" y="36.3" text-anchor="end">3</text><text class="tick" x="136.0" y="206" text-anchor="middle">50</text><text class="tick" x="241.0" y="206" text-anchor="middle">100</text><text class="tick" x="346.0" y="206" text-anchor="middle">150</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M52.0,33.7 L54.1,31.4 L56.2,50.4 L58.3,44.7 L60.4,19.5 L62.5,22.5 L64.6,31.0 L66.7,32.8 L68.8,29.8 L70.9,35.5 L73.0,34.6 L75.1,30.4 L77.2,29.7 L79.3,30.1 L81.4,31.2 L83.5,25.6 L85.6,26.5 L87.7,25.9 L89.8,23.9 L91.9,23.6 L94.0,18.9 L96.1,18.8 L98.2,18.5 L100.3,17.6 L102.4,17.0 L104.5,14.0 L106.6,17.2 L108.7,70.7 L110.8,17.5 L112.9,71.5 L115.0,75.2 L117.1,76.5 L119.2,76.9 L121.3,76.2 L123.4,67.4 L125.5,64.0 L127.6,62.5 L129.7,64.2 L131.8,64.3 L133.9,68.3 L136.0,66.5 L138.1,63.6 L140.2,65.1 L142.3,60.4 L144.4,60.6 L146.5,61.9 L148.6,62.0 L150.7,62.0 L152.8,60.1 L154.9,58.4 L157.0,56.4 L159.1,57.0 L161.2,52.5 L163.3,52.4 L165.4,50.3 L167.5,51.2 L169.6,51.3 L171.7,49.4 L173.8,49.6 L175.9,47.8 L178.0,46.8 L180.1,47.0 L182.2,47.6 L184.3,47.9 L186.4,50.6 L188.5,49.1 L190.6,50.0 L192.7,49.6 L194.8,49.7 L196.9,49.9 L199.0,49.7 L201.1,49.6 L203.2,48.8 L205.3,48.9 L207.4,49.4 L209.5,49.1 L211.6,47.9 L213.7,50.0 L215.8,56.3 L217.9,56.2 L220.0,55.6 L222.1,56.4 L224.2,57.3 L226.3,82.6 L228.4,84.0 L230.5,80.8 L232.6,90.6 L234.7,103.3 L236.8,113.0 L238.9,119.7 L241.0,117.3 L243.1,124.7 L245.2,130.6 L247.3,132.6 L249.4,135.8 L251.5,135.9 L253.6,136.8 L255.7,136.5 L257.8,136.8 L259.9,137.2 L262.0,137.6 L264.1,138.0 L266.2,138.1 L268.3,138.2 L270.4,138.5 L272.5,140.3 L274.6,141.3 L276.7,141.3 L278.8,142.2 L280.9,142.3 L283.0,142.4 L285.1,141.9 L287.2,141.8 L289.3,142.1 L291.4,141.9 L293.5,142.1 L295.6,143.4 L297.7,143.5 L299.8,143.6 L301.9,144.1 L304.0,144.1 L306.1,144.0 L308.2,144.1 L310.3,144.7 L312.4,144.7 L314.5,144.8 L316.6,145.4 L318.7,145.5 L320.8,146.5 L322.9,146.6 L325.0,146.6 L327.1,146.5 L329.2,146.6 L331.3,146.6 L333.4,146.6 L335.5,146.3 L337.6,146.4 L339.7,148.0 L341.8,148.1 L343.9,148.5 L346.0,148.5"/><circle class="hit" cx="52.0" cy="33.7" r="5"><title>n = 10: MAE = 2.97</title></circle><circle class="hit" cx="54.1" cy="31.4" r="5"><title>n = 11: MAE = 3.02</title></circle><circle class="hit" cx="56.2" cy="50.4" r="5"><title>n = 12: MAE = 2.65</title></circle><circle class="hit" cx="58.3" cy="44.7" r="5"><title>n = 13: MAE = 2.76</title></circle><circle class="hit" cx="60.4" cy="19.5" r="5"><title>n = 14: MAE = 3.25</title></circle><circle class="hit" cx="62.5" cy="22.5" r="5"><title>n = 15: MAE = 3.19</title></circle><circle class="hit" cx="64.6" cy="31.0" r="5"><title>n = 16: MAE = 3.03</title></circle><circle class="hit" cx="66.7" cy="32.8" r="5"><title>n = 17: MAE = 2.99</title></circle><circle class="hit" cx="68.8" cy="29.8" r="5"><title>n = 18: MAE = 3.05</title></circle><circle class="hit" cx="70.9" cy="35.5" r="5"><title>n = 19: MAE = 2.94</title></circle><circle class="hit" cx="73.0" cy="34.6" r="5"><title>n = 20: MAE = 2.95</title></circle><circle class="hit" cx="75.1" cy="30.4" r="5"><title>n = 21: MAE = 3.04</title></circle><circle class="hit" cx="77.2" cy="29.7" r="5"><title>n = 22: MAE = 3.05</title></circle><circle class="hit" cx="79.3" cy="30.1" r="5"><title>n = 23: MAE = 3.04</title></circle><circle class="hit" cx="81.4" cy="31.2" r="5"><title>n = 24: MAE = 3.02</title></circle><circle class="hit" cx="83.5" cy="25.6" r="5"><title>n = 25: MAE = 3.13</title></circle><circle class="hit" cx="85.6" cy="26.5" r="5"><title>n = 26: MAE = 3.11</title></circle><circle class="hit" cx="87.7" cy="25.9" r="5"><title>n = 27: MAE = 3.13</title></circle><circle class="hit" cx="89.8" cy="23.9" r="5"><title>n = 28: MAE = 3.17</title></circle><circle class="hit" cx="91.9" cy="23.6" r="5"><title>n = 29: MAE = 3.17</title></circle><circle class="hit" cx="94.0" cy="18.9" r="5"><title>n = 30: MAE = 3.26</title></circle><circle class="hit" cx="96.1" cy="18.8" r="5"><title>n = 31: MAE = 3.26</title></circle><circle class="hit" cx="98.2" cy="18.5" r="5"><title>n = 32: MAE = 3.27</title></circle><circle class="hit" cx="100.3" cy="17.6" r="5"><title>n = 33: MAE = 3.29</title></circle><circle class="hit" cx="102.4" cy="17.0" r="5"><title>n = 34: MAE = 3.3</title></circle><circle class="hit" cx="104.5" cy="14.0" r="5"><title>n = 35: MAE = 3.36</title></circle><circle class="hit" cx="106.6" cy="17.2" r="5"><title>n = 36: MAE = 3.3</title></circle><circle class="hit" cx="108.7" cy="70.7" r="5"><title>n = 37: MAE = 2.25</title></circle><circle class="hit" cx="110.8" cy="17.5" r="5"><title>n = 38: MAE = 3.29</title></circle><circle class="hit" cx="112.9" cy="71.5" r="5"><title>n = 39: MAE = 2.24</title></circle><circle class="hit" cx="115.0" cy="75.2" r="5"><title>n = 40: MAE = 2.16</title></circle><circle class="hit" cx="117.1" cy="76.5" r="5"><title>n = 41: MAE = 2.14</title></circle><circle class="hit" cx="119.2" cy="76.9" r="5"><title>n = 42: MAE = 2.13</title></circle><circle class="hit" cx="121.3" cy="76.2" r="5"><title>n = 43: MAE = 2.14</title></circle><circle class="hit" cx="123.4" cy="67.4" r="5"><title>n = 44: MAE = 2.31</title></circle><circle class="hit" cx="125.5" cy="64.0" r="5"><title>n = 45: MAE = 2.38</title></circle><circle class="hit" cx="127.6" cy="62.5" r="5"><title>n = 46: MAE = 2.41</title></circle><circle class="hit" cx="129.7" cy="64.2" r="5"><title>n = 47: MAE = 2.38</title></circle><circle class="hit" cx="131.8" cy="64.3" r="5"><title>n = 48: MAE = 2.38</title></circle><circle class="hit" cx="133.9" cy="68.3" r="5"><title>n = 49: MAE = 2.3</title></circle><circle class="hit" cx="136.0" cy="66.5" r="5"><title>n = 50: MAE = 2.33</title></circle><circle class="hit" cx="138.1" cy="63.6" r="5"><title>n = 51: MAE = 2.39</title></circle><circle class="hit" cx="140.2" cy="65.1" r="5"><title>n = 52: MAE = 2.36</title></circle><circle class="hit" cx="142.3" cy="60.4" r="5"><title>n = 53: MAE = 2.45</title></circle><circle class="hit" cx="144.4" cy="60.6" r="5"><title>n = 54: MAE = 2.45</title></circle><circle class="hit" cx="146.5" cy="61.9" r="5"><title>n = 55: MAE = 2.42</title></circle><circle class="hit" cx="148.6" cy="62.0" r="5"><title>n = 56: MAE = 2.42</title></circle><circle class="hit" cx="150.7" cy="62.0" r="5"><title>n = 57: MAE = 2.42</title></circle><circle class="hit" cx="152.8" cy="60.1" r="5"><title>n = 58: MAE = 2.46</title></circle><circle class="hit" cx="154.9" cy="58.4" r="5"><title>n = 59: MAE = 2.49</title></circle><circle class="hit" cx="157.0" cy="56.4" r="5"><title>n = 60: MAE = 2.53</title></circle><circle class="hit" cx="159.1" cy="57.0" r="5"><title>n = 61: MAE = 2.52</title></circle><circle class="hit" cx="161.2" cy="52.5" r="5"><title>n = 62: MAE = 2.61</title></circle><circle class="hit" cx="163.3" cy="52.4" r="5"><title>n = 63: MAE = 2.61</title></circle><circle class="hit" cx="165.4" cy="50.3" r="5"><title>n = 64: MAE = 2.65</title></circle><circle class="hit" cx="167.5" cy="51.2" r="5"><title>n = 65: MAE = 2.63</title></circle><circle class="hit" cx="169.6" cy="51.3" r="5"><title>n = 66: MAE = 2.63</title></circle><circle class="hit" cx="171.7" cy="49.4" r="5"><title>n = 67: MAE = 2.67</title></circle><circle class="hit" cx="173.8" cy="49.6" r="5"><title>n = 68: MAE = 2.66</title></circle><circle class="hit" cx="175.9" cy="47.8" r="5"><title>n = 69: MAE = 2.7</title></circle><circle class="hit" cx="178.0" cy="46.8" r="5"><title>n = 70: MAE = 2.72</title></circle><circle class="hit" cx="180.1" cy="47.0" r="5"><title>n = 71: MAE = 2.71</title></circle><circle class="hit" cx="182.2" cy="47.6" r="5"><title>n = 72: MAE = 2.7</title></circle><circle class="hit" cx="184.3" cy="47.9" r="5"><title>n = 73: MAE = 2.7</title></circle><circle class="hit" cx="186.4" cy="50.6" r="5"><title>n = 74: MAE = 2.64</title></circle><circle class="hit" cx="188.5" cy="49.1" r="5"><title>n = 75: MAE = 2.67</title></circle><circle class="hit" cx="190.6" cy="50.0" r="5"><title>n = 76: MAE = 2.65</title></circle><circle class="hit" cx="192.7" cy="49.6" r="5"><title>n = 77: MAE = 2.66</title></circle><circle class="hit" cx="194.8" cy="49.7" r="5"><title>n = 78: MAE = 2.66</title></circle><circle class="hit" cx="196.9" cy="49.9" r="5"><title>n = 79: MAE = 2.66</title></circle><circle class="hit" cx="199.0" cy="49.7" r="5"><title>n = 80: MAE = 2.66</title></circle><circle class="hit" cx="201.1" cy="49.6" r="5"><title>n = 81: MAE = 2.66</title></circle><circle class="hit" cx="203.2" cy="48.8" r="5"><title>n = 82: MAE = 2.68</title></circle><circle class="hit" cx="205.3" cy="48.9" r="5"><title>n = 83: MAE = 2.68</title></circle><circle class="hit" cx="207.4" cy="49.4" r="5"><title>n = 84: MAE = 2.67</title></circle><circle class="hit" cx="209.5" cy="49.1" r="5"><title>n = 85: MAE = 2.67</title></circle><circle class="hit" cx="211.6" cy="47.9" r="5"><title>n = 86: MAE = 2.7</title></circle><circle class="hit" cx="213.7" cy="50.0" r="5"><title>n = 87: MAE = 2.66</title></circle><circle class="hit" cx="215.8" cy="56.3" r="5"><title>n = 88: MAE = 2.53</title></circle><circle class="hit" cx="217.9" cy="56.2" r="5"><title>n = 89: MAE = 2.53</title></circle><circle class="hit" cx="220.0" cy="55.6" r="5"><title>n = 90: MAE = 2.55</title></circle><circle class="hit" cx="222.1" cy="56.4" r="5"><title>n = 91: MAE = 2.53</title></circle><circle class="hit" cx="224.2" cy="57.3" r="5"><title>n = 92: MAE = 2.51</title></circle><circle class="hit" cx="226.3" cy="82.6" r="5"><title>n = 93: MAE = 2.02</title></circle><circle class="hit" cx="228.4" cy="84.0" r="5"><title>n = 94: MAE = 1.99</title></circle><circle class="hit" cx="230.5" cy="80.8" r="5"><title>n = 95: MAE = 2.05</title></circle><circle class="hit" cx="232.6" cy="90.6" r="5"><title>n = 96: MAE = 1.86</title></circle><circle class="hit" cx="234.7" cy="103.3" r="5"><title>n = 97: MAE = 1.62</title></circle><circle class="hit" cx="236.8" cy="113.0" r="5"><title>n = 98: MAE = 1.43</title></circle><circle class="hit" cx="238.9" cy="119.7" r="5"><title>n = 99: MAE = 1.3</title></circle><circle class="hit" cx="241.0" cy="117.3" r="5"><title>n = 100: MAE = 1.34</title></circle><circle class="hit" cx="243.1" cy="124.7" r="5"><title>n = 101: MAE = 1.2</title></circle><circle class="hit" cx="245.2" cy="130.6" r="5"><title>n = 102: MAE = 1.08</title></circle><circle class="hit" cx="247.3" cy="132.6" r="5"><title>n = 103: MAE = 1.04</title></circle><circle class="hit" cx="249.4" cy="135.8" r="5"><title>n = 104: MAE = 0.98</title></circle><circle class="hit" cx="251.5" cy="135.9" r="5"><title>n = 105: MAE = 0.979</title></circle><circle class="hit" cx="253.6" cy="136.8" r="5"><title>n = 106: MAE = 0.961</title></circle><circle class="hit" cx="255.7" cy="136.5" r="5"><title>n = 107: MAE = 0.966</title></circle><circle class="hit" cx="257.8" cy="136.8" r="5"><title>n = 108: MAE = 0.96</title></circle><circle class="hit" cx="259.9" cy="137.2" r="5"><title>n = 109: MAE = 0.952</title></circle><circle class="hit" cx="262.0" cy="137.6" r="5"><title>n = 110: MAE = 0.945</title></circle><circle class="hit" cx="264.1" cy="138.0" r="5"><title>n = 111: MAE = 0.938</title></circle><circle class="hit" cx="266.2" cy="138.1" r="5"><title>n = 112: MAE = 0.935</title></circle><circle class="hit" cx="268.3" cy="138.2" r="5"><title>n = 113: MAE = 0.934</title></circle><circle class="hit" cx="270.4" cy="138.5" r="5"><title>n = 114: MAE = 0.927</title></circle><circle class="hit" cx="272.5" cy="140.3" r="5"><title>n = 115: MAE = 0.892</title></circle><circle class="hit" cx="274.6" cy="141.3" r="5"><title>n = 116: MAE = 0.873</title></circle><circle class="hit" cx="276.7" cy="141.3" r="5"><title>n = 117: MAE = 0.873</title></circle><circle class="hit" cx="278.8" cy="142.2" r="5"><title>n = 118: MAE = 0.855</title></circle><circle class="hit" cx="280.9" cy="142.3" r="5"><title>n = 119: MAE = 0.854</title></circle><circle class="hit" cx="283.0" cy="142.4" r="5"><title>n = 120: MAE = 0.852</title></circle><circle class="hit" cx="285.1" cy="141.9" r="5"><title>n = 121: MAE = 0.86</title></circle><circle class="hit" cx="287.2" cy="141.8" r="5"><title>n = 122: MAE = 0.863</title></circle><circle class="hit" cx="289.3" cy="142.1" r="5"><title>n = 123: MAE = 0.858</title></circle><circle class="hit" cx="291.4" cy="141.9" r="5"><title>n = 124: MAE = 0.861</title></circle><circle class="hit" cx="293.5" cy="142.1" r="5"><title>n = 125: MAE = 0.858</title></circle><circle class="hit" cx="295.6" cy="143.4" r="5"><title>n = 126: MAE = 0.831</title></circle><circle class="hit" cx="297.7" cy="143.5" r="5"><title>n = 127: MAE = 0.829</title></circle><circle class="hit" cx="299.8" cy="143.6" r="5"><title>n = 128: MAE = 0.827</title></circle><circle class="hit" cx="301.9" cy="144.1" r="5"><title>n = 129: MAE = 0.819</title></circle><circle class="hit" cx="304.0" cy="144.1" r="5"><title>n = 130: MAE = 0.819</title></circle><circle class="hit" cx="306.1" cy="144.0" r="5"><title>n = 131: MAE = 0.819</title></circle><circle class="hit" cx="308.2" cy="144.1" r="5"><title>n = 132: MAE = 0.818</title></circle><circle class="hit" cx="310.3" cy="144.7" r="5"><title>n = 133: MAE = 0.807</title></circle><circle class="hit" cx="312.4" cy="144.7" r="5"><title>n = 134: MAE = 0.806</title></circle><circle class="hit" cx="314.5" cy="144.8" r="5"><title>n = 135: MAE = 0.804</title></circle><circle class="hit" cx="316.6" cy="145.4" r="5"><title>n = 136: MAE = 0.792</title></circle><circle class="hit" cx="318.7" cy="145.5" r="5"><title>n = 137: MAE = 0.791</title></circle><circle class="hit" cx="320.8" cy="146.5" r="5"><title>n = 138: MAE = 0.771</title></circle><circle class="hit" cx="322.9" cy="146.6" r="5"><title>n = 139: MAE = 0.769</title></circle><circle class="hit" cx="325.0" cy="146.6" r="5"><title>n = 140: MAE = 0.769</title></circle><circle class="hit" cx="327.1" cy="146.5" r="5"><title>n = 141: MAE = 0.771</title></circle><circle class="hit" cx="329.2" cy="146.6" r="5"><title>n = 142: MAE = 0.77</title></circle><circle class="hit" cx="331.3" cy="146.6" r="5"><title>n = 143: MAE = 0.77</title></circle><circle class="hit" cx="333.4" cy="146.6" r="5"><title>n = 144: MAE = 0.77</title></circle><circle class="hit" cx="335.5" cy="146.3" r="5"><title>n = 145: MAE = 0.776</title></circle><circle class="hit" cx="337.6" cy="146.4" r="5"><title>n = 146: MAE = 0.773</title></circle><circle class="hit" cx="339.7" cy="148.0" r="5"><title>n = 147: MAE = 0.742</title></circle><circle class="hit" cx="341.8" cy="148.1" r="5"><title>n = 148: MAE = 0.74</title></circle><circle class="hit" cx="343.9" cy="148.5" r="5"><title>n = 149: MAE = 0.732</title></circle><circle class="hit" cx="346.0" cy="148.5" r="5"><title>n = 150: MAE = 0.732</title></circle><circle class="end-dot" cx="346.0" cy="148.5" r="4"/></svg></div><div class="panel"><div class="panel-head">RMSE</div><div class="panel-sub">–</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Test RMSE versus training samples"><title>Test RMSE versus training samples</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">0</text><line class="grid" x1="52" x2="346" y1="146.4" y2="146.4"/><text class="tick" x="46" y="150.4" text-anchor="end">1</text><line class="grid" x1="52" x2="346" y1="106.8" y2="106.8"/><text class="tick" x="46" y="110.8" text-anchor="end">2</text><line class="grid" x1="52" x2="346" y1="67.1" y2="67.1"/><text class="tick" x="46" y="71.1" text-anchor="end">3</text><line class="grid" x1="52" x2="346" y1="27.5" y2="27.5"/><text class="tick" x="46" y="31.5" text-anchor="end">4</text><text class="tick" x="136.0" y="206" text-anchor="middle">50</text><text class="tick" x="241.0" y="206" text-anchor="middle">100</text><text class="tick" x="346.0" y="206" text-anchor="middle">150</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M52.0,38.6 L54.1,37.2 L56.2,44.6 L58.3,38.4 L60.4,14.0 L62.5,29.4 L64.6,37.7 L66.7,39.6 L68.8,36.3 L70.9,41.6 L73.0,40.6 L75.1,35.5 L77.2,34.8 L79.3,35.9 L81.4,37.5 L83.5,32.1 L85.6,32.9 L87.7,32.3 L89.8,30.9 L91.9,30.6 L94.0,24.5 L96.1,24.4 L98.2,23.8 L100.3,23.5 L102.4,23.0 L104.5,19.4 L106.6,22.4 L108.7,71.9 L110.8,22.6 L112.9,72.1 L115.0,74.8 L117.1,75.6 L119.2,75.4 L121.3,75.4 L123.4,68.7 L125.5,65.9 L127.6,64.9 L129.7,66.1 L131.8,66.1 L133.9,69.2 L136.0,67.8 L138.1,65.4 L140.2,66.5 L142.3,59.9 L144.4,59.9 L146.5,60.6 L148.6,60.7 L150.7,60.7 L152.8,58.6 L154.9,56.9 L157.0,55.0 L159.1,55.5 L161.2,51.6 L163.3,51.5 L165.4,49.7 L167.5,50.1 L169.6,50.2 L171.7,49.1 L173.8,49.2 L175.9,47.7 L178.0,46.8 L180.1,46.8 L182.2,47.1 L184.3,47.2 L186.4,48.9 L188.5,47.6 L190.6,48.2 L192.7,47.8 L194.8,47.8 L196.9,48.0 L199.0,47.8 L201.1,47.8 L203.2,47.7 L205.3,47.9 L207.4,48.0 L209.5,47.9 L211.6,46.7 L213.7,50.5 L215.8,56.8 L217.9,56.8 L220.0,56.1 L222.1,56.7 L224.2,57.9 L226.3,84.9 L228.4,86.0 L230.5,82.7 L232.6,93.0 L234.7,105.7 L236.8,115.2 L238.9,121.4 L241.0,119.2 L243.1,125.2 L245.2,130.0 L247.3,131.6 L249.4,134.0 L251.5,134.0 L253.6,135.6 L255.7,135.4 L257.8,135.6 L259.9,135.9 L262.0,136.1 L264.1,136.4 L266.2,136.6 L268.3,137.0 L270.4,137.3 L272.5,138.7 L274.6,139.7 L276.7,139.8 L278.8,140.6 L280.9,140.6 L283.0,140.8 L285.1,140.4 L287.2,140.3 L289.3,140.5 L291.4,140.3 L293.5,140.5 L295.6,141.3 L297.7,141.5 L299.8,141.6 L301.9,142.2 L304.0,142.3 L306.1,142.3 L308.2,142.4 L310.3,142.6 L312.4,142.6 L314.5,142.7 L316.6,143.5 L318.7,143.6 L320.8,145.3 L322.9,145.3 L325.0,145.4 L327.1,145.3 L329.2,145.4 L331.3,145.4 L333.4,145.6 L335.5,145.4 L337.6,145.5 L339.7,147.5 L341.8,147.6 L343.9,147.9 L346.0,148.0"/><circle class="hit" cx="52.0" cy="38.6" r="5"><title>n = 10: RMSE = 3.72</title></circle><circle class="hit" cx="54.1" cy="37.2" r="5"><title>n = 11: RMSE = 3.75</title></circle><circle class="hit" cx="56.2" cy="44.6" r="5"><title>n = 12: RMSE = 3.57</title></circle><circle class="hit" cx="58.3" cy="38.4" r="5"><title>n = 13: RMSE = 3.72</title></circle><circle class="hit" cx="60.4" cy="14.0" r="5"><title>n = 14: RMSE = 4.34</title></circle><circle class="hit" cx="62.5" cy="29.4" r="5"><title>n = 15: RMSE = 3.95</title></circle><circle class="hit" cx="64.6" cy="37.7" r="5"><title>n = 16: RMSE = 3.74</title></circle><circle class="hit" cx="66.7" cy="39.6" r="5"><title>n = 17: RMSE = 3.69</title></circle><circle class="hit" cx="68.8" cy="36.3" r="5"><title>n = 18: RMSE = 3.78</title></circle><circle class="hit" cx="70.9" cy="41.6" r="5"><title>n = 19: RMSE = 3.64</title></circle><circle class="hit" cx="73.0" cy="40.6" r="5"><title>n = 20: RMSE = 3.67</title></circle><circle class="hit" cx="75.1" cy="35.5" r="5"><title>n = 21: RMSE = 3.8</title></circle><circle class="hit" cx="77.2" cy="34.8" r="5"><title>n = 22: RMSE = 3.82</title></circle><circle class="hit" cx="79.3" cy="35.9" r="5"><title>n = 23: RMSE = 3.79</title></circle><circle class="hit" cx="81.4" cy="37.5" r="5"><title>n = 24: RMSE = 3.75</title></circle><circle class="hit" cx="83.5" cy="32.1" r="5"><title>n = 25: RMSE = 3.89</title></circle><circle class="hit" cx="85.6" cy="32.9" r="5"><title>n = 26: RMSE = 3.86</title></circle><circle class="hit" cx="87.7" cy="32.3" r="5"><title>n = 27: RMSE = 3.88</title></circle><circle class="hit" cx="89.8" cy="30.9" r="5"><title>n = 28: RMSE = 3.92</title></circle><circle class="hit" cx="91.9" cy="30.6" r="5"><title>n = 29: RMSE = 3.92</title></circle><circle class="hit" cx="94.0" cy="24.5" r="5"><title>n = 30: RMSE = 4.08</title></circle><circle class="hit" cx="96.1" cy="24.4" r="5"><title>n = 31: RMSE = 4.08</title></circle><circle class="hit" cx="98.2" cy="23.8" r="5"><title>n = 32: RMSE = 4.09</title></circle><circle class="hit" cx="100.3" cy="23.5" r="5"><title>n = 33: RMSE = 4.1</title></circle><circle class="hit" cx="102.4" cy="23.0" r="5"><title>n = 34: RMSE = 4.12</title></circle><circle class="hit" cx="104.5" cy="19.4" r="5"><title>n = 35: RMSE = 4.2</title></circle><circle class="hit" cx="106.6" cy="22.4" r="5"><title>n = 36: RMSE = 4.13</title></circle><circle class="hit" cx="108.7" cy="71.9" r="5"><title>n = 37: RMSE = 2.88</title></circle><circle class="hit" cx="110.8" cy="22.6" r="5"><title>n = 38: RMSE = 4.12</title></circle><circle class="hit" cx="112.9" cy="72.1" r="5"><title>n = 39: RMSE = 2.88</title></circle><circle class="hit" cx="115.0" cy="74.8" r="5"><title>n = 40: RMSE = 2.81</title></circle><circle class="hit" cx="117.1" cy="75.6" r="5"><title>n = 41: RMSE = 2.79</title></circle><circle class="hit" cx="119.2" cy="75.4" r="5"><title>n = 42: RMSE = 2.79</title></circle><circle class="hit" cx="121.3" cy="75.4" r="5"><title>n = 43: RMSE = 2.79</title></circle><circle class="hit" cx="123.4" cy="68.7" r="5"><title>n = 44: RMSE = 2.96</title></circle><circle class="hit" cx="125.5" cy="65.9" r="5"><title>n = 45: RMSE = 3.03</title></circle><circle class="hit" cx="127.6" cy="64.9" r="5"><title>n = 46: RMSE = 3.06</title></circle><circle class="hit" cx="129.7" cy="66.1" r="5"><title>n = 47: RMSE = 3.03</title></circle><circle class="hit" cx="131.8" cy="66.1" r="5"><title>n = 48: RMSE = 3.03</title></circle><circle class="hit" cx="133.9" cy="69.2" r="5"><title>n = 49: RMSE = 2.95</title></circle><circle class="hit" cx="136.0" cy="67.8" r="5"><title>n = 50: RMSE = 2.98</title></circle><circle class="hit" cx="138.1" cy="65.4" r="5"><title>n = 51: RMSE = 3.04</title></circle><circle class="hit" cx="140.2" cy="66.5" r="5"><title>n = 52: RMSE = 3.02</title></circle><circle class="hit" cx="142.3" cy="59.9" r="5"><title>n = 53: RMSE = 3.18</title></circle><circle class="hit" cx="144.4" cy="59.9" r="5"><title>n = 54: RMSE = 3.18</title></circle><circle class="hit" cx="146.5" cy="60.6" r="5"><title>n = 55: RMSE = 3.17</title></circle><circle class="hit" cx="148.6" cy="60.7" r="5"><title>n = 56: RMSE = 3.16</title></circle><circle class="hit" cx="150.7" cy="60.7" r="5"><title>n = 57: RMSE = 3.16</title></circle><circle class="hit" cx="152.8" cy="58.6" r="5"><title>n = 58: RMSE = 3.22</title></circle><circle class="hit" cx="154.9" cy="56.9" r="5"><title>n = 59: RMSE = 3.26</title></circle><circle class="hit" cx="157.0" cy="55.0" r="5"><title>n = 60: RMSE = 3.31</title></circle><circle class="hit" cx="159.1" cy="55.5" r="5"><title>n = 61: RMSE = 3.29</title></circle><circle class="hit" cx="161.2" cy="51.6" r="5"><title>n = 62: RMSE = 3.39</title></circle><circle class="hit" cx="163.3" cy="51.5" r="5"><title>n = 63: RMSE = 3.39</title></circle><circle class="hit" cx="165.4" cy="49.7" r="5"><title>n = 64: RMSE = 3.44</title></circle><circle class="hit" cx="167.5" cy="50.1" r="5"><title>n = 65: RMSE = 3.43</title></circle><circle class="hit" cx="169.6" cy="50.2" r="5"><title>n = 66: RMSE = 3.43</title></circle><circle class="hit" cx="171.7" cy="49.1" r="5"><title>n = 67: RMSE = 3.45</title></circle><circle class="hit" cx="173.8" cy="49.2" r="5"><title>n = 68: RMSE = 3.45</title></circle><circle class="hit" cx="175.9" cy="47.7" r="5"><title>n = 69: RMSE = 3.49</title></circle><circle class="hit" cx="178.0" cy="46.8" r="5"><title>n = 70: RMSE = 3.51</title></circle><circle class="hit" cx="180.1" cy="46.8" r="5"><title>n = 71: RMSE = 3.51</title></circle><circle class="hit" cx="182.2" cy="47.1" r="5"><title>n = 72: RMSE = 3.51</title></circle><circle class="hit" cx="184.3" cy="47.2" r="5"><title>n = 73: RMSE = 3.5</title></circle><circle class="hit" cx="186.4" cy="48.9" r="5"><title>n = 74: RMSE = 3.46</title></circle><circle class="hit" cx="188.5" cy="47.6" r="5"><title>n = 75: RMSE = 3.49</title></circle><circle class="hit" cx="190.6" cy="48.2" r="5"><title>n = 76: RMSE = 3.48</title></circle><circle class="hit" cx="192.7" cy="47.8" r="5"><title>n = 77: RMSE = 3.49</title></circle><circle class="hit" cx="194.8" cy="47.8" r="5"><title>n = 78: RMSE = 3.49</title></circle><circle class="hit" cx="196.9" cy="48.0" r="5"><title>n = 79: RMSE = 3.48</title></circle><circle class="hit" cx="199.0" cy="47.8" r="5"><title>n = 80: RMSE = 3.49</title></circle><circle class="hit" cx="201.1" cy="47.8" r="5"><title>n = 81: RMSE = 3.49</title></circle><circle class="hit" cx="203.2" cy="47.7" r="5"><title>n = 82: RMSE = 3.49</title></circle><circle class="hit" cx="205.3" cy="47.9" r="5"><title>n = 83: RMSE = 3.49</title></circle><circle class="hit" cx="207.4" cy="48.0" r="5"><title>n = 84: RMSE = 3.48</title></circle><circle class="hit" cx="209.5" cy="47.9" r="5"><title>n = 85: RMSE = 3.49</title></circle><circle class="hit" cx="211.6" cy="46.7" r="5"><title>n = 86: RMSE = 3.52</title></circle><circle class="hit" cx="213.7" cy="50.5" r="5"><title>n = 87: RMSE = 3.42</title></circle><circle class="hit" cx="215.8" cy="56.8" r="5"><title>n = 88: RMSE = 3.26</title></circle><circle class="hit" cx="217.9" cy="56.8" r="5"><title>n = 89: RMSE = 3.26</title></circle><circle class="hit" cx="220.0" cy="56.1" r="5"><title>n = 90: RMSE = 3.28</title></circle><circle class="hit" cx="222.1" cy="56.7" r="5"><title>n = 91: RMSE = 3.26</title></circle><circle class="hit" cx="224.2" cy="57.9" r="5"><title>n = 92: RMSE = 3.23</title></circle><circle class="hit" cx="226.3" cy="84.9" r="5"><title>n = 93: RMSE = 2.55</title></circle><circle class="hit" cx="228.4" cy="86.0" r="5"><title>n = 94: RMSE = 2.52</title></circle><circle class="hit" cx="230.5" cy="82.7" r="5"><title>n = 95: RMSE = 2.61</title></circle><circle class="hit" cx="232.6" cy="93.0" r="5"><title>n = 96: RMSE = 2.35</title></circle><circle class="hit" cx="234.7" cy="105.7" r="5"><title>n = 97: RMSE = 2.03</title></circle><circle class="hit" cx="236.8" cy="115.2" r="5"><title>n = 98: RMSE = 1.79</title></circle><circle class="hit" cx="238.9" cy="121.4" r="5"><title>n = 99: RMSE = 1.63</title></circle><circle class="hit" cx="241.0" cy="119.2" r="5"><title>n = 100: RMSE = 1.69</title></circle><circle class="hit" cx="243.1" cy="125.2" r="5"><title>n = 101: RMSE = 1.53</title></circle><circle class="hit" cx="245.2" cy="130.0" r="5"><title>n = 102: RMSE = 1.41</title></circle><circle class="hit" cx="247.3" cy="131.6" r="5"><title>n = 103: RMSE = 1.37</title></circle><circle class="hit" cx="249.4" cy="134.0" r="5"><title>n = 104: RMSE = 1.31</title></circle><circle class="hit" cx="251.5" cy="134.0" r="5"><title>n = 105: RMSE = 1.31</title></circle><circle class="hit" cx="253.6" cy="135.6" r="5"><title>n = 106: RMSE = 1.27</title></circle><circle class="hit" cx="255.7" cy="135.4" r="5"><title>n = 107: RMSE = 1.28</title></circle><circle class="hit" cx="257.8" cy="135.6" r="5"><title>n = 108: RMSE = 1.27</title></circle><circle class="hit" cx="259.9" cy="135.9" r="5"><title>n = 109: RMSE = 1.26</title></circle><circle class="hit" cx="262.0" cy="136.1" r="5"><title>n = 110: RMSE = 1.26</title></circle><circle class="hit" cx="264.1" cy="136.4" r="5"><title>n = 111: RMSE = 1.25</title></circle><circle class="hit" cx="266.2" cy="136.6" r="5"><title>n = 112: RMSE = 1.25</title></circle><circle class="hit" cx="268.3" cy="137.0" r="5"><title>n = 113: RMSE = 1.24</title></circle><circle class="hit" cx="270.4" cy="137.3" r="5"><title>n = 114: RMSE = 1.23</title></circle><circle class="hit" cx="272.5" cy="138.7" r="5"><title>n = 115: RMSE = 1.19</title></circle><circle class="hit" cx="274.6" cy="139.7" r="5"><title>n = 116: RMSE = 1.17</title></circle><circle class="hit" cx="276.7" cy="139.8" r="5"><title>n = 117: RMSE = 1.17</title></circle><circle class="hit" cx="278.8" cy="140.6" r="5"><title>n = 118: RMSE = 1.15</title></circle><circle class="hit" cx="280.9" cy="140.6" r="5"><title>n = 119: RMSE = 1.14</title></circle><circle class="hit" cx="283.0" cy="140.8" r="5"><title>n = 120: RMSE = 1.14</title></circle><circle class="hit" cx="285.1" cy="140.4" r="5"><title>n = 121: RMSE = 1.15</title></circle><circle class="hit" cx="287.2" cy="140.3" r="5"><title>n = 122: RMSE = 1.15</title></circle><circle class="hit" cx="289.3" cy="140.5" r="5"><title>n = 123: RMSE = 1.15</title></circle><circle class="hit" cx="291.4" cy="140.3" r="5"><title>n = 124: RMSE = 1.15</title></circle><circle class="hit" cx="293.5" cy="140.5" r="5"><title>n = 125: RMSE = 1.15</title></circle><circle class="hit" cx="295.6" cy="141.3" r="5"><title>n = 126: RMSE = 1.13</title></circle><circle class="hit" cx="297.7" cy="141.5" r="5"><title>n = 127: RMSE = 1.12</title></circle><circle class="hit" cx="299.8" cy="141.6" r="5"><title>n = 128: RMSE = 1.12</title></circle><circle class="hit" cx="301.9" cy="142.2" r="5"><title>n = 129: RMSE = 1.1</title></circle><circle class="hit" cx="304.0" cy="142.3" r="5"><title>n = 130: RMSE = 1.1</title></circle><circle class="hit" cx="306.1" cy="142.3" r="5"><title>n = 131: RMSE = 1.1</title></circle><circle class="hit" cx="308.2" cy="142.4" r="5"><title>n = 132: RMSE = 1.1</title></circle><circle class="hit" cx="310.3" cy="142.6" r="5"><title>n = 133: RMSE = 1.1</title></circle><circle class="hit" cx="312.4" cy="142.6" r="5"><title>n = 134: RMSE = 1.09</title></circle><circle class="hit" cx="314.5" cy="142.7" r="5"><title>n = 135: RMSE = 1.09</title></circle><circle class="hit" cx="316.6" cy="143.5" r="5"><title>n = 136: RMSE = 1.07</title></circle><circle class="hit" cx="318.7" cy="143.6" r="5"><title>n = 137: RMSE = 1.07</title></circle><circle class="hit" cx="320.8" cy="145.3" r="5"><title>n = 138: RMSE = 1.03</title></circle><circle class="hit" cx="322.9" cy="145.3" r="5"><title>n = 139: RMSE = 1.03</title></circle><circle class="hit" cx="325.0" cy="145.4" r="5"><title>n = 140: RMSE = 1.03</title></circle><circle class="hit" cx="327.1" cy="145.3" r="5"><title>n = 141: RMSE = 1.03</title></circle><circle class="hit" cx="329.2" cy="145.4" r="5"><title>n = 142: RMSE = 1.02</title></circle><circle class="hit" cx="331.3" cy="145.4" r="5"><title>n = 143: RMSE = 1.02</title></circle><circle class="hit" cx="333.4" cy="145.6" r="5"><title>n = 144: RMSE = 1.02</title></circle><circle class="hit" cx="335.5" cy="145.4" r="5"><title>n = 145: RMSE = 1.03</title></circle><circle class="hit" cx="337.6" cy="145.5" r="5"><title>n = 146: RMSE = 1.02</title></circle><circle class="hit" cx="339.7" cy="147.5" r="5"><title>n = 147: RMSE = 0.972</title></circle><circle class="hit" cx="341.8" cy="147.6" r="5"><title>n = 148: RMSE = 0.969</title></circle><circle class="hit" cx="343.9" cy="147.9" r="5"><title>n = 149: RMSE = 0.961</title></circle><circle class="hit" cx="346.0" cy="148.0" r="5"><title>n = 150: RMSE = 0.96</title></circle><circle class="end-dot" cx="346.0" cy="148.0" r="4"/></svg></div></div><div class="grid2"><div class="panel"><div class="panel-head">Sequential-design settings</div><div class="table-scroll"><table><thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Model</td><td>GPR (Kriging), y direct</td></tr><tr><td>Kernel</td><td>σ_f² · Matérn 5/2 ARD (d = 3) + fixed nugget 1e-06</td></tr><tr><td>Input scaling</td><td>unit hypercube by input bounds (lognormal/normal: 0.1–99.9 % quantiles)</td></tr><tr><td>Acquisition</td><td>maximum posterior standard deviation, alpha = sigma(x)</td></tr><tr><td>Initial design</td><td>10 samples, Latin hypercube</td></tr><tr><td>Budget N_max</td><td>150</td></tr><tr><td>Candidate pool</td><td>6000</td></tr><tr><td>Sobol checkpoint</td><td>every 5 samples</td></tr><tr><td>Held-out test set</td><td>2000 direct model evaluations (excluded from budget)</td></tr><tr><td>Optimizer restarts / warnings</td><td>3 / 36</td></tr></tbody></table></div></div><div class="panel"><div class="panel-head">Learned ARD length-scales</div><div class="panel-sub">scaled input units; large = weak or smooth dependence</div><div class="table-scroll"><table><thead><tr><th scope="col">Input</th><th scope="col" class=num>Length-scale</th></tr></thead><tbody><tr><td>x1</td><td class=num>0.3736</td></tr><tr><td>x2</td><td class=num>0.329</td></tr><tr><td>x3</td><td class=num>0.7223</td></tr></tbody></table></div></div></div><h3>Sobol-index stability across checkpoints</h3><p>Maximum absolute change in any S1 or ST of the surrogate between successive checkpoints (2048 base samples per checkpoint). Small changes indicate the ranking has stabilised; they do not prove convergence to the true indices.</p><div class="grid2"><div class="panel"><div class="panel-head">Max index change</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Maximum Sobol index change between checkpoints"><title>Maximum Sobol index change between checkpoints</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">0.000</text><line class="grid" x1="52" x2="346" y1="115.4" y2="115.4"/><text class="tick" x="46" y="119.4" text-anchor="end">0.200</text><line class="grid" x1="52" x2="346" y1="44.8" y2="44.8"/><text class="tick" x="46" y="48.8" text-anchor="end">0.400</text><text class="tick" x="136.0" y="206" text-anchor="middle">50</text><text class="tick" x="241.0" y="206" text-anchor="middle">100</text><text class="tick" x="346.0" y="206" text-anchor="middle">150</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M62.5,95.7 L73.0,126.4 L83.5,136.6 L94.0,185.8 L104.5,185.8 L115.0,14.0 L125.5,168.5 L136.0,174.7 L146.5,169.6 L157.0,181.1 L167.5,183.2 L178.0,165.0 L188.5,175.8 L199.0,185.1 L209.5,184.1 L220.0,177.4 L230.5,174.2 L241.0,137.6 L251.5,164.1 L262.0,179.1 L272.5,179.2 L283.0,181.8 L293.5,182.7 L304.0,177.9 L314.5,184.8 L325.0,180.6 L335.5,184.5 L346.0,182.8"/><circle class="hit" cx="62.5" cy="95.7" r="5"><title>n = 15: max ΔS = 0.256</title></circle><circle class="hit" cx="73.0" cy="126.4" r="5"><title>n = 20: max ΔS = 0.169</title></circle><circle class="hit" cx="83.5" cy="136.6" r="5"><title>n = 25: max ΔS = 0.140</title></circle><circle class="hit" cx="94.0" cy="185.8" r="5"><title>n = 30: max ΔS = 0.001</title></circle><circle class="hit" cx="104.5" cy="185.8" r="5"><title>n = 35: max ΔS = 0.001</title></circle><circle class="hit" cx="115.0" cy="14.0" r="5"><title>n = 40: max ΔS = 0.487</title></circle><circle class="hit" cx="125.5" cy="168.5" r="5"><title>n = 45: max ΔS = 0.050</title></circle><circle class="hit" cx="136.0" cy="174.7" r="5"><title>n = 50: max ΔS = 0.032</title></circle><circle class="hit" cx="146.5" cy="169.6" r="5"><title>n = 55: max ΔS = 0.046</title></circle><circle class="hit" cx="157.0" cy="181.1" r="5"><title>n = 60: max ΔS = 0.014</title></circle><circle class="hit" cx="167.5" cy="183.2" r="5"><title>n = 65: max ΔS = 0.008</title></circle><circle class="hit" cx="178.0" cy="165.0" r="5"><title>n = 70: max ΔS = 0.060</title></circle><circle class="hit" cx="188.5" cy="175.8" r="5"><title>n = 75: max ΔS = 0.029</title></circle><circle class="hit" cx="199.0" cy="185.1" r="5"><title>n = 80: max ΔS = 0.003</title></circle><circle class="hit" cx="209.5" cy="184.1" r="5"><title>n = 85: max ΔS = 0.005</title></circle><circle class="hit" cx="220.0" cy="177.4" r="5"><title>n = 90: max ΔS = 0.024</title></circle><circle class="hit" cx="230.5" cy="174.2" r="5"><title>n = 95: max ΔS = 0.033</title></circle><circle class="hit" cx="241.0" cy="137.6" r="5"><title>n = 100: max ΔS = 0.137</title></circle><circle class="hit" cx="251.5" cy="164.1" r="5"><title>n = 105: max ΔS = 0.062</title></circle><circle class="hit" cx="262.0" cy="179.1" r="5"><title>n = 110: max ΔS = 0.020</title></circle><circle class="hit" cx="272.5" cy="179.2" r="5"><title>n = 115: max ΔS = 0.019</title></circle><circle class="hit" cx="283.0" cy="181.8" r="5"><title>n = 120: max ΔS = 0.012</title></circle><circle class="hit" cx="293.5" cy="182.7" r="5"><title>n = 125: max ΔS = 0.009</title></circle><circle class="hit" cx="304.0" cy="177.9" r="5"><title>n = 130: max ΔS = 0.023</title></circle><circle class="hit" cx="314.5" cy="184.8" r="5"><title>n = 135: max ΔS = 0.003</title></circle><circle class="hit" cx="325.0" cy="180.6" r="5"><title>n = 140: max ΔS = 0.015</title></circle><circle class="hit" cx="335.5" cy="184.5" r="5"><title>n = 145: max ΔS = 0.004</title></circle><circle class="hit" cx="346.0" cy="182.8" r="5"><title>n = 150: max ΔS = 0.009</title></circle><circle class="end-dot" cx="346.0" cy="182.8" r="4"/></svg></div><div class="panel"><div class="panel-head">Last checkpoints (ST)</div><div class="table-scroll"><table><thead><tr><th scope="col">n</th><th scope="col" class=num>x1</th><th scope="col" class=num>x2</th><th scope="col" class=num>x3</th><th scope="col" class=num>max ΔS</th></tr></thead><tbody><tr><td>125</td><td class=num>0.640</td><td class=num>0.372</td><td class=num>0.231</td><td class=num>0.0095</td></tr><tr><td>130</td><td class=num>0.633</td><td class=num>0.383</td><td class=num>0.243</td><td class=num>0.0230</td></tr><tr><td>135</td><td class=num>0.635</td><td class=num>0.379</td><td class=num>0.244</td><td class=num>0.0035</td></tr><tr><td>140</td><td class=num>0.622</td><td class=num>0.388</td><td class=num>0.248</td><td class=num>0.0153</td></tr><tr><td>145</td><td class=num>0.624</td><td class=num>0.387</td><td class=num>0.253</td><td class=num>0.0043</td></tr><tr><td>150</td><td class=num>0.619</td><td class=num>0.392</td><td class=num>0.255</td><td class=num>0.0090</td></tr></tbody></table></div></div></div></section><section id="sobol" class="report-section"><h2><span class="sec-num">02</span>Global sensitivity — Sobol indices</h2><p>S1 is the share of output variance explained by an input alone; ST adds every interaction involving it. Indices are computed on the surrogate mean with 16384 base samples (81920 surrogate evaluations, no model calls). Monte Carlo estimation uncertainty of the surrogate&#x27;s indices only; surrogate approximation error is not included.</p><div class="grid2"><div class="panel"><div class="panel-head">First-order S1</div><svg class="bar-chart" viewBox="0 0 420 158" role="img" aria-label="First-order Sobol indices"><title>First-order Sobol indices</title><line class="grid" x1="64.0" x2="64.0" y1="10" y2="134"/><text class="tick" x="64.0" y="150" text-anchor="middle">-0.2</text><line class="grid" x1="157.4" x2="157.4" y1="10" y2="134"/><text class="tick" x="157.4" y="150" text-anchor="middle">0</text><line class="grid" x1="250.8" x2="250.8" y1="10" y2="134"/><text class="tick" x="250.8" y="150" text-anchor="middle">0.2</text><line class="grid" x1="344.2" x2="344.2" y1="10" y2="134"/><text class="tick" x="344.2" y="150" text-anchor="middle">0.4</text><text class="cat" x="54" y="30.0" text-anchor="end">x1</text><rect class="m-sur" x="157.40" y="14" width="173.08" height="12" rx="2"><title>x1 Surrogate S1 = 0.3706 (95% CI 0.3563 to 0.3863)</title></rect><path class="whisker" d="M323.8,20.0 H337.8 M323.8,16.0 V24.0 M337.8,16.0 V24.0"/><text class="val" x="342.8" y="24">0.371</text><rect class="m-ref" x="157.40" y="28" width="146.59" height="12" rx="2"><title>x1 Reference S1 = 0.3139</title></rect><text class="val" x="309.0" y="38">0.314</text><text class="cat" x="54" y="70.0" text-anchor="end">x2</text><rect class="m-sur" x="157.40" y="54" width="173.39" height="12" rx="2"><title>x2 Surrogate S1 = 0.3713 (95% CI 0.3598 to 0.3852)</title></rect><path class="whisker" d="M325.4,60.0 H337.3 M325.4,56.0 V64.0 M337.3,56.0 V64.0"/><text class="val" x="342.3" y="64">0.371</text><rect class="m-ref" x="157.40" y="68" width="206.60" height="12" rx="2"><title>x2 Reference S1 = 0.4424</title></rect><text class="val" x="369.0" y="78">0.442</text><text class="cat" x="54" y="110.0" text-anchor="end">x3</text><rect class="m-sur" x="157.40" y="94" width="0.24" height="12" rx="2"><title>x3 Surrogate S1 = 0.0005 (95% CI -0.0104 to 0.0124)</title></rect><path class="whisker" d="M152.5,100.0 H163.2 M152.5,96.0 V104.0 M163.2,96.0 V104.0"/><text class="val" x="168.2" y="104">0.001</text><rect class="m-ref" x="157.40" y="108" width="0.00" height="12" rx="2"><title>x3 Reference S1 = 0.0000</title></rect><text class="val" x="162.4" y="118">0.000</text><line class="axis" x1="157.4" x2="157.4" y1="10" y2="134"/></svg><div class="legend"><span><i class="sw sur"></i>Surrogate (whiskers: 95% bootstrap CI)</span><span><i class="sw ref"></i>Reference (analytical)</span></div></div><div class="panel"><div class="panel-head">Total-effect ST</div><svg class="bar-chart" viewBox="0 0 420 158" role="img" aria-label="Total-effect Sobol indices"><title>Total-effect Sobol indices</title><line class="grid" x1="64.0" x2="64.0" y1="10" y2="134"/><text class="tick" x="64.0" y="150" text-anchor="middle">0</text><line class="grid" x1="157.2" x2="157.2" y1="10" y2="134"/><text class="tick" x="157.2" y="150" text-anchor="middle">0.2</text><line class="grid" x1="250.5" x2="250.5" y1="10" y2="134"/><text class="tick" x="250.5" y="150" text-anchor="middle">0.4</text><line class="grid" x1="343.7" x2="343.7" y1="10" y2="134"/><text class="tick" x="343.7" y="150" text-anchor="middle">0.6</text><text class="cat" x="54" y="30.0" text-anchor="end">x1</text><rect class="m-sur" x="64.00" y="14" width="291.13" height="12" rx="2"><title>x1 Surrogate ST = 0.6245 (95% CI 0.6037 to 0.6435)</title></rect><path class="whisker" d="M345.5,20.0 H364.0 M345.5,16.0 V24.0 M364.0,16.0 V24.0"/><text class="val" x="369.0" y="24">0.624</text><rect class="m-ref" x="64.00" y="28" width="259.96" height="12" rx="2"><title>x1 Reference ST = 0.5576</title></rect><text class="val" x="329.0" y="38">0.558</text><text class="cat" x="54" y="70.0" text-anchor="end">x2</text><rect class="m-sur" x="64.00" y="54" width="181.57" height="12" rx="2"><title>x2 Surrogate ST = 0.3895 (95% CI 0.3805 to 0.3985)</title></rect><path class="whisker" d="M241.4,60.0 H249.8 M241.4,56.0 V64.0 M249.8,56.0 V64.0"/><text class="val" x="254.8" y="64">0.389</text><rect class="m-ref" x="64.00" y="68" width="206.26" height="12" rx="2"><title>x2 Reference ST = 0.4424</title></rect><text class="val" x="275.3" y="78">0.442</text><text class="cat" x="54" y="110.0" text-anchor="end">x3</text><rect class="m-sur" x="64.00" y="94" width="118.84" height="12" rx="2"><title>x3 Surrogate ST = 0.2549 (95% CI 0.2479 to 0.2604)</title></rect><path class="whisker" d="M179.6,100.0 H185.4 M179.6,96.0 V104.0 M185.4,96.0 V104.0"/><text class="val" x="190.4" y="104">0.255</text><rect class="m-ref" x="64.00" y="108" width="113.61" height="12" rx="2"><title>x3 Reference ST = 0.2437</title></rect><text class="val" x="182.6" y="118">0.244</text><line class="axis" x1="64.0" x2="64.0" y1="10" y2="134"/></svg><div class="legend"><span><i class="sw sur"></i>Surrogate (whiskers: 95% bootstrap CI)</span><span><i class="sw ref"></i>Reference (analytical)</span></div></div></div><div class="panel"><div class="table-scroll"><table><thead><tr><th scope="col">Input</th><th scope="col" class=num>S1</th><th scope="col" class=num>95% CI (S1)</th><th scope="col" class=num>ST</th><th scope="col" class=num>95% CI (ST)</th><th scope="col" class=num>S1 ref</th><th scope="col" class=num>ST ref</th></tr></thead><tbody><tr><td>x1</td><td class=num>0.3706</td><td class=num>0.3563 to 0.3863</td><td class=num>0.6245</td><td class=num>0.6037 to 0.6435</td><td class=num>0.3139</td><td class=num>0.5576</td></tr><tr><td>x2</td><td class=num>0.3713</td><td class=num>0.3598 to 0.3852</td><td class=num>0.3895</td><td class=num>0.3805 to 0.3985</td><td class=num>0.4424</td><td class=num>0.4424</td></tr><tr><td>x3</td><td class=num>0.0005</td><td class=num>-0.0104 to 0.0124</td><td class=num>0.2549</td><td class=num>0.2479 to 0.2604</td><td class=num>0.0000</td><td class=num>0.2437</td></tr></tbody></table></div></div><p style='margin-top:16px'>Aggregate interaction share 1 − ΣS1 = 0.2576 (95% CI 0.2311 to 0.2838). Σ(ST − S1) is not used because it double-counts interactions.</p><p>Estimator cross-check: the salib estimator on an independent design gives indices within 0.0010 of the builtin values above.</p></section><section id="validation" class="report-section"><h2><span class="sec-num">03</span>Validation</h2><p>Surrogate indices are compared with the reference (Closed-form Ishigami variance decomposition (a = 7, b = 0.1)). The surrogate used 150 training evaluations plus 2000 held-out test evaluations.</p><div class="grid2"><div class="panel"><div class="panel-head">Errors (surrogate − reference)</div><div class="table-scroll"><table><thead><tr><th scope="col">Input</th><th scope="col" class=num>ΔS1</th><th scope="col" class=num>ΔST</th><th scope="col">Ref. inside CI</th></tr></thead><tbody><tr><td>x1</td><td class=num>+0.0567</td><td class=num>+0.0669</td><td>no</td></tr><tr><td>x2</td><td class=num>-0.0711</td><td class=num>-0.0530</td><td>no</td></tr><tr><td>x3</td><td class=num>+0.0005</td><td class=num>+0.0112</td><td>no</td></tr></tbody></table></div></div><div class="panel"><div class="panel-head">Acceptance checks</div><div class="table-scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">Value</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Max |index error|</td><td>0.0711 ≤ 0.1</td><td><span class="pass">✓ pass</span></td></tr><tr><td>ST ranking (ties ≤ 0.02 ignored)</td><td>x1 &gt; x2 &gt; x3</td><td><span class="pass">✓ pass</span></td></tr><tr><td>S1 ranking</td><td>conflicts: none</td><td><span class="pass">✓ pass</span></td></tr><tr><td>Test R² ≥ 0.9</td><td>0.9319</td><td><span class="pass">✓ pass</span></td></tr></tbody></table></div></div></div><h3>Model checks</h3><div class='panel'><div class="table-scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">Detail</th><th scope="col">Result</th></tr></thead><tbody><tr><td>y(0,0,0) = 0</td><td>0.000e+00</td><td><span class="pass">✓ pass</span></td></tr><tr><td>y(pi/2, pi/2, 1) = 1 + a + b</td><td>8.100000000000</td><td><span class="pass">✓ pass</span></td></tr></tbody></table></div></div><p style='margin-top:16px'>Unit tests: 14/14 passed <span class="pass">✓ pass</span>.</p></section><section id="interpretation" class="report-section"><h2><span class="sec-num">04</span>Interpretation</h2><ul class='notes'><li>Ranking by total effect: x1 (ST 0.625, 95% CI 0.604–0.644), x2 (0.390, 0.381–0.399), x3 (0.255, 0.248–0.260). This matches the analytical order 0.558 &gt; 0.442 &gt; 0.244.</li><li>First-order effects: x1 0.371, x2 0.371, x3 0.0005 (CI −0.010 to 0.012). The surrogate correctly finds that x3 acts only through its interaction with x1 (ST − S1 ≈ 0.25), but it under-resolves the 7 sin² x2 term (S1 0.371 vs 0.442) and shifts that variance to x1 (0.371 vs 0.314). The S1 values of x1 and x2 come out nearly equal, so their first-order order is not resolved.</li><li>Aggregate interaction share 1 − ΣS1 = 0.258 (CI 0.231–0.284) against the exact 0.244.</li><li>The learning curve is not monotone. R² stays below 0.45 until about 95 samples while the GP length-scales settle, then rises sharply to 0.79 at 100 and 0.932 at 150 (MAE 0.73, RMSE 0.96). This matches the behaviour reported in the paper (R² 0.930).</li><li>Over the last five checkpoints the maximum index change is 0.004–0.023, so the ranking is stable. A change of 0.009 at the last checkpoint and R² still rising show the surrogate has not fully converged at N_max = 150.</li><li>The bootstrap intervals cover only Monte Carlo error on the surrogate, not surrogate error, so they do not contain the exact values for x1 and x2. Use the reference comparison, not the CI, to judge accuracy.</li></ul><h3>Warnings and limitations</h3><ul class='notes'><li>Surrogate bias, not sampling noise, dominates the index error. Report the analytical comparison together with the bootstrap intervals.</li><li>R² 0.93 means about 7% of output variance is not captured. A larger budget, or a domain-aware acquisition, is needed for first-order indices to better than about 0.05.</li><li>The GP hyperparameter optimiser raised 36 convergence warnings during active learning (typically a length-scale at its bound, i.e. a weakly influential input).</li></ul><h3>Next recommended action</h3><ul class='notes'><li>If tighter first-order indices are required, extend the budget to 200–250 samples and stop once the checkpoint change stays below 0.01 for three consecutive checkpoints.</li></ul></section><section id="evidence" class="report-section"><h2><span class="sec-num">05</span>Checkpoint evidence</h2><p>Status: Validated · rendered 2026-12-01T15:43:29+00:00</p><details><summary>Problem definition</summary><pre># Case I — Ishigami function
+
+Benchmark the active-learning surrogate GSA workflow on the Ishigami function,
+y = sin x1 + a sin² x2 + b x3⁴ sin x1 with independent x_i ~ U(−π, π), a = 7, b = 0.1.
+
+Purpose: a controlled test in which errors from surrogate construction can be separated
+from errors in the sensitivity estimator, because the Sobol indices are known in closed form.
+
+Settings (paper Table 4, Case I): GPR (Kriging), Matérn 5/2 ARD kernel on unit-hypercube inputs,
+standardised y, acquisition α_I = σ(x) (maximum posterior uncertainty), n_init = 10,
+N_max = 150, candidate pool 6000, Sobol checkpoint every 5 samples, held-out test set 2000.
+
+Deliverable: surrogate S1 and ST with bootstrap intervals, learning curves (R², MAE, RMSE),
+comparison with the analytical indices, and an interpretation in notes.json.
+</pre></details><details><summary>Project configuration</summary><pre>{
+  &quot;name&quot;: &quot;ishigami&quot;,
+  &quot;title&quot;: &quot;Ishigami function — active-learning surrogate GSA&quot;,
+  &quot;case&quot;: &quot;Case I&quot;,
+  &quot;model_label&quot;: &quot;Analytical Ishigami function, a = 7, b = 0.1&quot;,
+  &quot;response&quot;: {
+    &quot;sym&quot;: &quot;y&quot;,
+    &quot;label&quot;: &quot;Ishigami output y&quot;,
+    &quot;unit&quot;: &quot;–&quot;
+  },
+  &quot;seed&quot;: 20260901,
+  &quot;model&quot;: {
+    &quot;module&quot;: &quot;model.py&quot;,
+    &quot;function&quot;: &quot;evaluate&quot;
+  },
+  &quot;inputs&quot;: [
+    {
+      &quot;sym&quot;: &quot;x1&quot;,
+      &quot;name&quot;: &quot;Input x1&quot;,
+      &quot;unit&quot;: &quot;rad&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: -3.141592653589793,
+        &quot;high&quot;: 3.141592653589793
+      }
+    },
+    {
+      &quot;sym&quot;: &quot;x2&quot;,
+      &quot;name&quot;: &quot;Input x2&quot;,
+      &quot;unit&quot;: &quot;rad&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: -3.141592653589793,
+        &quot;high&quot;: 3.141592653589793
+      }
+    },
+    {
+      &quot;sym&quot;: &quot;x3&quot;,
+      &quot;name&quot;: &quot;Input x3&quot;,
+      &quot;unit&quot;: &quot;rad&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: -3.141592653589793,
+        &quot;high&quot;: 3.141592653589793
+      }
+    }
+  ],
+  &quot;surrogate&quot;: {
+    &quot;type&quot;: &quot;gpr&quot;,
+    &quot;output_transform&quot;: &quot;none&quot;,
+    &quot;nugget&quot;: 1e-06,
+    &quot;n_restarts&quot;: 3,
+    &quot;length_scale_bounds&quot;: [
+      0.01,
+      100.0
+    ]
+  },
+  &quot;active_learning&quot;: {
+    &quot;acquisition&quot;: &quot;max_variance&quot;,
+    &quot;n_init&quot;: 10,
+    &quot;budget&quot;: 150,
+    &quot;pool_size&quot;: 6000,
+    &quot;sobol_checkpoint_every&quot;: 5,
+    &quot;test_size&quot;: 2000
+  },
+  &quot;sobol&quot;: {
+    &quot;estimator&quot;: &quot;builtin&quot;,
+    &quot;base_samples&quot;: 16384,
+    &quot;checkpoint_base_samples&quot;: 2048,
+    &quot;bootstrap_resamples&quot;: 200,
+    &quot;confidence_level&quot;: 0.95
+  },
+  &quot;reference&quot;: {
+    &quot;type&quot;: &quot;analytical&quot;,
+    &quot;source&quot;: &quot;Closed-form Ishigami variance decomposition (a = 7, b = 0.1)&quot;,
+    &quot;indices&quot;: [
+      {
+        &quot;sym&quot;: &quot;x1&quot;,
+        &quot;s1&quot;: 0.31390519114781146,
+        &quot;st&quot;: 0.5575888552099592
+      },
+      {
+        &quot;sym&quot;: &quot;x2&quot;,
+        &quot;s1&quot;: 0.4424111447900409,
+        &quot;st&quot;: 0.4424111447900409
+      },
+      {
+        &quot;sym&quot;: &quot;x3&quot;,
+        &quot;s1&quot;: 0.0,
+        &quot;st&quot;: 0.2436836640621477
+      }
+    ]
+  },
+  &quot;validation&quot;: {
+    &quot;index_absolute_tolerance&quot;: 0.1,
+    &quot;tie_tolerance&quot;: 0.02,
+    &quot;min_test_r2&quot;: 0.9
+  }
+}</pre></details><details><summary>Implementation record</summary><ul class='notes'><li>Settings follow the paper&#x27;s Table 4, Case I: Matérn 5/2 ARD GPR on unit-hypercube inputs, standardised y, α_I = σ(x), n_init = 10, N_max = 150, pool 6000, checkpoint every 5, 2000 held-out test points.</li><li>Final Sobol indices use 16384 base samples (81920 surrogate evaluations) on a scrambled Sobol QMC pick-freeze design with 200 paired-row bootstrap resamples.</li></ul></details><details><summary>Scientific results (results.json, without history and training data)</summary><pre>{
+  &quot;schema&quot;: &quot;surrogate-gsa/1&quot;,
+  &quot;project&quot;: &quot;ishigami&quot;,
+  &quot;project_dir&quot;: &quot;.claude/skills/surrogate-gsa/examples/ishigami&quot;,
+  &quot;run_id&quot;: &quot;2026-12-01T154106Z-2954ee8b&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;method&quot;: &quot;Gaussian-process (Kriging) surrogate, constant x Matern-5/2 ARD kernel + fixed nugget, unit-hypercube input scaling, standardised outputs; pool-based active learning (maximum posterior standard deviation, alpha = sigma(x)); Sobol S1 (Saltelli 2010) and ST (Jansen) on the surrogate mean with a scrambled Sobol QMC pick-freeze design (built-in estimator, paired-row percentile bootstrap; cross-checked with the salib estimator); no clipping.&quot;,
+  &quot;seed&quot;: 20260901,
+  &quot;seeds&quot;: {
+    &quot;init&quot;: 4238863871,
+    &quot;pool&quot;: 813519892,
+    &quot;test&quot;: 2079297989,
+    &quot;sobol_checkpoint&quot;: 1812275758
+  },
+  &quot;surrogate&quot;: {
+    &quot;used&quot;: true,
+    &quot;type&quot;: &quot;gpr&quot;,
+    &quot;kernel&quot;: &quot;ConstantKernel * Matern(nu=2.5, ARD) + WhiteKernel(fixed)&quot;,
+    &quot;output_transform&quot;: &quot;none&quot;,
+    &quot;acquisition&quot;: &quot;max_variance&quot;,
+    &quot;acquisition_formula&quot;: &quot;maximum posterior standard deviation, alpha = sigma(x)&quot;,
+    &quot;acquisition_params&quot;: {},
+    &quot;n_init&quot;: 10,
+    &quot;initial_design&quot;: &quot;Latin hypercube&quot;,
+    &quot;budget&quot;: 150,
+    &quot;pool_size&quot;: 6000,
+    &quot;test_size&quot;: 2000,
+    &quot;sobol_checkpoint_every&quot;: 5,
+    &quot;n_restarts&quot;: 3,
+    &quot;nugget&quot;: 1e-06,
+    &quot;final_metrics&quot;: {
+      &quot;n_train&quot;: 150,
+      &quot;r2&quot;: 0.9318666727906665,
+      &quot;mae&quot;: 0.7322000110724742,
+      &quot;rmse&quot;: 0.960208839416518
+    },
+    &quot;hyperparameters&quot;: {
+      &quot;signal_variance_normalized&quot;: 4.0060793221561335,
+      &quot;length_scales_scaled_units&quot;: {
+        &quot;x1&quot;: 0.37364814486922576,
+        &quot;x2&quot;: 0.329031529497597,
+        &quot;x3&quot;: 0.7222994397493898
+      },
+      &quot;nugget&quot;: 1e-06,
+      &quot;log_marginal_likelihood&quot;: -127.55993874762603
+    },
+    &quot;optimizer_warnings&quot;: 36,
+    &quot;seconds&quot;: 15.06
+  },
+  &quot;sobol&quot;: [
+    {
+      &quot;sym&quot;: &quot;x1&quot;,
+      &quot;s1&quot;: 0.3706207570704559,
+      &quot;st&quot;: 0.6244504979564152,
+      &quot;s1lo&quot;: 0.3562868806078726,
+      &quot;s1hi&quot;: 0.3862537533482392,
+      &quot;stlo&quot;: 0.603739469810058,
+      &quot;sthi&quot;: 0.6434725739899246
+    },
+    {
+      &quot;sym&quot;: &quot;x2&quot;,
+      &quot;s1&quot;: 0.37128940687608336,
+      &quot;st&quot;: 0.3894590072181561,
+      &quot;s1lo&quot;: 0.35977656629224264,
+      &quot;s1hi&quot;: 0.38521435326773873,
+      &quot;stlo&quot;: 0.3805333549739524,
+      &quot;sthi&quot;: 0.3984929167814275
+    },
+    {
+      &quot;sym&quot;: &quot;x3&quot;,
+      &quot;s1&quot;: 0.0005138434332348807,
+      &quot;st&quot;: 0.25490884756103105,
+      &quot;s1lo&quot;: -0.010420623427201764,
+      &quot;s1hi&quot;: 0.012444517584712515,
+      &quot;stlo&quot;: 0.24785335629591848,
+      &quot;sthi&quot;: 0.26041834804425557
+    }
+  ],
+  &quot;estimator_crosscheck&quot;: {
+    &quot;estimator&quot;: &quot;salib&quot;,
+    &quot;rows&quot;: [
+      {
+        &quot;sym&quot;: &quot;x1&quot;,
+        &quot;s1&quot;: 0.3715748638583063,
+        &quot;st&quot;: 0.6242408040372636
+      },
+      {
+        &quot;sym&quot;: &quot;x2&quot;,
+        &quot;s1&quot;: 0.37155883892190694,
+        &quot;st&quot;: 0.3892099136969779
+      },
+      {
+        &quot;sym&quot;: &quot;x3&quot;,
+        &quot;s1&quot;: 0.0014303064835029175,
+        &quot;st&quot;: 0.2542856991748698
+      }
+    ],
+    &quot;max_absolute_difference&quot;: 0.0009541067878504061
+  },
+  &quot;sobol_settings&quot;: {
+    &quot;estimator&quot;: &quot;builtin&quot;,
+    &quot;base_samples&quot;: 16384,
+    &quot;surrogate_evaluations&quot;: 81920,
+    &quot;checkpoint_base_samples&quot;: 2048,
+    &quot;bootstrap_resamples&quot;: 200,
+    &quot;confidence_level&quot;: 0.95,
+    &quot;interval_meaning&quot;: &quot;Monte Carlo estimation uncertainty of the surrogate&#x27;s indices only; surrogate approximation error is not included.&quot;
+  },
+  &quot;interaction_share&quot;: {
+    &quot;estimate&quot;: 0.2575759926202258,
+    &quot;definition&quot;: &quot;1 - sum(S1), paired-row percentile bootstrap 95% interval&quot;,
+    &quot;lo&quot;: 0.23110033916101874,
+    &quot;hi&quot;: 0.28381984336019145
+  },
+  &quot;sobol_checkpoints&quot;: [
+    {
+      &quot;n_train&quot;: 10,
+      &quot;r2&quot;: -0.02328887161362192,
+      &quot;s1&quot;: [
+        1.002160220126014,
+        1.8042787329622417e-07,
+        2.1619770305376352e-06
+      ],
+      &quot;st&quot;: [
+        1.0022346894067715,
+        3.252956206520791e-10,
+        7.380241233895907e-08
+      ],
+      &quot;max_index_change&quot;: null
+    },
+    {
+      &quot;n_train&quot;: 15,
+      &quot;r2&quot;: -0.15491371136609922,
+      &quot;s1&quot;: [
+        0.7492633338949906,
+        1.444816946169652e-05,
+        0.19349043238109445
+      ],
+      &quot;st&quot;: [
+        0.8094008877538709,
+        0.000162352300497341,
+        0.2557316974068564
+      ],
+      &quot;max_index_change&quot;: 0.25573162360444407
+    },
+    {
+      &quot;n_train&quot;: 20,
+      &quot;r2&quot;: 0.004428354580998883,
+      &quot;s1&quot;: [
+        0.8692194749879701,
+        -8.291422923185748e-05,
+        0.025375122246799418
+      ],
+      &quot;st&quot;: [
+        0.9782576022676847,
+        0.0012014528963640804,
+        0.13985325521710165
+      ],
+      &quot;max_index_change&quot;: 0.1688567145138138
+    },
+    {
+      &quot;n_train&quot;: 25,
+      &quot;r2&quot;: -0.11559670105274145,
+      &quot;s1&quot;: [
+        1.0015301935839298,
+        1.9733445342744074e-07,
+        -1.5334773759530465e-06
+      ],
+      &quot;st&quot;: [
+        1.0016035283890246,
+        3.8183868192739334e-10,
+        6.071420898965705e-08
+      ],
+      &quot;max_index_change&quot;: 0.13985319450289266
+    },
+    {
+      &quot;n_train&quot;: 30,
+      &quot;r2&quot;: -0.22772350705083166,
+      &quot;s1&quot;: [
+        1.0021870892239293,
+        1.2786978400668357e-07,
+        -2.6262773943002017e-06
+      ],
+      &quot;st&quot;: [
+        1.0022443201564237,
+        3.838904964825231e-10,
+        1.2114828965858364e-07
+      ],
+      &quot;max_index_change&quot;: 0.0006568956399994885
+    },
+    {
+      &quot;n_train&quot;: 35,
+      &quot;r2&quot;: -0.30646096186966454,
+      &quot;s1&quot;: [
+        1.00280895025723,
+        4.38199049921662e-07,
+        -2.7612918919743916e-06
+      ],
+      &quot;st&quot;: [
+        1.0028595127119535,
+        3.587973908919978e-10,
+        4.278405061255086e-08
+      ],
+      &quot;max_index_change&quot;: 0.0006218610333006414
+    },
+    {
+      &quot;n_train&quot;: 40,
+      &quot;r2&quot;: 0.41752363095534994,
+      &quot;s1&quot;: [
+        0.5155771909405409,
+        0.23823173536010533,
+        0.014210004394840766
+      ],
+      &quot;st&quot;: [
+        0.7189428107708654,
+        0.4590491121323224,
+        0.04493575696989942
+      ],
+      &quot;max_index_change&quot;: 0.48723175931668905
+    },
+    {
+      &quot;n_train&quot;: 45,
+      &quot;r2&quot;: 0.32052695072415827,
+      &quot;s1&quot;: [
+        0.5203117795521937,
+        0.28794021645937606,
+        0.009985396346520736
+      ],
+      &quot;st&quot;: [
+        0.6767502612684053,
+        0.45924536996283705,
+        0.042492374638224084
+      ],
+      &quot;max_index_change&quot;: 0.04970848109927073
+    },
+    {
+      &quot;n_train&quot;: 50,
+      &quot;r2&quot;: 0.34264822232779324,
+      &quot;s1&quot;: [
+        0.5522198859305123,
+        0.295032775772769,
+        0.0012558172794645676
+      ],
+      &quot;st&quot;: [
+        0.6812678246537651,
+        0.4317258845927696,
+        0.03614023805004739
+      ],
+      &quot;max_index_change&quot;: 0.031908106378318646
+    },
+    {
+      &quot;n_train&quot;: 55,
+      &quot;r2&quot;: 0.2597266951734425,
+      &quot;s1&quot;: [
+        0.5985561365224578,
+        0.2577377202501787,
+        -0.002874329894967938
+      ],
+      &quot;st&quot;: [
+        0.7247314112029203,
+        0.3958833113992571,
+        0.019899054552385873
+      ],
+      &quot;max_index_change&quot;: 0.04633625059194546
+    },
+    {
+      &quot;n_train&quot;: 60,
+      &quot;r2&quot;: 0.19224223517230166,
+      &quot;s1&quot;: [
+        0.5980606927655672,
+        0.24407707835306489,
+        -0.0044075031811398775
+      ],
+      &quot;st&quot;: [
+        0.738744324074008,
+        0.40045721233445886,
+        0.021162983683208042
+      ],
+      &quot;max_index_change&quot;: 0.014012912871087746
+    },
+    {
+      &quot;n_train&quot;: 65,
+      &quot;r2&quot;: 0.13119138508909323,
+      &quot;s1&quot;: [
+        0.5912619840472843,
+        0.2510119772150202,
+        -0.0012716069745591155
+      ],
+      &quot;st&quot;: [
+        0.7374967111056517,
+        0.4083608075552674,
+        0.021492406418969226
+      ],
+      &quot;max_index_change&quot;: 0.007903595220808524
+    },
+    {
+      &quot;n_train&quot;: 70,
+      &quot;r2&quot;: 0.08725783317122793,
+      &quot;s1&quot;: [
+        0.6508216607768139,
+        0.20847951741175896,
+        0.00340786850174092
+      ],
+      &quot;st&quot;: [
+        0.7852931847838237,
+        0.3511284736812295,
+        0.025475019630451116
+      ],
+      &quot;max_index_change&quot;: 0.059559676729529665
+    },
+    {
+      &quot;n_train&quot;: 75,
+      &quot;r2&quot;: 0.09820821185117612,
+      &quot;s1&quot;: [
+        0.6796940587417873,
+        0.19391911525266614,
+        0.0031880119961964644
+      ],
+      &quot;st&quot;: [
+        0.8011466326766297,
+        0.3259187205214538,
+        0.018666805260666813
+      ],
+      &quot;max_index_change&quot;: 0.02887239796497343
+    },
+    {
+      &quot;n_train&quot;: 80,
+      &quot;r2&quot;: 0.10051272828023194,
+      &quot;s1&quot;: [
+        0.6796623438160966,
+        0.19647092799769023,
+        0.003367524273091047
+      ],
+      &quot;st&quot;: [
+        0.7995814782328443,
+        0.32678170698635756,
+        0.01825931253507092
+      ],
+      &quot;max_index_change&quot;: 0.0025518127450240846
+    },
+    {
+      &quot;n_train&quot;: 85,
+      &quot;r2&quot;: 0.10176310338277539,
+      &quot;s1&quot;: [
+        0.6850051107220291,
+        0.19168899991894228,
+        0.0036376110436861313
+      ],
+      &quot;st&quot;: [
+        0.8047568638955973,
+        0.3213966138868841,
+        0.019696068847094537
+      ],
+      &quot;max_index_change&quot;: 0.005385093099473437
+    },
+    {
+      &quot;n_train&quot;: 90,
+      &quot;r2&quot;: 0.20548786527641127,
+      &quot;s1&quot;: [
+        0.6810065419086758,
+        0.2159300229736535,
+        0.0027619347970486044
+      ],
+      &quot;st&quot;: [
+        0.7802584971487811,
+        0.32058393394474577,
+        0.03228113586238647
+      ],
+      &quot;max_index_change&quot;: 0.024498366746816158
+    },
+    {
+      &quot;n_train&quot;: 95,
+      &quot;r2&quot;: 0.49783324083263325,
+      &quot;s1&quot;: [
+        0.6479788451388077,
+        0.2489223241385696,
+        0.0004675752734241712
+      ],
+      &quot;st&quot;: [
+        0.7467940363087195,
+        0.3231626142504136,
+        0.06019254049417906
+      ],
+      &quot;max_index_change&quot;: 0.033464460840061605
+    },
+    {
+      &quot;n_train&quot;: 100,
+      &quot;r2&quot;: 0.7898592628400639,
+      &quot;s1&quot;: [
+        0.5107555588885806,
+        0.32361893524830565,
+        -0.006050928314490404
+      ],
+      &quot;st&quot;: [
+        0.6672107123723656,
+        0.374039354885668,
+        0.13580862029720753
+      ],
+      &quot;max_index_change&quot;: 0.13722328625022706
+    },
+    {
+      &quot;n_train&quot;: 105,
+      &quot;r2&quot;: 0.8728179414222007,
+      &quot;s1&quot;: [
+        0.4604685210555575,
+        0.3244667906828772,
+        -0.009539536716248957
+      ],
+      &quot;st&quot;: [
+        0.6681136479038501,
+        0.3525359058188923,
+        0.19796428450480452
+      ],
+      &quot;max_index_change&quot;: 0.062155664207596995
+    },
+    {
+      &quot;n_train&quot;: 110,
+      &quot;r2&quot;: 0.8829844201933562,
+      &quot;s1&quot;: [
+        0.4408769403395708,
+        0.3316166006349899,
+        -0.010098298653716229
+      ],
+      &quot;st&quot;: [
+        0.6608328521147825,
+        0.35600103567295716,
+        0.21004986124735003
+      ],
+      &quot;max_index_change&quot;: 0.01959158071598671
+    },
+    {
+      &quot;n_train&quot;: 115,
+      &quot;r2&quot;: 0.8948623048548165,
+      &quot;s1&quot;: [
+        0.42154241865081177,
+        0.33583236038031,
+        -0.008752743611784543
+      ],
+      &quot;st&quot;: [
+        0.6516268628456403,
+        0.36239156780340215,
+        0.22817966003570367
+      ],
+      &quot;max_index_change&quot;: 0.019334521688759043
+    },
+    {
+      &quot;n_train&quot;: 120,
+      &quot;r2&quot;: 0.9039954299612565,
+      &quot;s1&quot;: [
+        0.4196955474450277,
+        0.3477454779534524,
+        -0.008759670956248954
+      ],
+      &quot;st&quot;: [
+        0.6418000572988174,
+        0.37250720003766385,
+        0.22202771207216704
+      ],
+      &quot;max_index_change&quot;: 0.011913117573142395
+    },
+    {
+      &quot;n_train&quot;: 125,
+      &quot;r2&quot;: 0.9023401300642847,
+      &quot;s1&quot;: [
+        0.41066311270734385,
+        0.3477477259804569,
+        -0.009288359148838342
+      ],
+      &quot;st&quot;: [
+        0.640061030671533,
+        0.37209241953575567,
+        0.23148633870406543
+      ],
+      &quot;max_index_change&quot;: 0.009458626631898392
+    },
+    {
+      &quot;n_train&quot;: 130,
+      &quot;r2&quot;: 0.9099803424231698,
+      &quot;s1&quot;: [
+        0.38770328908829893,
+        0.3573898115811771,
+        -0.011280748438497796
+      ],
+      &quot;st&quot;: [
+        0.6326803436005828,
+        0.38273804897293484,
+        0.24259243855717474
+      ],
+      &quot;max_index_change&quot;: 0.022959823619044917
+    },
+    {
+      &quot;n_train&quot;: 135,
+      &quot;r2&quot;: 0.9118481827306169,
+      &quot;s1&quot;: [
+        0.39025114080478485,
+        0.3567060214110577,
+        -0.009897510196231092
+      ],
+      &quot;st&quot;: [
+        0.6345064899465765,
+        0.37924820644619367,
+        0.24391151233358235
+      ],
+      &quot;max_index_change&quot;: 0.0034898425267411715
+    },
+    {
+      &quot;n_train&quot;: 140,
+      &quot;r2&quot;: 0.9222260931727847,
+      &quot;s1&quot;: [
+        0.3749105637964178,
+        0.36605322715929733,
+        -0.00880885325461259
+      ],
+      &quot;st&quot;: [
+        0.6216758783774847,
+        0.38845227997391646,
+        0.24832885757038217
+      ],
+      &quot;max_index_change&quot;: 0.015340577008367051
+    },
+    {
+      &quot;n_train&quot;: 145,
+      &quot;r2&quot;: 0.9222571509033565,
+      &quot;s1&quot;: [
+        0.3732002060711432,
+        0.36600134024237374,
+        -0.0063383067306087715
+      ],
+      &quot;st&quot;: [
+        0.6241727418908118,
+        0.38664702166276504,
+        0.2526035805658643
+      ],
+      &quot;max_index_change&quot;: 0.004274722995482122
+    },
+    {
+      &quot;n_train&quot;: 150,
+      &quot;r2&quot;: 0.9318666727906665,
+      &quot;s1&quot;: [
+        0.3641659038211616,
+        0.3712222808079221,
+        -0.00980104073715518
+      ],
+      &quot;st&quot;: [
+        0.6189060794943991,
+        0.39233903903845496,
+        0.254938629266354
+      ],
+      &quot;max_index_change&quot;: 0.009034302249981585
+    }
+  ],
+  &quot;convergence&quot;: [
+    {
+      &quot;n_train&quot;: 10,
+      &quot;r2&quot;: -0.02328887161362192,
+      &quot;max_index_change&quot;: null
+    },
+    {
+      &quot;n_train&quot;: 15,
+      &quot;r2&quot;: -0.15491371136609922,
+      &quot;max_index_change&quot;: 0.25573162360444407
+    },
+    {
+      &quot;n_train&quot;: 20,
+      &quot;r2&quot;: 0.004428354580998883,
+      &quot;max_index_change&quot;: 0.1688567145138138
+    },
+    {
+      &quot;n_train&quot;: 25,
+      &quot;r2&quot;: -0.11559670105274145,
+      &quot;max_index_change&quot;: 0.13985319450289266
+    },
+    {
+      &quot;n_train&quot;: 30,
+      &quot;r2&quot;: -0.22772350705083166,
+      &quot;max_index_change&quot;: 0.0006568956399994885
+    },
+    {
+      &quot;n_train&quot;: 35,
+      &quot;r2&quot;: -0.30646096186966454,
+      &quot;max_index_change&quot;: 0.0006218610333006414
+    },
+    {
+      &quot;n_train&quot;: 40,
+      &quot;r2&quot;: 0.41752363095534994,
+      &quot;max_index_change&quot;: 0.48723175931668905
+    },
+    {
+      &quot;n_train&quot;: 45,
+      &quot;r2&quot;: 0.32052695072415827,
+      &quot;max_index_change&quot;: 0.04970848109927073
+    },
+    {
+      &quot;n_train&quot;: 50,
+      &quot;r2&quot;: 0.34264822232779324,
+      &quot;max_index_change&quot;: 0.031908106378318646
+    },
+    {
+      &quot;n_train&quot;: 55,
+      &quot;r2&quot;: 0.2597266951734425,
+      &quot;max_index_change&quot;: 0.04633625059194546
+    },
+    {
+      &quot;n_train&quot;: 60,
+      &quot;r2&quot;: 0.19224223517230166,
+      &quot;max_index_change&quot;: 0.014012912871087746
+    },
+    {
+      &quot;n_train&quot;: 65,
+      &quot;r2&quot;: 0.13119138508909323,
+      &quot;max_index_change&quot;: 0.007903595220808524
+    },
+    {
+      &quot;n_train&quot;: 70,
+      &quot;r2&quot;: 0.08725783317122793,
+      &quot;max_index_change&quot;: 0.059559676729529665
+    },
+    {
+      &quot;n_train&quot;: 75,
+      &quot;r2&quot;: 0.09820821185117612,
+      &quot;max_index_change&quot;: 0.02887239796497343
+    },
+    {
+      &quot;n_train&quot;: 80,
+      &quot;r2&quot;: 0.10051272828023194,
+      &quot;max_index_change&quot;: 0.0025518127450240846
+    },
+    {
+      &quot;n_train&quot;: 85,
+      &quot;r2&quot;: 0.10176310338277539,
+      &quot;max_index_change&quot;: 0.005385093099473437
+    },
+    {
+      &quot;n_train&quot;: 90,
+      &quot;r2&quot;: 0.20548786527641127,
+      &quot;max_index_change&quot;: 0.024498366746816158
+    },
+    {
+      &quot;n_train&quot;: 95,
+      &quot;r2&quot;: 0.49783324083263325,
+      &quot;max_index_change&quot;: 0.033464460840061605
+    },
+    {
+      &quot;n_train&quot;: 100,
+      &quot;r2&quot;: 0.7898592628400639,
+      &quot;max_index_change&quot;: 0.13722328625022706
+    },
+    {
+      &quot;n_train&quot;: 105,
+      &quot;r2&quot;: 0.8728179414222007,
+      &quot;max_index_change&quot;: 0.062155664207596995
+    },
+    {
+      &quot;n_train&quot;: 110,
+      &quot;r2&quot;: 0.8829844201933562,
+      &quot;max_index_change&quot;: 0.01959158071598671
+    },
+    {
+      &quot;n_train&quot;: 115,
+      &quot;r2&quot;: 0.8948623048548165,
+      &quot;max_index_change&quot;: 0.019334521688759043
+    },
+    {
+      &quot;n_train&quot;: 120,
+      &quot;r2&quot;: 0.9039954299612565,
+      &quot;max_index_change&quot;: 0.011913117573142395
+    },
+    {
+      &quot;n_train&quot;: 125,
+      &quot;r2&quot;: 0.9023401300642847,
+      &quot;max_index_change&quot;: 0.009458626631898392
+    },
+    {
+      &quot;n_train&quot;: 130,
+      &quot;r2&quot;: 0.9099803424231698,
+      &quot;max_index_change&quot;: 0.022959823619044917
+    },
+    {
+      &quot;n_train&quot;: 135,
+      &quot;r2&quot;: 0.9118481827306169,
+      &quot;max_index_change&quot;: 0.0034898425267411715
+    },
+    {
+      &quot;n_train&quot;: 140,
+      &quot;r2&quot;: 0.9222260931727847,
+      &quot;max_index_change&quot;: 0.015340577008367051
+    },
+    {
+      &quot;n_train&quot;: 145,
+      &quot;r2&quot;: 0.9222571509033565,
+      &quot;max_index_change&quot;: 0.004274722995482122
+    },
+    {
+      &quot;n_train&quot;: 150,
+      &quot;r2&quot;: 0.9318666727906665,
+      &quot;max_index_change&quot;: 0.009034302249981585
+    }
+  ],
+  &quot;reference&quot;: {
+    &quot;type&quot;: &quot;analytical&quot;,
+    &quot;source&quot;: &quot;Closed-form Ishigami variance decomposition (a = 7, b = 0.1)&quot;,
+    &quot;rows&quot;: [
+      {
+        &quot;sym&quot;: &quot;x1&quot;,
+        &quot;s1&quot;: 0.31390519114781146,
+        &quot;st&quot;: 0.5575888552099592
+      },
+      {
+        &quot;sym&quot;: &quot;x2&quot;,
+        &quot;s1&quot;: 0.4424111447900409,
+        &quot;st&quot;: 0.4424111447900409
+      },
+      {
+        &quot;sym&quot;: &quot;x3&quot;,
+        &quot;s1&quot;: 0.0,
+        &quot;st&quot;: 0.2436836640621477
+      }
+    ],
+    &quot;model_evaluations&quot;: 0
+  },
+  &quot;model_evaluations&quot;: {
+    &quot;active_learning_training&quot;: 150,
+    &quot;held_out_test&quot;: 2000,
+    &quot;reference_this_run&quot;: 0,
+    &quot;reference_total&quot;: 0
+  },
+  &quot;validation&quot;: {
+    &quot;reference_applicable&quot;: true,
+    &quot;model_checks&quot;: [
+      {
+        &quot;name&quot;: &quot;y(0,0,0) = 0&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;0.000e+00&quot;
+      },
+      {
+        &quot;name&quot;: &quot;y(pi/2, pi/2, 1) = 1 + a + b&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;8.100000000000&quot;
+      }
+    ],
+    &quot;model_checks_passed&quot;: true,
+    &quot;max_absolute_error&quot;: 0.07112173791395754,
+    &quot;mean_absolute_error&quot;: 0.043231685181176836,
+    &quot;absolute_tolerance&quot;: 0.1,
+    &quot;tie_tolerance&quot;: 0.02,
+    &quot;tolerance_passed&quot;: true,
+    &quot;st_ranking_surrogate&quot;: [
+      &quot;x1&quot;,
+      &quot;x2&quot;,
+      &quot;x3&quot;
+    ],
+    &quot;st_ranking_reference&quot;: [
+      &quot;x1&quot;,
+      &quot;x2&quot;,
+      &quot;x3&quot;
+    ],
+    &quot;st_rank_agreement&quot;: true,
+    &quot;st_rank_conflicts&quot;: [],
+    &quot;s1_rank_agreement&quot;: true,
+    &quot;s1_rank_conflicts&quot;: [],
+    &quot;per_input&quot;: [
+      {
+        &quot;sym&quot;: &quot;x1&quot;,
+        &quot;s1_error&quot;: 0.05671556592264443,
+        &quot;st_error&quot;: 0.06686164274645601,
+        &quot;reference_inside_ci&quot;: false
+      },
+      {
+        &quot;sym&quot;: &quot;x2&quot;,
+        &quot;s1_error&quot;: -0.07112173791395754,
+        &quot;st_error&quot;: -0.05295213757188483,
+        &quot;reference_inside_ci&quot;: false
+      },
+      {
+        &quot;sym&quot;: &quot;x3&quot;,
+        &quot;s1_error&quot;: 0.0005138434332348807,
+        &quot;st_error&quot;: 0.011225183498883351,
+        &quot;reference_inside_ci&quot;: false
+      }
+    ],
+    &quot;reference_checks_passed&quot;: true,
+    &quot;min_test_r2&quot;: 0.9,
+    &quot;surrogate_accuracy_passed&quot;: true
+  },
+  &quot;seconds_total&quot;: 15.6
+}</pre></details><details><summary>Execution, tests and reproduction</summary><pre>{
+  &quot;execution&quot;: {
+    &quot;results&quot;: &quot;runs/ishigami/2026-12-01T154106Z-2954ee8b/results.json&quot;,
+    &quot;seconds_total&quot;: 15.6
+  },
+  &quot;tests&quot;: {
+    &quot;total&quot;: 14,
+    &quot;passed&quot;: 14,
+    &quot;successful&quot;: true,
+    &quot;suites&quot;: [
+      {
+        &quot;suite&quot;: &quot;.claude/skills/surrogate-gsa/tests&quot;,
+        &quot;command&quot;: [
+          &quot;python&quot;,
+          &quot;-B&quot;,
+          &quot;-m&quot;,
+          &quot;unittest&quot;,
+          &quot;discover&quot;,
+          &quot;-s&quot;,
+          &quot;.claude/skills/surrogate-gsa/tests&quot;,
+          &quot;-v&quot;
+        ],
+        &quot;exit_code&quot;: 0,
+        &quot;output&quot;: &quot;test_accounting_repeatability_and_all_acquisitions (test_engine.ActiveLearningTests.test_accounting_repeatability_and_all_acquisitions) ... ok\ntest_log_transform_rejects_nonpositive (test_engine.ActiveLearningTests.test_log_transform_rejects_nonpositive) ... ok\ntest_invalid_active_learning_settings_rejected (test_engine.DistributionTests.test_invalid_active_learning_settings_rejected) ... ok\ntest_invalid_inputs_rejected (test_engine.DistributionTests.test_invalid_inputs_rejected) ... ok\ntest_lognormal_uses_arithmetic_mean_and_cov (test_engine.DistributionTests.test_lognormal_uses_arithmetic_mean_and_cov) ... ok\ntest_example_model_checks_pass (test_engine.ModelTests.test_example_model_checks_pass) ... ok\ntest_truss_inactive_vertical_area_is_weak (test_engine.ModelTests.test_truss_inactive_vertical_area_is_weak) ... ok\ntest_example_projects_load_and_template_is_valid_json (test_engine.ProjectConfigTests.test_example_projects_load_and_template_is_valid_json) ... ok\ntest_missing_seed_rejected (test_engine.ProjectConfigTests.test_missing_seed_rejected) ... ok\ntest_additive_function_exact_and_unclipped (test_engine.SobolEstimatorTests.test_additive_function_exact_and_unclipped) ... ok\ntest_compare_tie_tolerance_and_ranking (test_engine.SobolEstimatorTests.test_compare_tie_tolerance_and_ranking) ... ok\ntest_direct_ishigami_matches_closed_form (test_engine.SobolEstimatorTests.test_direct_ishigami_matches_closed_form) ... ok\ntest_salib_backend_matches_closed_form_and_builtin (test_engine.SobolEstimatorTests.test_salib_backend_matches_closed_form_and_builtin) ... ok\ntest_zero_variance_raises (test_engine.SobolEstimatorTests.test_zero_variance_raises) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 1.203s\n\nOK\n&quot;
+      }
+    ]
+  },
+  &quot;generated_files&quot;: [
+    &quot;runs/ishigami/2026-12-01T154106Z-2954ee8b/results.json&quot;,
+    &quot;runs/ishigami/2026-12-01T154106Z-2954ee8b/report.json&quot;,
+    &quot;runs/ishigami/2026-12-01T154106Z-2954ee8b/report.html&quot;
+  ],
+  &quot;reproduction_command&quot;: &quot;uv run .claude/skills/surrogate-gsa/scripts/run_gsa.py --project .claude/skills/surrogate-gsa/examples/ishigami &amp;&amp; uv run .claude/skills/surrogate-gsa/scripts/render_report.py --run &lt;new run dir&gt; --tests&quot;
+}</pre></details></section>
+<footer class="footer">Rendered from this run's results.json, project.json and notes.json by the surrogate-gsa skill. No illustrative values are used.</footer>
+</main></div></body></html>

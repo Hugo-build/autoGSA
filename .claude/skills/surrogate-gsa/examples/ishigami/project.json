@@ -1,0 +1,30 @@
+{
+  "name": "ishigami",
+  "title": "Ishigami function — active-learning surrogate GSA",
+  "case": "Case I",
+  "model_label": "Analytical Ishigami function, a = 7, b = 0.1",
+  "response": {"sym": "y", "label": "Ishigami output y", "unit": "–"},
+  "seed": 20260901,
+  "model": {"module": "model.py", "function": "evaluate"},
+  "inputs": [
+    {"sym": "x1", "name": "Input x1", "unit": "rad", "distribution": "uniform", "params": {"low": -3.141592653589793, "high": 3.141592653589793}},
+    {"sym": "x2", "name": "Input x2", "unit": "rad", "distribution": "uniform", "params": {"low": -3.141592653589793, "high": 3.141592653589793}},
+    {"sym": "x3", "name": "Input x3", "unit": "rad", "distribution": "uniform", "params": {"low": -3.141592653589793, "high": 3.141592653589793}}
+  ],
+  "surrogate": {"type": "gpr", "output_transform": "none", "nugget": 1e-6, "n_restarts": 3, "length_scale_bounds": [0.01, 100.0]},
+  "active_learning": {
+    "acquisition": "max_variance",
+    "n_init": 10, "budget": 150, "pool_size": 6000, "sobol_checkpoint_every": 5, "test_size": 2000
+  },
+  "sobol": {"estimator": "builtin", "base_samples": 16384, "checkpoint_base_samples": 2048, "bootstrap_resamples": 200, "confidence_level": 0.95},
+  "reference": {
+    "type": "analytical",
+    "source": "Closed-form Ishigami variance decomposition (a = 7, b = 0.1)",
+    "indices": [
+      {"sym": "x1", "s1": 0.31390519114781146, "st": 0.5575888552099592},
+      {"sym": "x2", "s1": 0.4424111447900409, "st": 0.4424111447900409},
+      {"sym": "x3", "s1": 0.0, "st": 0.2436836640621477}
+    ]
+  },
+  "validation": {"index_absolute_tolerance": 0.10, "tie_tolerance": 0.02, "min_test_r2": 0.90}
+}

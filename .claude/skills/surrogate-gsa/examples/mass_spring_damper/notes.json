@@ -1,0 +1,27 @@
+{
+  "run_id": "2026-12-01T154134Z-5b0ce72f",
+  "overview": "Active-learning Kriging GSA of the peak displacement of a harmonically forced mass–spring–damper with 150 ODE solves (14 Latin-hypercube + 136 log-amplitude acquisitions). Excitation frequency ω dominates (ST 0.83), followed by stiffness k (0.40), damping c (0.15), mass m (0.11) and force amplitude F0 (0.07). The ranking matches the direct Monte Carlo reference (114688 ODE solves), with maximum index error 0.036 and held-out R² 0.976.",
+  "assumptions": [
+    "Linear SDOF oscillator m x'' + c x' + k x = F0 sin ωt, starting from rest, integrated with RK4 (dt = 0.005 s) over 0–20 s. Y_max = max|x(t)| includes the start-up transient.",
+    "The ω range [8, 12] rad/s crosses the nominal natural frequency of 10 rad/s, so the response is a resonance peak with damping ratio about 0.04–0.08."
+  ],
+  "implementation": [
+    "A vectorised RK4 integrator is checked against the closed-form forced response (relative error < 1e-6) and against linearity in F0.",
+    "Settings follow the paper's Table 4, Case III: GPR on log y with ŷ = exp(μ_log), α_III = σ_log[1 + 0.75 z⁺], n_init = 14, N_max = 150, pool 9000, checkpoint every 5, 2000 held-out test points."
+  ],
+  "analysis": [
+    "Ranking by total effect: ω (ST 0.830, CI 0.807–0.847), k (0.404, 0.390–0.415), c (0.150, 0.146–0.156), m (0.112, 0.109–0.117), F0 (0.068, 0.066–0.071). The reference order is the same: 0.794, 0.375, 0.161, 0.116, 0.081.",
+    "Interactions are strong. 1 − ΣS1 = 0.489 (CI 0.459–0.520), and k and m have near-zero first-order effects (S1 0.012 and 0.001) but large total effects. Stiffness and mass act through the detuning ω − √(k/m): on its own, a stiffness change only shifts the resonance peak, which matters only together with a given excitation frequency.",
+    "F0 enters linearly, so its share is small (ST 0.068, about CoV² / CoV_y²) and almost purely first-order. Damping c mainly sets the resonant peak height (S1 0.091).",
+    "The log-space surrogate learns steadily: R² is 0.38 with the initial 14 samples, 0.84 at 44, 0.95 at 94 and 0.976 at 150 (MAE 0.024 m, RMSE 0.031 m). Checkpoint changes over the last 25 samples are 0.002–0.018.",
+    "Maximum index error against the reference is 0.036 (k total effect, 0.404 vs 0.375), within the 0.10 tolerance. The surrogate slightly over-weights ω and k and under-weights c and F0, consistent with residual error near the resonance peak.",
+    "The paper's Figure 10 gives the same ω-dominated, interaction-heavy picture (ω 0.92, k 0.57, m 0.51 total effects) but with larger m and k shares. The paper does not state its time window, initial conditions or quantity of interest; here Y_max includes the transient from rest."
+  ],
+  "warnings": [
+    "Y_max depends on the 20 s window and zero initial conditions through the transient. A steady-state amplitude or an RMS quantity of interest would give different indices.",
+    "The bootstrap intervals exclude surrogate error. For c, k, F0 and ω the reference lies just outside them, so read the reference comparison, not the CI width, as the accuracy measure."
+  ],
+  "next_actions": [
+    "Add Y_RMS (paper Eq. 29) as a second output and compare rankings. Raise the budget towards 200 if total-effect errors below 0.02 are required."
+  ]
+}

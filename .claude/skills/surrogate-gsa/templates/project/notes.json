@@ -1,0 +1,15 @@
+{
+  "run_id": "<run id these notes interpret — must match the rendered run>",
+  "overview": "<2–4 sentences: what was run and the headline ranking>",
+  "assumptions": ["<model and probabilistic assumptions>"],
+  "implementation": ["<what was implemented or changed for this project>"],
+  "analysis": [
+    "<ranking by ST with values and intervals>",
+    "<S1 vs ST and interaction share 1 - sum(S1)>",
+    "<surrogate accuracy and learning-curve behaviour>",
+    "<Sobol checkpoint stability (max index change)>",
+    "<comparison with reference, if any>"
+  ],
+  "warnings": ["<limitations the reader must know>"],
+  "next_actions": ["<recommended next step>"]
+}

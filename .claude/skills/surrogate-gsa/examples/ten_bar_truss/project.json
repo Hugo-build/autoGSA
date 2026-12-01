@@ -1,0 +1,25 @@
+{
+  "name": "ten_bar_truss",
+  "title": "Ten-bar truss — active-learning surrogate GSA",
+  "case": "Case II",
+  "model_label": "Linear-elastic ten-bar planar truss, direct-stiffness FE solve K(u) x = F(u)",
+  "response": {"sym": "delta2", "label": "Downward tip displacement at node 2", "unit": "mm"},
+  "seed": 20260902,
+  "model": {"module": "model.py", "function": "evaluate"},
+  "inputs": [
+    {"sym": "Ah", "name": "Area, horizontal members 1–4", "unit": "m²", "distribution": "uniform", "params": {"low": 0.01548384, "high": 0.02322576}},
+    {"sym": "Av", "name": "Area, vertical members 5–6", "unit": "m²", "distribution": "uniform", "params": {"low": 0.01548384, "high": 0.02322576}},
+    {"sym": "Ad", "name": "Area, diagonal members 7–10", "unit": "m²", "distribution": "uniform", "params": {"low": 0.01548384, "high": 0.02322576}},
+    {"sym": "E", "name": "Young’s modulus", "unit": "GPa", "distribution": "lognormal", "params": {"mean": 68.9, "cov": 0.05}},
+    {"sym": "P4", "name": "Downward load at node 4", "unit": "kN", "distribution": "lognormal", "params": {"mean": 444.8, "cov": 0.10}},
+    {"sym": "P2", "name": "Downward load at node 2", "unit": "kN", "distribution": "lognormal", "params": {"mean": 444.8, "cov": 0.10}}
+  ],
+  "surrogate": {"type": "gpr", "output_transform": "none", "nugget": 1e-6, "n_restarts": 3, "length_scale_bounds": [0.01, 1000.0]},
+  "active_learning": {
+    "acquisition": "variance_distance",
+    "n_init": 16, "budget": 75, "pool_size": 7000, "sobol_checkpoint_every": 6, "test_size": 1000
+  },
+  "sobol": {"estimator": "builtin", "base_samples": 16384, "checkpoint_base_samples": 2048, "bootstrap_resamples": 200, "confidence_level": 0.95},
+  "reference": {"type": "monte_carlo", "base_samples": 65536, "seed": 20260902, "bootstrap_resamples": 200, "file": "reference.json"},
+  "validation": {"index_absolute_tolerance": 0.05, "tie_tolerance": 0.02, "min_test_r2": 0.98}
+}
