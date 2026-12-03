@@ -54,6 +54,25 @@ Reports: `runs/ishigami/latest/report.html`, `runs/ten_bar_truss/latest/report.h
 
 ## Quick start
 
+### Try autoGSA with OpenCode (recommended)
+
+We recommend OpenCode for a first try. This open-source coding agent discovers the
+surrogate-gsa skill in this repository and can walk you through a worked example.
+
+1. Install [OpenCode](https://opencode.ai/docs/) and [uv](https://docs.astral.sh/uv/).
+2. From the repository root, run `uv sync`, then `opencode`.
+3. In OpenCode, type `/models` and select **Big Pickle** if it is listed. OpenCode offers
+   this hosted model free for a limited time and says collected data may be used to
+   improve it. The bundled Ishigami example uses public code and data, making it a good
+   first exercise. [OpenCode model pricing and privacy](https://opencode.ai/docs/console/models/)
+4. Try this prompt in OpenCode.
+
+   > Use the surrogate-gsa skill to walk me through the bundled Ishigami example.
+   > Read its latest results.json, explain which inputs drive the output, and show me
+   > how the results reveal an interaction.
+
+### Run the example from the command line
+
 Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
@@ -65,9 +84,9 @@ uv run python -m unittest discover -s .claude/skills/surrogate-gsa/tests
 
 The new report shows as "Awaiting interpretation" until the agent writes `notes.json` for that run.
 
-## Using it with an agent
+## Using an agent with your own simulator
 
-Open the repository in Claude Code, Codex or another agent that reads `AGENTS.md` and skills, then
+Open the repository in OpenCode, Claude Code, Codex or another agent that reads `AGENTS.md` and skills, then
 describe your problem. For example:
 
 > I have a mooring line FE model in `my_model/run.py`. The inputs are pretension (normal, 500 ± 50 kN),
