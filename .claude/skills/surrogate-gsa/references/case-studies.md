@@ -21,6 +21,19 @@ Treat them as worked examples of a correct, honest workflow.
 | Builtin vs SALib (surrogate) | 0.0010 | 0.0002 | 0.0078 |
 | Run time | ~15 s | ~6 s | ~41 s (incl. reference) |
 
+## Saved runs
+
+These case-local copies preserve results, reports, and available model artifacts for the next agent. Use `results.json` for the run ID and numerical evidence, and `report.json` for the configuration and interpretation when that report file is available.
+
+| Case | Start here | Original run location |
+|---|---|---|
+| Ishigami | [Report](../examples/ishigami/reference-run/report.html) · [Results](../examples/ishigami/reference-run/results.json) | `runs/ishigami/latest/` |
+| Ten-bar truss | [Report](../examples/ten_bar_truss/reference-run/report.html) · [Results](../examples/ten_bar_truss/reference-run/results.json) | `runs/ten_bar_truss/latest/` |
+| Mass–spring–damper | [Report](../examples/mass_spring_damper/reference-run/report.html) · [Results](../examples/mass_spring_damper/reference-run/results.json) | `runs/mass_spring_damper/latest/` |
+| IEA 15 MW / VolturnUS-S | [RAFT case handoff](../examples/raft_volturnus/README.md) | `runs/raft_volturnus_*/` |
+
+The first three examples have analytical or direct-simulator Sobol references. The VolturnUS-S archive instead contains prior surrogate estimates and their held-out prediction checks. Its estimates apply to the documented operating conditions and input laws.
+
 ## What each case teaches
 
 **Ishigami (examples/ishigami).** Closed-form reference, so surrogate error can be separated

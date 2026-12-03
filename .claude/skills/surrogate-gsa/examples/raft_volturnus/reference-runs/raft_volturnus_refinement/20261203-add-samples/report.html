@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VolturnUS-S surrogate refinement</title>
+<style>
+body { font: 1.05rem/1.55 system-ui, sans-serif; color: #172736; margin: 2rem auto; max-width: 54rem; padding: 0 1rem; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #ccd8df; }
+th { background: #eef4f6; }
+h2 { margin-top: 2rem; }
+a { color: #075487; }
+</style>
+</head>
+<body>
+<main>
+<h1>VolturnUS-S surrogate refinement</h1>
+<p>Both tower-base surrogates reuse 26 training cases, add 32 full-domain
+cases and 16 cases near rated wind speed (9.5–12.5 m/s), and use the same
+20 held-out conditions at every checkpoint.</p>
+<table><thead><tr><th scope="col">Output</th><th scope="col">R² at 26</th><th scope="col">R² at 58</th><th scope="col">R² at 74</th><th scope="col">Final status</th></tr></thead><tbody><tr><td>Peak bending moment</td><td>0.474</td><td>0.603</td><td>0.648</td><td>Below 0.90 target</td></tr><tr><td>Fatigue DEL</td><td>0.779</td><td>0.961</td><td>0.975</td><td>Meets 0.90 target</td></tr></tbody></table>
+<p><a href="results.json">Refinement results</a> · <a href="samples.json">RAFT evaluations</a></p>
+<section>
+<h2>Peak bending moment</h2>
+<p>The bending sensitivity estimates remain provisional because the surrogate missed the holdout target.</p>
+<h3>Holdout errors</h3>
+<table><thead><tr><th scope="col">Training cases</th><th scope="col">MAE (MN·m)</th><th scope="col">RMSE (MN·m)</th></tr></thead><tbody><tr><td>26</td><td>45.52</td><td>59.60</td></tr><tr><td>58</td><td>36.48</td><td>51.81</td></tr><tr><td>74</td><td>37.55</td><td>48.77</td></tr></tbody></table>
+<h3>Sobol estimates at 74 training cases</h3>
+<table><thead><tr><th scope="col">Input</th><th scope="col">First order (S1)</th><th scope="col">Total (ST)</th><th scope="col">ST bootstrap interval</th></tr></thead><tbody><tr><td>Mean hub-height wind speed</td><td>0.652</td><td>0.794</td><td>0.772 to 0.822</td></tr><tr><td>Significant wave height</td><td>0.111</td><td>0.198</td><td>0.185 to 0.211</td></tr><tr><td>Peak wave period</td><td>0.095</td><td>0.166</td><td>0.159 to 0.175</td></tr></tbody></table>
+<p>Interaction share (1 − ΣS1) 0.142.</p>
+<p><a href="bending.joblib">Saved fitted model</a> ·
+<a href="../../raft_volturnus_bending/exploratory-20261203/report.html">Original report</a></p>
+</section><section>
+<h2>Fatigue DEL</h2>
+<p>The surrogate met the holdout target. The Sobol estimates have no direct RAFT reference.</p>
+<h3>Holdout errors</h3>
+<table><thead><tr><th scope="col">Training cases</th><th scope="col">MAE (MN·m)</th><th scope="col">RMSE (MN·m)</th></tr></thead><tbody><tr><td>26</td><td>10.61</td><td>16.02</td></tr><tr><td>58</td><td>4.30</td><td>6.75</td></tr><tr><td>74</td><td>4.09</td><td>5.38</td></tr></tbody></table>
+<h3>Sobol estimates at 74 training cases</h3>
+<table><thead><tr><th scope="col">Input</th><th scope="col">First order (S1)</th><th scope="col">Total (ST)</th><th scope="col">ST bootstrap interval</th></tr></thead><tbody><tr><td>Peak wave period</td><td>0.540</td><td>0.618</td><td>0.601 to 0.636</td></tr><tr><td>Significant wave height</td><td>0.359</td><td>0.427</td><td>0.411 to 0.442</td></tr><tr><td>Mean hub-height wind speed</td><td>0.023</td><td>0.038</td><td>0.036 to 0.040</td></tr></tbody></table>
+<p>Interaction share (1 − ΣS1) 0.078.</p>
+<p><a href="fatigue.joblib">Saved fitted model</a> ·
+<a href="../../raft_volturnus_fatigue/exploratory-20261203/report.html">Original report</a></p>
+</section>
+<h2>Scope</h2>
+<p>The study uses independent uniform input distributions over the bounds below.
+Fatigue DEL uses an illustrative Wöhler exponent of 4 and one reference cycle per second.
+The Sobol bootstrap intervals cover sampling error on each fitted surrogate and exclude
+surrogate prediction error. Frequency-grid convergence and OpenFAST comparison remain unverified.</p>
+<table><thead><tr><th scope="col">Input</th><th scope="col">Lower bound</th><th scope="col">Upper bound</th><th scope="col">Unit</th></tr></thead><tbody><tr><td>Mean hub-height wind speed</td><td>4</td><td>25</td><td>m/s</td></tr><tr><td>Significant wave height</td><td>4</td><td>10</td><td>m</td></tr><tr><td>Peak wave period</td><td>7</td><td>16</td><td>s</td></tr></tbody></table>
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VolturnUS-S bending surrogate validation</title>
+<style>
+body {max-width: 52rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui; color: #172736;}
+table {border-collapse: collapse; width: 100%;} th, td {padding: .5rem; text-align: left; border-bottom: 1px solid #ccd8df;}
+th {background: #eef4f6;}
+</style>
+<main>
+<h1>VolturnUS-S bending surrogate validation</h1>
+<p>The extended component model met the R² target of 0.90 on
+40 fresh RAFT cases. Every model in the table was evaluated on those same cases.</p>
+<table><thead><tr><th scope="col">Model</th><th scope="col">Training cases</th><th scope="col">Holdout R²</th><th scope="col">MAE (MN·m)</th><th scope="col">RMSE (MN·m)</th></tr></thead><tbody><tr><td>Previous direct Kriging</td><td>74</td><td>0.692</td><td>40.16</td><td>59.30</td></tr><tr><td>Component model, existing cases</td><td>48</td><td>0.987</td><td>8.53</td><td>12.17</td></tr><tr><td>Component model, extended training</td><td>60</td><td>0.986</td><td>8.32</td><td>12.43</td></tr></tbody></table>
+<p>The component model interpolates the signed mean moment as a function of wind speed and fits a radial basis
+surrogate to the log standard deviation across wind speed, wave height and peak period.
+It reconstructs the absolute envelope as |mean| + 3σ. The extended fit adds
+12 short-period sea states, including cases near the rated transition.</p>
+<h2>Sobol estimates for the extended model</h2>
+<table><thead><tr><th scope="col">Input</th><th scope="col">First order (S1)</th><th scope="col">Total (ST)</th><th scope="col">ST bootstrap interval</th></tr></thead><tbody><tr><td>Wind speed</td><td>0.492</td><td>0.500</td><td>0.487 to 0.515</td></tr><tr><td>Peak wave period</td><td>0.259</td><td>0.293</td><td>0.284 to 0.303</td></tr><tr><td>Significant wave height</td><td>0.214</td><td>0.244</td><td>0.236 to 0.254</td></tr></tbody></table>
+<p>Inputs are independent uniform over 4–25 m/s, 4–10 m and 7–16 s. Intervals cover Sobol sampling error
+on the fitted surrogate and exclude surrogate prediction error. No direct RAFT Sobol reference was run.
+Frequency-grid convergence and OpenFAST comparison remain unverified.</p>
+<p><a href="results.json">Validation results</a> · <a href="samples.json">New simulator evaluations</a> ·
+<a href="bending_components.joblib">Fitted bending model</a> ·
+<a href="../20261203-add-samples/report.html">Previous refinement report</a></p>
+</main>
+</html>

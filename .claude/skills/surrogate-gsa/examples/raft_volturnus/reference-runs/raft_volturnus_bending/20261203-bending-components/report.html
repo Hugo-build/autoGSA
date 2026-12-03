@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raft Volturnus Bending GSA report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F8F8F6;--panel:#FFFFFF;--ink:#171A1D;--mist:#5F656D;--mist-weak:#8A9097;--line:#E4E6E5;
+--accent:#234F7D;--accent-weak:rgba(35,79,125,.10);--sur:#2F6DB0;--ref:#C2603A;--good:#2E7550;--bad:#B3261E;
+--radius:4px;--sans:'Manrope',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151617;--panel:#1C1D1F;--ink:#ECEDEE;
+--mist:#A4A9AF;--mist-weak:#7D838A;--line:#2C2E31;--accent:#8DB4E2;--accent-weak:rgba(141,180,226,.12);
+--sur:#5B93D6;--ref:#D0663E;--good:#6FC596;--bad:#F2877F}}
+:root[data-theme="dark"]{--paper:#151617;--panel:#1C1D1F;--ink:#ECEDEE;--mist:#A4A9AF;--mist-weak:#7D838A;--line:#2C2E31;
+--accent:#8DB4E2;--accent-weak:rgba(141,180,226,.12);--sur:#5B93D6;--ref:#D0663E;--good:#6FC596;--bad:#F2877F}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:400;letter-spacing:-.01em;margin:0}p{margin:0 0 1em;max-width:72ch}a{color:var(--accent)}
+header.masthead{padding:48px 0 0;border-bottom:1px solid var(--line)}
+.wrap{max-width:1400px;margin:0 auto}.mast-inner{max-width:960px;padding:0 40px}
+.kicker{font-size:13px;color:var(--mist);margin:0 0 12px}
+.masthead h1{font-size:clamp(26px,4vw,40px);font-weight:300;margin-bottom:12px}
+.lede{color:var(--mist);font-size:16px;max-width:70ch}
+.run-meta{list-style:none;display:flex;flex-wrap:wrap;gap:20px 40px;margin:24px 0 0;padding:0}
+.run-meta li{display:flex;flex-direction:column;gap:2px}.run-meta .k{font-size:12px;color:var(--mist-weak)}
+.run-meta .v{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.metric-strip{display:grid;grid-template-columns:repeat(5,1fr);margin-top:32px;border-top:1px solid var(--line)}
+.metric{padding:20px 28px;border-right:1px solid var(--line)}.metric:last-child{border-right:none}
+.metric .value{font-family:var(--mono);font-size:22px;color:var(--accent)}
+.metric .label{font-size:12px;color:var(--mist);margin-top:4px}
+.status-validated .value,.status-completed .value{color:var(--good)}.status-needs_review .value,.status-failed .value{color:var(--bad)}
+.layout{display:flex;align-items:flex-start;max-width:1400px;margin:0 auto}
+.sidenav{position:sticky;top:0;width:240px;flex-shrink:0;padding:36px 20px;height:100vh;overflow-y:auto}
+.nav-item{display:flex;gap:10px;align-items:baseline;font-size:14px;color:var(--mist);padding:9px 0 9px 14px;
+border-left:2px solid transparent;text-decoration:none}.nav-item:hover{color:var(--ink);border-left-color:var(--line)}
+.nav-num{font-family:var(--mono);font-size:12px;color:var(--mist-weak)}
+main{flex:1;min-width:0;padding:36px 40px 100px;border-left:1px solid var(--line)}
+.report-section{max-width:1000px;margin-bottom:80px;scroll-margin-top:20px}
+.report-section h2{font-size:22px;display:flex;gap:14px;align-items:baseline;margin-bottom:14px}
+.report-section h3{font-size:15px;font-weight:600;margin:28px 0 8px}
+.sec-num{font-family:var(--mono);font-size:14px;color:var(--mist-weak)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-top:20px}
+.panel-head{padding:16px 20px 0;font-size:14px;font-weight:600}
+.panel-sub{padding:2px 20px 0;font-size:12px;color:var(--mist)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+thead th{text-align:left;font-family:var(--sans);font-weight:600;font-size:12px;color:var(--mist);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}tbody tr:last-child td{border-bottom:none}
+td.num{text-align:right}th.num{text-align:right}
+.pass{color:var(--good)}.fail{color:var(--bad)}
+.grid3>*,.grid2>*{min-width:0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.mini-chart,.bar-chart{display:block;width:100%;height:auto;padding:8px 8px 10px}
+svg .grid{stroke:var(--line);stroke-width:1}svg .axis{stroke:var(--mist-weak);stroke-width:1}
+svg .tick,svg .axis-label{fill:var(--mist);font-size:11px;font-family:var(--mono)}
+svg .cat{fill:var(--ink);font-size:13px;font-family:var(--mono)}svg .val{fill:var(--mist);font-size:11px;font-family:var(--mono)}
+svg .series{fill:none;stroke:var(--sur);stroke-width:2;stroke-linejoin:round}
+svg .end-dot{fill:var(--sur);stroke:var(--panel);stroke-width:2}svg .hit{fill:transparent}svg .hit:hover{fill:var(--sur);fill-opacity:.35}
+svg .m-sur{fill:var(--sur)}svg .m-ref{fill:var(--ref)}svg .whisker{stroke:var(--ink);stroke-width:1.2;fill:none}
+svg rect:hover{opacity:.85}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:0 20px 14px;font-size:12px;color:var(--mist)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sw.sur{background:var(--sur)}.sw.ref{background:var(--ref)}
+.input-list{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.input-list li{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:var(--panel)}
+.input-list .sym{font-family:var(--mono);font-size:13px;color:var(--accent)}.input-list .desc{font-size:13px;color:var(--mist);margin-top:3px}
+ul.notes{padding-left:20px;max-width:78ch}ul.notes li{margin-bottom:10px}
+.callout{border-left:3px solid var(--bad);background:var(--panel);padding:12px 16px;margin:16px 0;font-size:14px}
+.callout.info{border-left-color:var(--accent)}
+details{margin-top:16px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;color:var(--accent);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;max-height:420px;overflow:auto}
+.footer{border-top:1px solid var(--line);padding-top:20px;font-size:13px;color:var(--mist-weak)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:960px){.layout{flex-direction:column;align-items:stretch}.sidenav{position:static;width:100%;height:auto;display:flex;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line)}
+.nav-item{white-space:nowrap;border-left:none;border-bottom:2px solid transparent;padding:6px 10px}
+main{border-left:none;padding:28px 16px 80px}.metric-strip{grid-template-columns:repeat(2,1fr)}.metric{border-bottom:1px solid var(--line)}
+.grid3,.grid2{grid-template-columns:1fr}.mast-inner{padding:0 16px}}
+@media print{.sidenav{display:none}.layout{display:block}main{border:none;padding:0}}
+</style></head><body>
+<header class="masthead"><div class="wrap"><div class="mast-inner">
+<p class="kicker">Surrogate GSA / Exploratory RAFT study with independent uniform inputs / checkpoint report</p>
+<h1>VolturnUS-S tower-base bending sensitivity</h1><p class="lede">IEA 15 MW turbine on VolturnUS-S with a flexible tower. Response: Absolute fore-aft tower-base bending envelope [N·m].</p>
+<ul class="run-meta"><li><span class="k">Project</span><span class="v">raft_volturnus_bending</span></li>
+<li><span class="k">Run</span><span class="v">20261203-bending-components</span></li>
+<li><span class="k">Seed</span><span class="v">20260101</span></li></ul></div>
+<div class="metric-strip"><div class="metric status-completed"><div class="value">Completed (no reference)</div><div class="label">Checkpoint status</div></div><div class="metric"><div class="value">60</div><div class="label">Model evaluations for training</div></div><div class="metric"><div class="value">0.9864</div><div class="label">Held-out test R²</div></div><div class="metric"><div class="value">n/a</div><div class="label">Max |index error| vs reference</div></div><div class="metric"><div class="value">96.5%</div><div class="label">Variance from first-order effects</div></div></div></div></header>
+<div class="layout"><nav class="sidenav" aria-label="Report sections"><a class="nav-item" href="#overview"><span class="nav-num">00</span>Overview</a><a class="nav-item" href="#surrogate"><span class="nav-num">01</span>Surrogate</a><a class="nav-item" href="#sobol"><span class="nav-num">02</span>Global sensitivity</a><a class="nav-item" href="#validation"><span class="nav-num">03</span>Validation</a><a class="nav-item" href="#interpretation"><span class="nav-num">04</span>Interpretation</a><a class="nav-item" href="#evidence"><span class="nav-num">05</span>Evidence</a></nav>
+<main><section id="overview" class="report-section"><h2><span class="sec-num">00</span>Overview</h2><p>The component surrogate scored R² 0.986 on 40 fresh RAFT cases. The previous direct Kriging model scored 0.692 on the same cases.</p><ul class="input-list"><li><div class="sym">U — Mean hub-height wind speed</div><div class="desc">Uniform [4, 25] m/s</div></li><li><div class="sym">Hs — Significant wave height</div><div class="desc">Uniform [4, 10] m</div></li><li><div class="sym">Tp — Peak wave period</div><div class="desc">Uniform [7, 16] s</div></li></ul><h3>Assumptions</h3><ul class='notes'><li>The three inputs are independently uniform over the bounds listed above.</li><li>The response is the absolute fore-aft moment envelope under the configured operating conditions.</li></ul></section><section id="surrogate" class="report-section"><h2><span class="sec-num">01</span>Surrogate</h2><p>Interpolate signed mean moment by wind speed using PCHIP, fit log standard deviation with a thin-plate radial basis model, and recover the envelope as |mean| + 3σ.</p><p>Each model was evaluated on the same 40 held-out simulator cases.</p><div class="panel"><div class="table-scroll"><table><thead><tr><th scope="col">Model</th><th scope="col" class=num>Training cases</th><th scope="col" class=num>Held-out R²</th><th scope="col" class=num>MAE (N·m)</th><th scope="col" class=num>RMSE (N·m)</th></tr></thead><tbody><tr><td>Previous direct Kriging</td><td class=num>74</td><td class=num>0.6915</td><td class=num>4.016e+07</td><td class=num>5.93e+07</td></tr><tr><td>Component model, existing cases</td><td class=num>48</td><td class=num>0.9870</td><td class=num>8.533e+06</td><td class=num>1.217e+07</td></tr><tr><td>Component model, extended training</td><td class=num>60</td><td class=num>0.9864</td><td class=num>8.317e+06</td><td class=num>1.243e+07</td></tr></tbody></table></div></div><p><a href="../../raft_volturnus_refinement/20261203-bending-components/bending_components.joblib">Download fitted model</a></p></section><section id="sobol" class="report-section"><h2><span class="sec-num">02</span>Global sensitivity — Sobol indices</h2><p>S1 is the share of output variance explained by an input alone; ST adds every interaction involving it. Indices are computed on the surrogate mean with 8192 base samples (40960 surrogate evaluations, no model calls). Bootstrap intervals cover sampling error on the fitted surrogate and exclude surrogate error.</p><div class="grid2"><div class="panel"><div class="panel-head">First-order S1</div><svg class="bar-chart" viewBox="0 0 420 122" role="img" aria-label="First-order Sobol indices"><title>First-order Sobol indices</title><line class="grid" x1="64.0" x2="64.0" y1="10" y2="98"/><text class="tick" x="64.0" y="114" text-anchor="middle">0</text><line class="grid" x1="180.3" x2="180.3" y1="10" y2="98"/><text class="tick" x="180.3" y="114" text-anchor="middle">0.2</text><line class="grid" x1="296.7" x2="296.7" y1="10" y2="98"/><text class="tick" x="296.7" y="114" text-anchor="middle">0.4</text><text class="cat" x="54" y="24.0" text-anchor="end">U</text><rect class="m-sur" x="64.00" y="14" width="286.16" height="12" rx="2"><title>U Surrogate S1 = 0.4920 (95% CI 0.4705 to 0.5158)</title></rect><path class="whisker" d="M337.7,20.0 H364.0 M337.7,16.0 V24.0 M364.0,16.0 V24.0"/><text class="val" x="369.0" y="24">0.492</text><text class="cat" x="54" y="52.0" text-anchor="end">Hs</text><rect class="m-sur" x="64.00" y="42" width="124.32" height="12" rx="2"><title>Hs Surrogate S1 = 0.2137 (95% CI 0.2006 to 0.2258)</title></rect><path class="whisker" d="M180.7,48.0 H195.4 M180.7,44.0 V52.0 M195.4,44.0 V52.0"/><text class="val" x="200.4" y="52">0.214</text><text class="cat" x="54" y="80.0" text-anchor="end">Tp</text><rect class="m-sur" x="64.00" y="70" width="150.63" height="12" rx="2"><title>Tp Surrogate S1 = 0.2590 (95% CI 0.2449 to 0.2761)</title></rect><path class="whisker" d="M206.4,76.0 H224.6 M206.4,72.0 V80.0 M224.6,72.0 V80.0"/><text class="val" x="229.6" y="80">0.259</text><line class="axis" x1="64.0" x2="64.0" y1="10" y2="98"/></svg><div class="legend"><span><i class="sw sur"></i>Surrogate (whiskers: 95% bootstrap CI)</span></div></div><div class="panel"><div class="panel-head">Total-effect ST</div><svg class="bar-chart" viewBox="0 0 420 122" role="img" aria-label="Total-effect Sobol indices"><title>Total-effect Sobol indices</title><line class="grid" x1="64.0" x2="64.0" y1="10" y2="98"/><text class="tick" x="64.0" y="114" text-anchor="middle">0</text><line class="grid" x1="180.5" x2="180.5" y1="10" y2="98"/><text class="tick" x="180.5" y="114" text-anchor="middle">0.2</text><line class="grid" x1="296.9" x2="296.9" y1="10" y2="98"/><text class="tick" x="296.9" y="114" text-anchor="middle">0.4</text><text class="cat" x="54" y="24.0" text-anchor="end">U</text><rect class="m-sur" x="64.00" y="14" width="290.93" height="12" rx="2"><title>U Surrogate ST = 0.4997 (95% CI 0.4869 to 0.5152)</title></rect><path class="whisker" d="M347.5,20.0 H364.0 M347.5,16.0 V24.0 M364.0,16.0 V24.0"/><text class="val" x="369.0" y="24">0.500</text><text class="cat" x="54" y="52.0" text-anchor="end">Hs</text><rect class="m-sur" x="64.00" y="42" width="141.92" height="12" rx="2"><title>Hs Surrogate ST = 0.2437 (95% CI 0.2359 to 0.2535)</title></rect><path class="whisker" d="M201.4,48.0 H211.6 M201.4,44.0 V52.0 M211.6,44.0 V52.0"/><text class="val" x="216.6" y="52">0.244</text><text class="cat" x="54" y="80.0" text-anchor="end">Tp</text><rect class="m-sur" x="64.00" y="70" width="170.58" height="12" rx="2"><title>Tp Surrogate ST = 0.2930 (95% CI 0.2840 to 0.3032)</title></rect><path class="whisker" d="M229.4,76.0 H240.5 M229.4,72.0 V80.0 M240.5,72.0 V80.0"/><text class="val" x="245.5" y="80">0.293</text><line class="axis" x1="64.0" x2="64.0" y1="10" y2="98"/></svg><div class="legend"><span><i class="sw sur"></i>Surrogate (whiskers: 95% bootstrap CI)</span></div></div></div><div class="panel"><div class="table-scroll"><table><thead><tr><th scope="col">Input</th><th scope="col" class=num>S1</th><th scope="col" class=num>95% CI (S1)</th><th scope="col" class=num>ST</th><th scope="col" class=num>95% CI (ST)</th></tr></thead><tbody><tr><td>U</td><td class=num>0.4920</td><td class=num>0.4705 to 0.5158</td><td class=num>0.4997</td><td class=num>0.4869 to 0.5152</td></tr><tr><td>Hs</td><td class=num>0.2137</td><td class=num>0.2006 to 0.2258</td><td class=num>0.2437</td><td class=num>0.2359 to 0.2535</td></tr><tr><td>Tp</td><td class=num>0.2590</td><td class=num>0.2449 to 0.2761</td><td class=num>0.2930</td><td class=num>0.2840 to 0.3032</td></tr></tbody></table></div></div><p style='margin-top:16px'>Aggregate interaction share 1 − ΣS1 = 0.0353 (95% CI 0.0088 to 0.0626). Σ(ST − S1) is not used because it double-counts interactions.</p><p>Estimator cross-check: the salib estimator on an independent design gives indices within 0.0017 of the builtin values above.</p></section><section id="validation" class="report-section"><h2><span class="sec-num">03</span>Validation</h2><div class="callout info">No direct simulator Sobol reference was used.</div><div class="panel"><div class="table-scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">Value</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Held-out R² ≥ 0.90</td><td>0.9864</td><td><span class="pass">✓ pass</span></td></tr></tbody></table></div></div><h3>Model checks</h3><div class='panel'><div class="table-scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">Detail</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Moment envelope reconstruction</td><td>The signed extrema reconstruct the recorded absolute envelope on the saved RAFT cases.</td><td><span class="pass">✓ pass</span></td></tr><tr><td>Independent holdout</td><td>The benchmark inputs match the saved fresh holdout and do not overlap component training.</td><td><span class="pass">✓ pass</span></td></tr><tr><td>Fitted model reload</td><td>Predictions from the saved fitted model reproduce the recorded holdout predictions.</td><td><span class="pass">✓ pass</span></td></tr></tbody></table></div></div><p style='margin-top:16px'>Unit tests: 14/14 passed <span class="pass">✓ pass</span>.</p></section><section id="interpretation" class="report-section"><h2><span class="sec-num">04</span>Interpretation</h2><ul class='notes'><li>Mean hub-height wind speed ST 0.500 (CI 0.487–0.515); Peak wave period ST 0.293 (CI 0.284–0.303); Significant wave height ST 0.244 (CI 0.236–0.254).</li><li>Aggregate interaction share 1 − ΣS1 is 0.035.</li><li>The component model R² changed from 0.987 to 0.986 and MAE fell from 8.53 to 8.32 MN·m.</li><li>The maximum Sobol index change between the two component-model checkpoints was 0.044. The built-in and SALib estimates differed by at most 0.002.</li></ul><h3>Warnings and limitations</h3><ul class='notes'><li>No direct RAFT Sobol reference was computed.</li><li>Sobol bootstrap intervals exclude surrogate prediction error.</li><li>Frequency-grid convergence and comparison with OpenFAST remain unverified.</li><li>The last checkpoint change exceeds 0.02, so index stability is not established.</li></ul></section><section id="evidence" class="report-section"><h2><span class="sec-num">05</span>Checkpoint evidence</h2><p>Status: Completed (no reference) · rendered 2026-12-03T20:50:42+00:00</p><details><summary>Problem definition</summary><pre># Exploratory tower-base bending sensitivity
+
+The response is the larger absolute endpoint of RAFT&#x27;s fore-aft mean ± 3σ moment envelope. The envelope represents a stationary operating sea state and has no specified return period or averaging duration.
+
+Use the specified bounds of 4–25 m/s for mean hub-height wind speed, 4–10 m for significant wave height and 7–16 s for peak period. Independence and uniform densities are study assumptions. The input law represents the specified rectangular domain, without site-level joint occurrence weights. The RAFT case uses the flexible VolturnUS-S tower with aligned IEC IIB turbulent wind and JONSWAP seas. See the parent case documentation for model assumptions.
+
+Fit a log-response Kriging surrogate with maximum posterior variance acquisition and an independent RAFT holdout. Compare successive Sobol checkpoints and the built-in and SALib estimates on the same surrogate. There is no direct simulator Sobol reference in this run.
+</pre></details><details><summary>Project configuration</summary><pre>{
+  &quot;name&quot;: &quot;raft_volturnus_bending&quot;,
+  &quot;title&quot;: &quot;VolturnUS-S tower-base bending sensitivity&quot;,
+  &quot;case&quot;: &quot;Exploratory RAFT study with independent uniform inputs&quot;,
+  &quot;model_label&quot;: &quot;IEA 15 MW turbine on VolturnUS-S with a flexible tower&quot;,
+  &quot;response&quot;: {
+    &quot;sym&quot;: &quot;M_peak&quot;,
+    &quot;label&quot;: &quot;Absolute fore-aft tower-base bending envelope&quot;,
+    &quot;unit&quot;: &quot;N·m&quot;
+  },
+  &quot;seed&quot;: 20260101,
+  &quot;model&quot;: {
+    &quot;module&quot;: &quot;../model.py&quot;,
+    &quot;function&quot;: &quot;evaluate_peak&quot;
+  },
+  &quot;inputs&quot;: [
+    {
+      &quot;sym&quot;: &quot;U&quot;,
+      &quot;name&quot;: &quot;Mean hub-height wind speed&quot;,
+      &quot;unit&quot;: &quot;m/s&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: 4,
+        &quot;high&quot;: 25
+      }
+    },
+    {
+      &quot;sym&quot;: &quot;Hs&quot;,
+      &quot;name&quot;: &quot;Significant wave height&quot;,
+      &quot;unit&quot;: &quot;m&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: 4,
+        &quot;high&quot;: 10
+      }
+    },
+    {
+      &quot;sym&quot;: &quot;Tp&quot;,
+      &quot;name&quot;: &quot;Peak wave period&quot;,
+      &quot;unit&quot;: &quot;s&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: 7,
+        &quot;high&quot;: 16
+      }
+    }
+  ],
+  &quot;surrogate&quot;: {
+    &quot;type&quot;: &quot;bending_components&quot;
+  },
+  &quot;sobol&quot;: {
+    &quot;estimator&quot;: &quot;builtin&quot;,
+    &quot;base_samples&quot;: 8192,
+    &quot;checkpoint_base_samples&quot;: 2048,
+    &quot;bootstrap_resamples&quot;: 150,
+    &quot;confidence_level&quot;: 0.95
+  },
+  &quot;reference&quot;: {
+    &quot;type&quot;: &quot;none&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;index_absolute_tolerance&quot;: 0.1,
+    &quot;tie_tolerance&quot;: 0.02,
+    &quot;min_test_r2&quot;: 0.9
+  }
+}</pre></details><details><summary>Implementation record</summary><ul class='notes'><li>The component fits used 48 and 60 training cases. The extended fit adds 12 short-period conditions.</li><li>The fitted models were compared on identical held-out conditions.</li></ul></details><details><summary>Scientific results (results.json, without history and training data)</summary><pre>{
+  &quot;schema&quot;: &quot;surrogate-gsa/1&quot;,
+  &quot;project&quot;: &quot;raft_volturnus_bending&quot;,
+  &quot;project_dir&quot;: &quot;projects/raft_volturnus/bending&quot;,
+  &quot;run_id&quot;: &quot;20261203-bending-components&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;seed&quot;: 20260101,
+  &quot;method&quot;: &quot;Interpolate signed mean moment by wind speed using PCHIP, fit log standard deviation with a thin-plate radial basis model, and recover the envelope as |mean| + 3\u03c3.&quot;,
+  &quot;surrogate&quot;: {
+    &quot;used&quot;: true,
+    &quot;type&quot;: &quot;bending_components&quot;,
+    &quot;model_file&quot;: &quot;../../raft_volturnus_refinement/20261203-bending-components/bending_components.joblib&quot;,
+    &quot;comparison&quot;: [
+      {
+        &quot;model&quot;: &quot;Previous direct Kriging&quot;,
+        &quot;training_cases&quot;: 74,
+        &quot;r2&quot;: 0.6915239164377764,
+        &quot;mae&quot;: 40163488.511560485,
+        &quot;rmse&quot;: 59295213.762331635
+      },
+      {
+        &quot;model&quot;: &quot;Component model, existing cases&quot;,
+        &quot;training_cases&quot;: 48,
+        &quot;r2&quot;: 0.9870079482462918,
+        &quot;mae&quot;: 8532526.798348326,
+        &quot;rmse&quot;: 12168800.209404958
+      },
+      {
+        &quot;model&quot;: &quot;Component model, extended training&quot;,
+        &quot;training_cases&quot;: 60,
+        &quot;r2&quot;: 0.9864450224308379,
+        &quot;mae&quot;: 8316592.038564461,
+        &quot;rmse&quot;: 12429632.590990996
+      }
+    ],
+    &quot;test_size&quot;: 40,
+    &quot;final_metrics&quot;: {
+      &quot;r2&quot;: 0.9864450224308379,
+      &quot;mae&quot;: 8316592.038564461,
+      &quot;rmse&quot;: 12429632.590990996
+    }
+  },
+  &quot;sobol&quot;: [
+    {
+      &quot;sym&quot;: &quot;U&quot;,
+      &quot;s1&quot;: 0.4919810670552882,
+      &quot;st&quot;: 0.4996589220774569,
+      &quot;s1lo&quot;: 0.4705117228390978,
+      &quot;s1hi&quot;: 0.5157681860642899,
+      &quot;stlo&quot;: 0.4869400740120006,
+      &quot;sthi&quot;: 0.5152321058785696
+    },
+    {
+      &quot;sym&quot;: &quot;Hs&quot;,
+      &quot;s1&quot;: 0.21372653303727937,
+      &quot;st&quot;: 0.24374611901726806,
+      &quot;s1lo&quot;: 0.20060234034241434,
+      &quot;s1hi&quot;: 0.2258365067525024,
+      &quot;stlo&quot;: 0.235904136407673,
+      &quot;sthi&quot;: 0.2535457536111564
+    },
+    {
+      &quot;sym&quot;: &quot;Tp&quot;,
+      &quot;s1&quot;: 0.25896952773835163,
+      &quot;st&quot;: 0.29296532090552213,
+      &quot;s1lo&quot;: 0.24488274487683448,
+      &quot;s1hi&quot;: 0.2761127597717618,
+      &quot;stlo&quot;: 0.28401361291918703,
+      &quot;sthi&quot;: 0.3031500774515287
+    }
+  ],
+  &quot;sobol_settings&quot;: {
+    &quot;estimator&quot;: &quot;builtin&quot;,
+    &quot;base_samples&quot;: 8192,
+    &quot;checkpoint_base_samples&quot;: 2048,
+    &quot;bootstrap_resamples&quot;: 150,
+    &quot;confidence_level&quot;: 0.95,
+    &quot;surrogate_evaluations&quot;: 40960,
+    &quot;interval_meaning&quot;: &quot;Bootstrap intervals cover sampling error on the fitted surrogate and exclude surrogate error.&quot;
+  },
+  &quot;estimator_crosscheck&quot;: {
+    &quot;estimator&quot;: &quot;salib&quot;,
+    &quot;rows&quot;: [
+      {
+        &quot;sym&quot;: &quot;U&quot;,
+        &quot;s1&quot;: 0.4936850042012093,
+        &quot;st&quot;: 0.4999465904966441,
+        &quot;s1lo&quot;: 0.4691517851500924,
+        &quot;s1hi&quot;: 0.5182182232523262,
+        &quot;stlo&quot;: 0.48230480508801116,
+        &quot;sthi&quot;: 0.5175883759052771
+      },
+      {
+        &quot;sym&quot;: &quot;Hs&quot;,
+        &quot;s1&quot;: 0.2149722399964276,
+        &quot;st&quot;: 0.24397143855713319,
+        &quot;s1lo&quot;: 0.20101281999853127,
+        &quot;s1hi&quot;: 0.2289316599943239,
+        &quot;stlo&quot;: 0.2340686796174088,
+        &quot;sthi&quot;: 0.2538741974968576
+      },
+      {
+        &quot;sym&quot;: &quot;Tp&quot;,
+        &quot;s1&quot;: 0.25860516804041533,
+        &quot;st&quot;: 0.2930779311847052,
+        &quot;s1lo&quot;: 0.24173091165503446,
+        &quot;s1hi&quot;: 0.2754794244257962,
+        &quot;stlo&quot;: 0.2820791720506223,
+        &quot;sthi&quot;: 0.30407669031878815
+      }
+    ],
+    &quot;max_absolute_difference&quot;: 0.0017039371459210972
+  },
+  &quot;interaction_share&quot;: {
+    &quot;estimate&quot;: 0.03532287216908081,
+    &quot;definition&quot;: &quot;1 - sum(S1), paired-row percentile bootstrap 95% interval&quot;,
+    &quot;lo&quot;: 0.008756296473986937,
+    &quot;hi&quot;: 0.06260220548200043
+  },
+  &quot;sobol_checkpoints&quot;: [
+    {
+      &quot;s1&quot;: [
+        0.5380371471142308,
+        0.20389083869129826,
+        0.24330526628148083
+      ],
+      &quot;st&quot;: [
+        0.5408182089842443,
+        0.22341232708801945,
+        0.2623059292615304
+      ],
+      &quot;n_train&quot;: 48,
+      &quot;r2&quot;: 0.9870079482462918,
+      &quot;max_index_change&quot;: null
+    },
+    {
+      &quot;s1&quot;: [
+        0.493911415687868,
+        0.2176307866364523,
+        0.2622822957561789
+      ],
+      &quot;st&quot;: [
+        0.5002989277806159,
+        0.24451364192006408,
+        0.29273016802452084
+      ],
+      &quot;n_train&quot;: 60,
+      &quot;r2&quot;: 0.9864450224308379,
+      &quot;max_index_change&quot;: 0.04412573142636278
+    }
+  ],
+  &quot;reference&quot;: null,
+  &quot;model_evaluations&quot;: {
+    &quot;active_learning_training&quot;: 60,
+    &quot;held_out_test&quot;: 40,
+    &quot;reference_this_run&quot;: 0,
+    &quot;reference_total&quot;: 0
+  },
+  &quot;validation&quot;: {
+    &quot;reference_applicable&quot;: false,
+    &quot;min_test_r2&quot;: 0.9,
+    &quot;surrogate_accuracy_passed&quot;: true,
+    &quot;model_checks_passed&quot;: true,
+    &quot;model_checks&quot;: [
+      {
+        &quot;name&quot;: &quot;Moment envelope reconstruction&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;The signed extrema reconstruct the recorded absolute envelope on the saved RAFT cases.&quot;
+      },
+      {
+        &quot;name&quot;: &quot;Independent holdout&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;The benchmark inputs match the saved fresh holdout and do not overlap component training.&quot;
+      },
+      {
+        &quot;name&quot;: &quot;Fitted model reload&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;Predictions from the saved fitted model reproduce the recorded holdout predictions.&quot;
+      }
+    ]
+  },
+  &quot;reproduction_command&quot;: &quot;uv run --locked python projects/raft_volturnus/report_bending.py runs/raft_volturnus_refinement/20261203-bending-components runs/raft_volturnus_bending/20261203-bending-components &amp;&amp; uv run --locked python .claude/skills/surrogate-gsa/scripts/render_report.py --run runs/raft_volturnus_bending/20261203-bending-components --tests&quot;
+}</pre></details><details><summary>Execution, tests and reproduction</summary><pre>{
+  &quot;execution&quot;: {
+    &quot;results&quot;: &quot;runs/raft_volturnus_bending/20261203-bending-components/results.json&quot;,
+    &quot;seconds_total&quot;: null
+  },
+  &quot;tests&quot;: {
+    &quot;total&quot;: 14,
+    &quot;passed&quot;: 14,
+    &quot;successful&quot;: true,
+    &quot;suites&quot;: [
+      {
+        &quot;suite&quot;: &quot;.claude/skills/surrogate-gsa/tests&quot;,
+        &quot;command&quot;: [
+          &quot;python&quot;,
+          &quot;-B&quot;,
+          &quot;-m&quot;,
+          &quot;unittest&quot;,
+          &quot;discover&quot;,
+          &quot;-s&quot;,
+          &quot;.claude/skills/surrogate-gsa/tests&quot;,
+          &quot;-v&quot;
+        ],
+        &quot;exit_code&quot;: 0,
+        &quot;output&quot;: &quot;test_accounting_repeatability_and_all_acquisitions (test_engine.ActiveLearningTests.test_accounting_repeatability_and_all_acquisitions) ... ok\ntest_log_transform_rejects_nonpositive (test_engine.ActiveLearningTests.test_log_transform_rejects_nonpositive) ... ok\ntest_invalid_active_learning_settings_rejected (test_engine.DistributionTests.test_invalid_active_learning_settings_rejected) ... ok\ntest_invalid_inputs_rejected (test_engine.DistributionTests.test_invalid_inputs_rejected) ... ok\ntest_lognormal_uses_arithmetic_mean_and_cov (test_engine.DistributionTests.test_lognormal_uses_arithmetic_mean_and_cov) ... ok\ntest_example_model_checks_pass (test_engine.ModelTests.test_example_model_checks_pass) ... ok\ntest_truss_inactive_vertical_area_is_weak (test_engine.ModelTests.test_truss_inactive_vertical_area_is_weak) ... ok\ntest_example_projects_load_and_template_is_valid_json (test_engine.ProjectConfigTests.test_example_projects_load_and_template_is_valid_json) ... ok\ntest_missing_seed_rejected (test_engine.ProjectConfigTests.test_missing_seed_rejected) ... ok\ntest_additive_function_exact_and_unclipped (test_engine.SobolEstimatorTests.test_additive_function_exact_and_unclipped) ... ok\ntest_compare_tie_tolerance_and_ranking (test_engine.SobolEstimatorTests.test_compare_tie_tolerance_and_ranking) ... ok\ntest_direct_ishigami_matches_closed_form (test_engine.SobolEstimatorTests.test_direct_ishigami_matches_closed_form) ... ok\ntest_salib_backend_matches_closed_form_and_builtin (test_engine.SobolEstimatorTests.test_salib_backend_matches_closed_form_and_builtin) ... ok\ntest_zero_variance_raises (test_engine.SobolEstimatorTests.test_zero_variance_raises) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 2.130s\n\nOK\n&quot;
+      }
+    ]
+  },
+  &quot;generated_files&quot;: [
+    &quot;runs/raft_volturnus_bending/20261203-bending-components/results.json&quot;,
+    &quot;runs/raft_volturnus_bending/20261203-bending-components/report.json&quot;,
+    &quot;runs/raft_volturnus_bending/20261203-bending-components/report.html&quot;
+  ],
+  &quot;reproduction_command&quot;: &quot;uv run --locked python projects/raft_volturnus/report_bending.py runs/raft_volturnus_refinement/20261203-bending-components runs/raft_volturnus_bending/20261203-bending-components &amp;&amp; uv run --locked python .claude/skills/surrogate-gsa/scripts/render_report.py --run runs/raft_volturnus_bending/20261203-bending-components --tests&quot;
+}</pre></details></section>
+<footer class="footer">Rendered from this run's results.json, project.json and notes.json by the surrogate-gsa skill. No illustrative values are used.</footer>
+</main></div></body></html>

@@ -292,50 +292,64 @@ def render_html(rep: dict) -> str:
         unit = resp.get("unit", "")
 
         # ---------------- surrogate
-        nav.append(("surrogate", "Surrogate &amp; active learning"))
-        h = sur["history"]
-        xs = [r["n_train"] for r in h]
-        settings = [
-            ["Model", "GPR (Kriging)" + (" on log y, ŷ = exp(μ_log)" if sur["output_transform"] == "log" else ", y direct")],
-            ["Kernel", "σ_f² · Matérn 5/2 ARD (d = %d) + fixed nugget %s" % (len(inputs), fg(sur["nugget"], 2))],
-            ["Input scaling", "unit hypercube by input bounds (lognormal/normal: 0.1–99.9 % quantiles)"],
-            ["Acquisition", E(sur["acquisition_formula"])],
-            ["Initial design", f"{sur['n_init']} samples, {sur['initial_design']}"],
-            ["Budget N_max", str(sur["budget"])], ["Candidate pool", str(sur["pool_size"])],
-            ["Sobol checkpoint", f"every {sur['sobol_checkpoint_every']} samples"],
-            ["Held-out test set", f"{sur['test_size']} direct model evaluations (excluded from budget)"],
-            ["Optimizer restarts / warnings", f"{sur['n_restarts']} / {sur['optimizer_warnings']}"],
-        ]
         fm = sur["final_metrics"]
-        hp = sur["hyperparameters"]["length_scales_scaled_units"]
-        s = [f'<section id="surrogate" class="report-section"><h2><span class="sec-num">01</span>Surrogate &amp; active learning</h2>',
-             f"<p>The Kriging surrogate is grown one sample at a time from a discrete candidate pool. Accuracy is measured on an "
-             f"independent held-out test set after every new sample. Final test accuracy: R² = {fm['r2']:.4f}, "
-             f"MAE = {fg(fm['mae'])} {E(unit)}, RMSE = {fg(fm['rmse'])} {E(unit)}.</p>",
-             '<div class="grid3">',
-             f'<div class="panel"><div class="panel-head">R²</div><div class="panel-sub">held-out test set</div>{line_chart(xs, [r["r2"] for r in h], "Test R2 versus training samples", "R²", lambda v: f"{v:.3f}")}</div>',
-             f'<div class="panel"><div class="panel-head">MAE</div><div class="panel-sub">{E(unit)}</div>{line_chart(xs, [r["mae"] for r in h], "Test MAE versus training samples", "MAE")}</div>',
-             f'<div class="panel"><div class="panel-head">RMSE</div><div class="panel-sub">{E(unit)}</div>{line_chart(xs, [r["rmse"] for r in h], "Test RMSE versus training samples", "RMSE")}</div>',
-             "</div>",
-             '<div class="grid2"><div class="panel"><div class="panel-head">Sequential-design settings</div>',
-             table(["Setting", "Value"], settings), "</div>",
-             '<div class="panel"><div class="panel-head">Learned ARD length-scales</div><div class="panel-sub">scaled input units; large = weak or smooth dependence</div>',
-             table(["Input", "Length-scale"], [[E(k), f"{val:.4g}"] for k, val in hp.items()], (1,)), "</div></div>",
-             "<h3>Sobol-index stability across checkpoints</h3>",
-             "<p>Maximum absolute change in any S1 or ST of the surrogate between successive checkpoints "
-             f"({res['sobol_settings']['checkpoint_base_samples']} base samples per checkpoint). Small changes indicate the "
-             "ranking has stabilised; they do not prove convergence to the true indices.</p>"]
-        cps = res["sobol_checkpoints"]
-        s.append('<div class="grid2"><div class="panel"><div class="panel-head">Max index change</div>'
-                 + line_chart([c["n_train"] for c in cps], [c["max_index_change"] for c in cps],
-                              "Maximum Sobol index change between checkpoints", "max ΔS", lambda v: f"{v:.3f}") + "</div>")
-        last = cps[-6:]
-        s.append('<div class="panel"><div class="panel-head">Last checkpoints (ST)</div>'
-                 + table(["n"] + [E(i.sym) for i in inputs] + ["max ΔS"],
-                         [[str(c["n_train"])] + [f"{x:.3f}" for x in c["st"]] + [f4(c["max_index_change"])] for c in last],
-                         tuple(range(1, len(inputs) + 2))) + "</div></div>")
-        s.append("</section>")
-        body.append("".join(s))
+        if sur.get("type", "gpr") == "gpr":
+            nav.append(("surrogate", "Surrogate &amp; active learning"))
+            h = sur["history"]
+            xs = [r["n_train"] for r in h]
+            settings = [
+                ["Model", "GPR (Kriging)" + (" on log y, ŷ = exp(μ_log)" if sur["output_transform"] == "log" else ", y direct")],
+                ["Kernel", "σ_f² · Matérn 5/2 ARD (d = %d) + fixed nugget %s" % (len(inputs), fg(sur["nugget"], 2))],
+                ["Input scaling", "unit hypercube by input bounds (lognormal/normal: 0.1–99.9 % quantiles)"],
+                ["Acquisition", E(sur["acquisition_formula"])],
+                ["Initial design", f"{sur['n_init']} samples, {sur['initial_design']}"],
+                ["Budget N_max", str(sur["budget"])], ["Candidate pool", str(sur["pool_size"])],
+                ["Sobol checkpoint", f"every {sur['sobol_checkpoint_every']} samples"],
+                ["Held-out test set", f"{sur['test_size']} direct model evaluations (excluded from budget)"],
+                ["Optimizer restarts / warnings", f"{sur['n_restarts']} / {sur['optimizer_warnings']}"],
+            ]
+            hp = sur["hyperparameters"]["length_scales_scaled_units"]
+            s = [f'<section id="surrogate" class="report-section"><h2><span class="sec-num">01</span>Surrogate &amp; active learning</h2>',
+                 f"<p>The Kriging surrogate is grown one sample at a time from a discrete candidate pool. Accuracy is measured on an "
+                 f"independent held-out test set after every new sample. Final test accuracy: R² = {fm['r2']:.4f}, "
+                 f"MAE = {fg(fm['mae'])} {E(unit)}, RMSE = {fg(fm['rmse'])} {E(unit)}.</p>",
+                 '<div class="grid3">',
+                 f'<div class="panel"><div class="panel-head">R²</div><div class="panel-sub">held-out test set</div>{line_chart(xs, [r["r2"] for r in h], "Test R2 versus training samples", "R²", lambda v: f"{v:.3f}")}</div>',
+                 f'<div class="panel"><div class="panel-head">MAE</div><div class="panel-sub">{E(unit)}</div>{line_chart(xs, [r["mae"] for r in h], "Test MAE versus training samples", "MAE")}</div>',
+                 f'<div class="panel"><div class="panel-head">RMSE</div><div class="panel-sub">{E(unit)}</div>{line_chart(xs, [r["rmse"] for r in h], "Test RMSE versus training samples", "RMSE")}</div>',
+                 "</div>",
+                 '<div class="grid2"><div class="panel"><div class="panel-head">Sequential-design settings</div>',
+                 table(["Setting", "Value"], settings), "</div>",
+                 '<div class="panel"><div class="panel-head">Learned ARD length-scales</div><div class="panel-sub">scaled input units; large = weak or smooth dependence</div>',
+                 table(["Input", "Length-scale"], [[E(k), f"{val:.4g}"] for k, val in hp.items()], (1,)), "</div></div>",
+                 "<h3>Sobol-index stability across checkpoints</h3>",
+                 "<p>Maximum absolute change in any S1 or ST of the surrogate between successive checkpoints "
+                 f"({res['sobol_settings']['checkpoint_base_samples']} base samples per checkpoint). Small changes indicate the "
+                 "ranking has stabilised; they do not prove convergence to the true indices.</p>"]
+            cps = res["sobol_checkpoints"]
+            s.append('<div class="grid2"><div class="panel"><div class="panel-head">Max index change</div>'
+                     + line_chart([c["n_train"] for c in cps], [c["max_index_change"] for c in cps],
+                                  "Maximum Sobol index change between checkpoints", "max ΔS", lambda v: f"{v:.3f}") + "</div>")
+            last = cps[-6:]
+            s.append('<div class="panel"><div class="panel-head">Last checkpoints (ST)</div>'
+                     + table(["n"] + [E(i.sym) for i in inputs] + ["max ΔS"],
+                             [[str(c["n_train"])] + [f"{x:.3f}" for x in c["st"]] + [f4(c["max_index_change"])] for c in last],
+                             tuple(range(1, len(inputs) + 2))) + "</div></div>")
+            s.append("</section>")
+            body.append("".join(s))
+        else:
+            nav.append(("surrogate", "Surrogate"))
+            rows = [[E(row["model"]), str(row["training_cases"]), f"{row['r2']:.4f}",
+                     fg(row["mae"]), fg(row["rmse"])] for row in sur["comparison"]]
+            body.append('<section id="surrogate" class="report-section"><h2><span class="sec-num">01</span>Surrogate</h2>'
+                        + f"<p>{E(res['method'])}</p>"
+                        + f"<p>Each model was evaluated on the same {sur['test_size']} held-out simulator cases.</p>"
+                        + '<div class="panel">' + table(
+                            ["Model", "Training cases", "Held-out R²", f"MAE ({E(unit)})", f"RMSE ({E(unit)})"],
+                            rows, (1, 2, 3, 4)) + "</div>"
+                        + (f'<p><a href="{E(sur["model_file"])}">Download fitted model</a></p>'
+                           if sur.get("model_file") else "")
+                        + "</section>")
 
         # ---------------- sobol
         nav.append(("sobol", "Global sensitivity"))
@@ -386,8 +400,12 @@ def render_html(rep: dict) -> str:
                    ["Test R² ≥ %s" % v.get("min_test_r2"), f"{fm['r2']:.4f}", pf(v.get("surrogate_accuracy_passed"))]]
             s.append('<div class="panel"><div class="panel-head">Acceptance checks</div>' + table(["Check", "Value", "Result"], chk) + "</div></div>")
         else:
-            s.append('<div class="callout info">No reference indices exist for this project. Credibility rests on held-out '
-                     "accuracy, checkpoint stability and the model checks below.</div>")
+            s.append('<div class="callout info">No direct simulator Sobol reference was used.</div>')
+            if v.get("min_test_r2") is not None:
+                s.append('<div class="panel">' + table(["Check", "Value", "Result"], [
+                    [f"Held-out R² ≥ {v['min_test_r2']:.2f}", f"{fm['r2']:.4f}",
+                     pf(v.get("surrogate_accuracy_passed"))]
+                ]) + "</div>")
         if v.get("model_checks"):
             s.append("<h3>Model checks</h3><div class='panel'>" + table(["Check", "Detail", "Result"],
                      [[E(c["name"]), E(c["detail"]), pf(c["passed"])] for c in v["model_checks"]]) + "</div>")
@@ -452,7 +470,7 @@ def render_html(rep: dict) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
 <header class="masthead"><div class="wrap"><div class="mast-inner">
-<p class="kicker">Active-learning surrogate GSA / {E(cfg.get('case', 'Project'))} / checkpoint report</p>
+<p class="kicker">Surrogate GSA / {E(cfg.get('case', 'Project'))} / checkpoint report</p>
 <h1>{E(title)}</h1><p class="lede">{lede}</p>
 <ul class="run-meta"><li><span class="k">Project</span><span class="v">{E(rep['project'])}</span></li>
 <li><span class="k">Run</span><span class="v">{E(rep['run_id'])}</span></li>
@@ -474,8 +492,12 @@ def main(argv=None):
     run = Path(args.run).resolve()
     res = json.loads((run / "results.json").read_text())
     pdir = Path(res["project_dir"]).resolve()
-    cfg = json.loads((pdir / "project.json").read_text())
-    notes_all = json.loads((pdir / "notes.json").read_text()) if (pdir / "notes.json").is_file() else {}
+    config_path = run / "project.json"
+    cfg = json.loads((config_path if config_path.is_file() else pdir / "project.json").read_text())
+    notes_path = run / "notes.json"
+    if not notes_path.is_file():
+        notes_path = pdir / "notes.json"
+    notes_all = json.loads(notes_path.read_text()) if notes_path.is_file() else {}
     notes_ok = notes_all.get("run_id") == res["run_id"]
     notice = []
     if not notes_ok:
@@ -486,7 +508,7 @@ def main(argv=None):
     failed = res.get("status") != "completed"
     warnings = list(notes.get("warnings", []))
     if not failed:
-        sw = res["surrogate"]["optimizer_warnings"]
+        sw = res["surrogate"].get("optimizer_warnings", 0)
         if sw:
             warnings.append(f"The GP hyperparameter optimiser raised {sw} convergence warnings during active learning "
                             "(typically a length-scale at its bound, i.e. a weakly influential input).")
@@ -501,8 +523,10 @@ def main(argv=None):
         "tests": tests, "warnings": warnings,
         "execution": {"results": portable(run / "results.json"), "seconds_total": res.get("seconds_total")},
         "generated_files": [portable(run / n) for n in ("results.json", "report.json", "report.html")],
-        "reproduction_command": f"uv run .claude/skills/surrogate-gsa/scripts/run_gsa.py --project {portable(pdir)} && "
-                                f"uv run .claude/skills/surrogate-gsa/scripts/render_report.py --run <new run dir> --tests",
+        "reproduction_command": res.get("reproduction_command", (
+            f"uv run .claude/skills/surrogate-gsa/scripts/run_gsa.py --project {portable(pdir)} && "
+            "uv run .claude/skills/surrogate-gsa/scripts/render_report.py --run <new run dir> --tests"
+        )),
     }
     (run / "report.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False) + "\n")
     (run / "report.html").write_text(render_html(rep))

@@ -25,11 +25,17 @@ final: Sobol on surrogate (16k QMC base samples, bootstrap CI) ──► compare
 | `scripts/render_report.py` | Builds `report.json` + `report.html` from results + notes (`--tests` runs unit tests) |
 | `scripts/autogsa/` | Engine: `distributions.py`, `surrogate.py` (GPR + acquisitions), `sobol.py`, `project.py` |
 | `examples/{ishigami,ten_bar_truss,mass_spring_damper}/` | Three complete worked projects, paper Cases I–III |
+| `examples/raft_volturnus/` | RAFT tower-base bending and fatigue handoff, with reports, samples and fitted models |
 | `templates/project/` | Copy this to start a new project |
 | `references/methodology.md` | Equations, estimators, and when to pick each setting |
 | `references/case-studies.md` | What each example teaches, its settings and verified results |
 | `references/project-contract.md` | `project.json`, `model.py`, `notes.json` and `results.json` fields |
 | `tests/test_engine.py` | Unit tests for the engine and the example models |
+
+For an existing case, start with the [saved-run index](references/case-studies.md#saved-runs).
+Open the matching `results.json` and report, check the validation status and assumptions, and reuse
+available samples or models before rerunning the simulator. The case-local copies preserve the run
+used in the worked example. Write new computations under `runs/`.
 
 Environment: managed by **uv** from `pyproject.toml` / `uv.lock` at the repo root
 (Python ≥ 3.10, `numpy`, `scipy`, `scikit-learn`, `SALib`). Run `uv sync` once, then prefix every

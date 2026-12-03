@@ -1,0 +1,27 @@
+{
+  "run_id": "exploratory-20261203",
+  "overview": "Exploratory sensitivity study of VolturnUS-S tower-base fatigue. Held-out R² was 0.779 against a threshold of 0.90. The surrogate missed the holdout accuracy criterion, so the sensitivity estimates are provisional. The largest estimated total effect was peak period.",
+  "assumptions": [
+    "Wind speed, significant wave height and peak period are independently uniform over the user-specified bounds. The design has no site-level wind–wave occurrence weighting.",
+    "The RAFT design uses a flexible tower, aligned wind and waves, IEC IIB normal turbulence, JONSWAP seas and an operating turbine.",
+    "The short-term Dirlik DEL uses an illustrative Wöhler exponent of 4 and one reference cycle per second."
+  ],
+  "implementation": [
+    "Fitted a log-response Kriging surrogate using 12 initial Latin-hypercube points and 14 maximum-variance acquisitions. The independent holdout used 20 simulator cases.",
+    "The model checks verify the RAFT moment envelope and variance recovered from the tower-base PSD."
+  ],
+  "analysis": [
+    "Surrogate indices in descending estimated total-effect order. peak period S1 0.570 and ST 0.656 (ST interval 0.636 to 0.676); wave height S1 0.334 and ST 0.418 (ST interval 0.402 to 0.434); wind speed S1 0.008 and ST 0.013 (ST interval 0.012 to 0.013).",
+    "The estimated aggregate interaction share (1 − ΣS1) was 0.088.",
+    "Holdout R² changed from 0.634 to 0.779. Final MAE was 10.61 MN·m and RMSE was 16.02 MN·m.",
+    "The last checkpoint changes in indices, with training counts, were 0.111 at 20, 0.037 at 24, 0.016 at 26. The built-in and SALib estimates on the fitted surrogate differed by at most 0.001."
+  ],
+  "warnings": [
+    "Bootstrap intervals quantify Sobol sampling error on the fitted surrogate. They exclude surrogate approximation error. There is no direct RAFT Sobol reference.",
+    "Frequency-grid convergence and comparison against time-domain OpenFAST loads remain unverified.",
+    "Lifetime fatigue requires a detail-level stress conversion, S–N curve and occurrence weights."
+  ],
+  "next_actions": [
+    "Extend training, with additional RAFT evaluations around high-error operating regions, and recheck on independent holdout cases before relying on the indices."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "name": "raft_volturnus_fatigue",
+  "title": "VolturnUS-S tower-base fatigue sensitivity",
+  "case": "Exploratory RAFT study with independent uniform inputs",
+  "model_label": "IEA 15 MW turbine on VolturnUS-S with a flexible tower",
+  "response": {
+    "sym": "M_DEL",
+    "label": "Fore-aft tower-base Dirlik moment-range DEL",
+    "unit": "N·m"
+  },
+  "seed": 20260101,
+  "model": {
+    "module": "../model.py",
+    "function": "evaluate_fatigue"
+  },
+  "inputs": [
+    {
+      "sym": "U",
+      "name": "Mean hub-height wind speed",
+      "unit": "m/s",
+      "distribution": "uniform",
+      "params": {
+        "low": 4,
+        "high": 25
+      }
+    },
+    {
+      "sym": "Hs",
+      "name": "Significant wave height",
+      "unit": "m",
+      "distribution": "uniform",
+      "params": {
+        "low": 4,
+        "high": 10
+      }
+    },
+    {
+      "sym": "Tp",
+      "name": "Peak wave period",
+      "unit": "s",
+      "distribution": "uniform",
+      "params": {
+        "low": 7,
+        "high": 16
+      }
+    }
+  ],
+  "surrogate": {
+    "type": "gpr",
+    "output_transform": "log",
+    "nugget": 1e-06,
+    "n_restarts": 2,
+    "length_scale_bounds": [
+      0.01,
+      100.0
+    ]
+  },
+  "active_learning": {
+    "acquisition": "max_variance",
+    "n_init": 12,
+    "budget": 26,
+    "pool_size": 4096,
+    "sobol_checkpoint_every": 4,
+    "test_size": 20
+  },
+  "sobol": {
+    "estimator": "builtin",
+    "base_samples": 8192,
+    "checkpoint_base_samples": 2048,
+    "bootstrap_resamples": 150,
+    "confidence_level": 0.95
+  },
+  "reference": {
+    "type": "none"
+  },
+  "validation": {
+    "index_absolute_tolerance": 0.1,
+    "tie_tolerance": 0.02,
+    "min_test_r2": 0.9
+  }
+}

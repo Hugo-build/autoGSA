@@ -1,0 +1,24 @@
+{
+  "run_id": "20261203-bending-components",
+  "overview": "The component surrogate scored R² 0.986 on 40 fresh RAFT cases. The previous direct Kriging model scored 0.692 on the same cases.",
+  "assumptions": [
+    "The three inputs are independently uniform over the bounds listed above.",
+    "The response is the absolute fore-aft moment envelope under the configured operating conditions."
+  ],
+  "implementation": [
+    "The component fits used 48 and 60 training cases. The extended fit adds 12 short-period conditions.",
+    "The fitted models were compared on identical held-out conditions."
+  ],
+  "analysis": [
+    "Mean hub-height wind speed ST 0.500 (CI 0.487–0.515); Peak wave period ST 0.293 (CI 0.284–0.303); Significant wave height ST 0.244 (CI 0.236–0.254).",
+    "Aggregate interaction share 1 − ΣS1 is 0.035.",
+    "The component model R² changed from 0.987 to 0.986 and MAE fell from 8.53 to 8.32 MN·m.",
+    "The maximum Sobol index change between the two component-model checkpoints was 0.044. The built-in and SALib estimates differed by at most 0.002."
+  ],
+  "warnings": [
+    "No direct RAFT Sobol reference was computed.",
+    "Sobol bootstrap intervals exclude surrogate prediction error.",
+    "Frequency-grid convergence and comparison with OpenFAST remain unverified.",
+    "The last checkpoint change exceeds 0.02, so index stability is not established."
+  ]
+}

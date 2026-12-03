@@ -1,0 +1,734 @@
+{
+  "fresh_holdout": [
+    {
+      "X": [
+        5.716263934223223,
+        8.682042997574777,
+        10.711330919829471
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 251269819.96842656,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 138986634.46604544,
+        "fore_aft_max_signed_Nm": 251269819.96842656,
+        "fore_aft_min_signed_Nm": -170163011.697722,
+        "spectral_bandwidth_ratio": 0.948529044464575
+      }
+    },
+    {
+      "X": [
+        8.99219737344236,
+        4.21779807759857,
+        11.342565867984227
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 162278925.97935927,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 67880050.8912739,
+        "fore_aft_max_signed_Nm": 162278925.97935927,
+        "fore_aft_min_signed_Nm": -41498116.50494476,
+        "spectral_bandwidth_ratio": 0.951744703431582
+      }
+    },
+    {
+      "X": [
+        22.73358042747846,
+        9.372596713972937,
+        11.094271661695654
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 377500454.6499507,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 141684512.60671684,
+        "fore_aft_max_signed_Nm": 377500454.6499507,
+        "fore_aft_min_signed_Nm": -52108975.05770773,
+        "spectral_bandwidth_ratio": 0.947969467940986
+      }
+    },
+    {
+      "X": [
+        13.559180745442722,
+        7.963118231042328,
+        15.242845487642981
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 311984213.7991676,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 97271797.01170953,
+        "fore_aft_max_signed_Nm": 311984213.7991676,
+        "fore_aft_min_signed_Nm": 3998043.916145146,
+        "spectral_bandwidth_ratio": 0.8676246516470876
+      }
+    },
+    {
+      "X": [
+        4.054384108180218,
+        5.356513701419702,
+        12.52842562262291
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 166968371.38247442,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 84937379.8327649,
+        "fore_aft_max_signed_Nm": 90664787.28220332,
+        "fore_aft_min_signed_Nm": -166968371.38247442,
+        "spectral_bandwidth_ratio": 0.9436106923387797
+      }
+    },
+    {
+      "X": [
+        22.18674089846314,
+        9.048907315386744,
+        12.024836218790838
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 363996292.82356954,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 130332449.93837471,
+        "fore_aft_max_signed_Nm": 363996292.82356954,
+        "fore_aft_min_signed_Nm": -31443984.460520923,
+        "spectral_bandwidth_ratio": 0.9453588884999213
+      }
+    },
+    {
+      "X": [
+        14.363442692451706,
+        7.64509263686165,
+        7.746731384010187
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 480986956.4120602,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 210147046.3782259,
+        "fore_aft_max_signed_Nm": 480986956.4120602,
+        "fore_aft_min_signed_Nm": -140265700.5410164,
+        "spectral_bandwidth_ratio": 0.9824768320570232
+      }
+    },
+    {
+      "X": [
+        11.54756036720072,
+        6.952011287382806,
+        8.587705350811115
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 260482131.6141908,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 148807395.4350438,
+        "fore_aft_max_signed_Nm": 260482131.6141908,
+        "fore_aft_min_signed_Nm": -184060574.99341735,
+        "spectral_bandwidth_ratio": 0.9720756756635641
+      }
+    },
+    {
+      "X": [
+        7.215680657898613,
+        5.026277555127102,
+        7.454642163114582
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 317742710.8806634,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 140424106.81140155,
+        "fore_aft_max_signed_Nm": 317742710.8806634,
+        "fore_aft_min_signed_Nm": -95054004.17565656,
+        "spectral_bandwidth_ratio": 0.9842938076128678
+      }
+    },
+    {
+      "X": [
+        19.606743290377096,
+        8.552273340854052,
+        14.337460593663472
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 358725047.9805354,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 116108150.18261856,
+        "fore_aft_max_signed_Nm": 358725047.9805354,
+        "fore_aft_min_signed_Nm": -2434993.0476356745,
+        "spectral_bandwidth_ratio": 0.9046063362071773
+      }
+    },
+    {
+      "X": [
+        10.79854593015412,
+        9.50535310497624,
+        13.867544487522142
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 599606560.1615922,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 145009850.1611977,
+        "fore_aft_max_signed_Nm": -120145995.74919164,
+        "fore_aft_min_signed_Nm": -599606560.1615922,
+        "spectral_bandwidth_ratio": 0.7920127138453694
+      }
+    },
+    {
+      "X": [
+        24.489072957801085,
+        4.577834129572856,
+        9.356129130976136
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 299050397.5988933,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 100845279.29036805,
+        "fore_aft_max_signed_Nm": 299050397.5988933,
+        "fore_aft_min_signed_Nm": -3318410.0216011107,
+        "spectral_bandwidth_ratio": 0.9617840025437251
+      }
+    },
+    {
+      "X": [
+        8.680373104645174,
+        6.7225069645329825,
+        15.495948266740658
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 218554389.31289253,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 79705890.60148822,
+        "fore_aft_max_signed_Nm": 218554389.31289253,
+        "fore_aft_min_signed_Nm": -36392995.46199483,
+        "spectral_bandwidth_ratio": 0.8461159029325173
+      }
+    },
+    {
+      "X": [
+        9.659836969284948,
+        6.668662733748907,
+        10.261640531917402
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 198675162.70736355,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 95600684.96448056,
+        "fore_aft_max_signed_Nm": 86867414.03603733,
+        "fore_aft_min_signed_Nm": -198675162.70736355,
+        "spectral_bandwidth_ratio": 0.9554483856739356
+      }
+    },
+    {
+      "X": [
+        15.36020276872389,
+        6.182235587927993,
+        8.039252965874685
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 425113789.25890976,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 166340623.16665468,
+        "fore_aft_max_signed_Nm": 425113789.25890976,
+        "fore_aft_min_signed_Nm": -69458159.45573038,
+        "spectral_bandwidth_ratio": 0.9797693331859448
+      }
+    },
+    {
+      "X": [
+        19.960467083486144,
+        8.430890833113772,
+        7.399305745275171
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 531264275.5882807,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 241199219.95070726,
+        "fore_aft_max_signed_Nm": 531264275.5882807,
+        "fore_aft_min_signed_Nm": -177240233.40869713,
+        "spectral_bandwidth_ratio": 0.9843454903646502
+      }
+    },
+    {
+      "X": [
+        17.453093240982682,
+        5.88927078135964,
+        12.653032679574242
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 323463976.6968051,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 92889759.43875475,
+        "fore_aft_max_signed_Nm": 323463976.6968051,
+        "fore_aft_min_signed_Nm": 41428450.62226105,
+        "spectral_bandwidth_ratio": 0.9428856912132845
+      }
+    },
+    {
+      "X": [
+        7.81098798362703,
+        7.528930839673256,
+        8.903960448393171
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 373590920.98719585,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 167598816.0383316,
+        "fore_aft_max_signed_Nm": 373590920.98719585,
+        "fore_aft_min_signed_Nm": -130544991.41770479,
+        "spectral_bandwidth_ratio": 0.9680915298436978
+      }
+    },
+    {
+      "X": [
+        11.282832126173677,
+        5.606626520870723,
+        13.000769022922174
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 124232226.1968094,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 76532845.26638478,
+        "fore_aft_max_signed_Nm": 112836283.56484939,
+        "fore_aft_min_signed_Nm": -124232226.1968094,
+        "spectral_bandwidth_ratio": 0.8971411209506399
+      }
+    },
+    {
+      "X": [
+        18.539491167908928,
+        9.659819573236962,
+        9.246792212484527
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 500853206.7816576,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 211683807.8157951,
+        "fore_aft_max_signed_Nm": 500853206.7816576,
+        "fore_aft_min_signed_Nm": -138921101.61200657,
+        "spectral_bandwidth_ratio": 0.9627682732810063
+      }
+    },
+    {
+      "X": [
+        13.135273877475578,
+        8.09977323996397,
+        14.737299327218391
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 307035714.75667715,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 101530262.9540016,
+        "fore_aft_max_signed_Nm": 307035714.75667715,
+        "fore_aft_min_signed_Nm": -11992743.019439906,
+        "spectral_bandwidth_ratio": 0.8803974161346328
+      }
+    },
+    {
+      "X": [
+        15.573185398014157,
+        8.220176857664772,
+        10.422904730333968
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 380071877.4958133,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 133287141.39891319,
+        "fore_aft_max_signed_Nm": 380071877.4958133,
+        "fore_aft_min_signed_Nm": -22650524.863585293,
+        "spectral_bandwidth_ratio": 0.9525725167129145
+      }
+    },
+    {
+      "X": [
+        23.939835359745523,
+        8.874686297208472,
+        15.566794116553286
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 333554894.8275211,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 113470297.66011913,
+        "fore_aft_max_signed_Nm": 333554894.8275211,
+        "fore_aft_min_signed_Nm": -27371941.353027254,
+        "spectral_bandwidth_ratio": 0.865979966051252
+      }
+    },
+    {
+      "X": [
+        10.158491562114577,
+        7.064049716045272,
+        14.023382957116663
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 361449859.0663198,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 98877005.17194821,
+        "fore_aft_max_signed_Nm": -40609255.11206874,
+        "fore_aft_min_signed_Nm": -361449859.0663198,
+        "spectral_bandwidth_ratio": 0.8103481332453737
+      }
+    },
+    {
+      "X": [
+        4.700625458244141,
+        4.630530012918789,
+        8.390981595109597
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 185619859.027965,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 116968492.32075232,
+        "fore_aft_max_signed_Nm": 163696491.86340302,
+        "fore_aft_min_signed_Nm": -185619859.027965,
+        "spectral_bandwidth_ratio": 0.9722800923143683
+      }
+    },
+    {
+      "X": [
+        23.36541411308395,
+        5.323933020257755,
+        14.565334293211318
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 270433641.70300686,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 72094277.96696094,
+        "fore_aft_max_signed_Nm": 270433641.70300686,
+        "fore_aft_min_signed_Nm": 45525236.70252906,
+        "spectral_bandwidth_ratio": 0.9000436939914923
+      }
+    },
+    {
+      "X": [
+        12.007413858984123,
+        9.859824031571522,
+        11.58797895808813
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 274353260.24415445,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 121921107.76442526,
+        "fore_aft_max_signed_Nm": 274353260.24415445,
+        "fore_aft_min_signed_Nm": -94518202.41786063,
+        "spectral_bandwidth_ratio": 0.941432919708646
+      }
+    },
+    {
+      "X": [
+        21.348134835990948,
+        6.02002609809225,
+        9.675570647342626
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 357195043.5263899,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 123413380.37754786,
+        "fore_aft_max_signed_Nm": 357195043.5263899,
+        "fore_aft_min_signed_Nm": -15132061.379565835,
+        "spectral_bandwidth_ratio": 0.9578326296704851
+      }
+    },
+    {
+      "X": [
+        18.02996084038304,
+        9.168402226410986,
+        7.141028937890763
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 555629370.0492129,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 255955011.84445277,
+        "fore_aft_max_signed_Nm": 555629370.0492129,
+        "fore_aft_min_signed_Nm": -191942154.25542474,
+        "spectral_bandwidth_ratio": 0.9852580873598767
+      }
+    },
+    {
+      "X": [
+        16.627148102664805,
+        5.098455280536262,
+        15.81749191439825
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 280045529.5355461,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 62111552.70208767,
+        "fore_aft_max_signed_Nm": 280045529.5355461,
+        "fore_aft_min_signed_Nm": 81803041.67403989,
+        "spectral_bandwidth_ratio": 0.8567955689303399
+      }
+    },
+    {
+      "X": [
+        6.662553867879652,
+        6.430412360168174,
+        9.943306108080844
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 273510746.5701945,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 121979380.63234589,
+        "fore_aft_max_signed_Nm": 273510746.5701945,
+        "fore_aft_min_signed_Nm": -94542158.21412444,
+        "spectral_bandwidth_ratio": 0.9558654022391927
+      }
+    },
+    {
+      "X": [
+        19.10403692918984,
+        5.736643272511031,
+        14.954214245818735
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 297161423.62894034,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 74867191.99610393,
+        "fore_aft_max_signed_Nm": 297161423.62894034,
+        "fore_aft_min_signed_Nm": 62038632.28371462,
+        "spectral_bandwidth_ratio": 0.8875114688351216
+      }
+    },
+    {
+      "X": [
+        20.634668573485953,
+        9.782948662936839,
+        10.831888709050691
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 407073550.3572732,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 153518545.1745068,
+        "fore_aft_max_signed_Nm": 407073550.3572732,
+        "fore_aft_min_signed_Nm": -58395334.35333696,
+        "spectral_bandwidth_ratio": 0.9487033907107392
+      }
+    },
+    {
+      "X": [
+        24.175347673443113,
+        6.307276093744876,
+        8.233686363633613
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 405369734.40811324,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 170394215.19502833,
+        "fore_aft_max_signed_Nm": 405369734.40811324,
+        "fore_aft_min_signed_Nm": -103442599.3067064,
+        "spectral_bandwidth_ratio": 0.9774759823338545
+      }
+    },
+    {
+      "X": [
+        21.177464456086355,
+        4.0109867708140765,
+        13.694535263363488
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 261037966.51897898,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 57995559.657880306,
+        "fore_aft_max_signed_Nm": 261037966.51897898,
+        "fore_aft_min_signed_Nm": 82685734.72066584,
+        "spectral_bandwidth_ratio": 0.9236909357470133
+      }
+    },
+    {
+      "X": [
+        16.51916812146196,
+        4.4304112407008995,
+        13.190943650492189
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 281027900.5012796,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 65578571.09623169,
+        "fore_aft_max_signed_Nm": 281027900.5012796,
+        "fore_aft_min_signed_Nm": 80741244.20477399,
+        "spectral_bandwidth_ratio": 0.9331533278425647
+      }
+    },
+    {
+      "X": [
+        12.67837206885141,
+        7.191734635182854,
+        9.75026984776665
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 318787453.8194108,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 124569760.71574649,
+        "fore_aft_max_signed_Nm": 318787453.8194108,
+        "fore_aft_min_signed_Nm": -56242823.93687451,
+        "spectral_bandwidth_ratio": 0.9579323179634878
+      }
+    },
+    {
+      "X": [
+        5.183071635164248,
+        7.338209603582277,
+        12.285448837055407
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 182788303.93372566,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 112265981.99250716,
+        "fore_aft_max_signed_Nm": 182788303.93372566,
+        "fore_aft_min_signed_Nm": -157766809.57703942,
+        "spectral_bandwidth_ratio": 0.9445823344843775
+      }
+    },
+    {
+      "X": [
+        14.65552637513455,
+        4.821499188627639,
+        11.74473513717938
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 295000002.0640502,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 80928359.66118579,
+        "fore_aft_max_signed_Nm": 295000002.0640502,
+        "fore_aft_min_signed_Nm": 51395184.935738415,
+        "spectral_bandwidth_ratio": 0.9533799868050408
+      }
+    },
+    {
+      "X": [
+        6.431783086273219,
+        7.821425064163068,
+        13.509388633844026
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 249362087.5516528,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 111250622.63165028,
+        "fore_aft_max_signed_Nm": 249362087.5516528,
+        "fore_aft_min_signed_Nm": -92751524.12600446,
+        "spectral_bandwidth_ratio": 0.9232440243105494
+      }
+    }
+  ],
+  "short_wave_training": [
+    {
+      "X": [
+        8.2,
+        7.188196368570777,
+        9.142062897006188
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 337255672.2449826,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 146820053.1026207,
+        "fore_aft_max_signed_Nm": 337255672.2449826,
+        "fore_aft_min_signed_Nm": -104704606.02209613,
+        "spectral_bandwidth_ratio": 0.9644937302296824
+      }
+    },
+    {
+      "X": [
+        8.8,
+        4.292975205508929,
+        9.942311197997402
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 198970960.98418766,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 79438642.37019736,
+        "fore_aft_max_signed_Nm": 198970960.98418766,
+        "fore_aft_min_signed_Nm": -37348417.45195298,
+        "spectral_bandwidth_ratio": 0.9644335451835478
+      }
+    },
+    {
+      "X": [
+        9.2,
+        6.035676277037457,
+        9.57372712114619
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 186119674.15298924,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 102893647.71079135,
+        "fore_aft_max_signed_Nm": 186119674.15298924,
+        "fore_aft_min_signed_Nm": -121525358.08954945,
+        "spectral_bandwidth_ratio": 0.9611286585400738
+      }
+    },
+    {
+      "X": [
+        10.2,
+        4.7874197909249,
+        7.935936648954746
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 371907426.13031864,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 105726950.08885767,
+        "fore_aft_max_signed_Nm": -59740004.015503645,
+        "fore_aft_min_signed_Nm": -371907426.13031864,
+        "spectral_bandwidth_ratio": 0.9792867822017745
+      }
+    },
+    {
+      "X": [
+        10.6,
+        5.919049163744373,
+        8.282138302462982
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 534576102.40896714,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 112614062.95170355,
+        "fore_aft_max_signed_Nm": -201100735.6559883,
+        "fore_aft_min_signed_Nm": -534576102.40896714,
+        "spectral_bandwidth_ratio": 0.973493118220549
+      }
+    },
+    {
+      "X": [
+        11.2,
+        6.895630298793685,
+        8.232910902109287
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 263563928.36026135,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 154356744.19314143,
+        "fore_aft_max_signed_Nm": 195118872.66665062,
+        "fore_aft_min_signed_Nm": -263563928.36026135,
+        "spectral_bandwidth_ratio": 0.9766576564202241
+      }
+    },
+    {
+      "X": [
+        16.910290457640794,
+        7.69005427177935,
+        8.715254443723328
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 461472654.71224207,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 186579022.26605633,
+        "fore_aft_max_signed_Nm": 461472654.71224207,
+        "fore_aft_min_signed_Nm": -99214998.8818571,
+        "spectral_bandwidth_ratio": 0.9709780948565173
+      }
+    },
+    {
+      "X": [
+        10.822692362267457,
+        8.126125234258947,
+        7.260811926643893
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 615313903.5820053,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 190530322.60813853,
+        "fore_aft_max_signed_Nm": -59739922.57094896,
+        "fore_aft_min_signed_Nm": -615313903.5820053,
+        "spectral_bandwidth_ratio": 0.9848330780825378
+      }
+    },
+    {
+      "X": [
+        18.942393946266243,
+        5.226814540137859,
+        7.076999847362379
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 391013298.50970936,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 144630685.757453,
+        "fore_aft_max_signed_Nm": 391013298.50970936,
+        "fore_aft_min_signed_Nm": -30829136.86770618,
+        "spectral_bandwidth_ratio": 0.9853189412968397
+      }
+    },
+    {
+      "X": [
+        15.660093746830002,
+        9.364940302032487,
+        7.632277502839073
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 567624311.0195541,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 263430658.80586076,
+        "fore_aft_max_signed_Nm": 567624311.0195541,
+        "fore_aft_min_signed_Nm": -209646617.4068699,
+        "spectral_bandwidth_ratio": 0.9832705733862427
+      }
+    },
+    {
+      "X": [
+        24.533178236924456,
+        9.773353742852716,
+        9.448702433546943
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 462572713.94228435,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 208076919.78255144,
+        "fore_aft_max_signed_Nm": 462572713.94228435,
+        "fore_aft_min_signed_Nm": -167715677.43951634,
+        "spectral_bandwidth_ratio": 0.9596233556120388
+      }
+    },
+    {
+      "X": [
+        11.055612873901307,
+        8.75266150390201,
+        8.90731783181969
+      ],
+      "outputs": {
+        "fore_aft_peak_absolute_3sigma_Nm": 364912067.07716006,
+        "fore_aft_DEL_dirlik_1Hz_Nm": 153729176.5499079,
+        "fore_aft_max_signed_Nm": 93673298.70760149,
+        "fore_aft_min_signed_Nm": -364912067.07716006,
+        "spectral_bandwidth_ratio": 0.9660308157979616
+      }
+    }
+  ]
+}

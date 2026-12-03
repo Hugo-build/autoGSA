@@ -1,0 +1,713 @@
+{
+  "schema_version": 3,
+  "project": "raft_volturnus_fatigue",
+  "run_id": "exploratory-20261203",
+  "status": "needs_review",
+  "rendered_at": "2026-12-03T19:23:08+00:00",
+  "config": {
+    "name": "raft_volturnus_fatigue",
+    "title": "VolturnUS-S tower-base fatigue sensitivity",
+    "case": "Exploratory RAFT study with independent uniform inputs",
+    "model_label": "IEA 15 MW turbine on VolturnUS-S with a flexible tower",
+    "response": {
+      "sym": "M_DEL",
+      "label": "Fore-aft tower-base Dirlik moment-range DEL",
+      "unit": "N·m"
+    },
+    "seed": 20260101,
+    "model": {
+      "module": "../model.py",
+      "function": "evaluate_fatigue"
+    },
+    "inputs": [
+      {
+        "sym": "U",
+        "name": "Mean hub-height wind speed",
+        "unit": "m/s",
+        "distribution": "uniform",
+        "params": {
+          "low": 4,
+          "high": 25
+        }
+      },
+      {
+        "sym": "Hs",
+        "name": "Significant wave height",
+        "unit": "m",
+        "distribution": "uniform",
+        "params": {
+          "low": 4,
+          "high": 10
+        }
+      },
+      {
+        "sym": "Tp",
+        "name": "Peak wave period",
+        "unit": "s",
+        "distribution": "uniform",
+        "params": {
+          "low": 7,
+          "high": 16
+        }
+      }
+    ],
+    "surrogate": {
+      "type": "gpr",
+      "output_transform": "log",
+      "nugget": 1e-06,
+      "n_restarts": 2,
+      "length_scale_bounds": [
+        0.01,
+        100.0
+      ]
+    },
+    "active_learning": {
+      "acquisition": "max_variance",
+      "n_init": 12,
+      "budget": 26,
+      "pool_size": 4096,
+      "sobol_checkpoint_every": 4,
+      "test_size": 20
+    },
+    "sobol": {
+      "estimator": "builtin",
+      "base_samples": 8192,
+      "checkpoint_base_samples": 2048,
+      "bootstrap_resamples": 150,
+      "confidence_level": 0.95
+    },
+    "reference": {
+      "type": "none"
+    },
+    "validation": {
+      "index_absolute_tolerance": 0.1,
+      "tie_tolerance": 0.02,
+      "min_test_r2": 0.9
+    }
+  },
+  "problem": "# Exploratory tower-base fatigue sensitivity\n\nThe response is the stationary fore-aft Dirlik moment-range damage-equivalent load at one reference cycle per second, using an illustrative Wöhler exponent of 4. Lifetime fatigue additionally requires a structural detail and stress conversion, an S–N curve, and joint operating and parked sea-state occurrence weights.\n\nUse the specified bounds of 4–25 m/s for mean hub-height wind speed, 4–10 m for significant wave height and 7–16 s for peak period. Independence and uniform densities are study assumptions. The input law represents the specified rectangular domain, without site-level joint occurrence weights. The RAFT case uses the flexible VolturnUS-S tower with aligned IEC IIB turbulent wind and JONSWAP seas. See the parent case documentation for model assumptions.\n\nFit a log-response Kriging surrogate with maximum posterior variance acquisition and an independent RAFT holdout. Compare successive Sobol checkpoints and the built-in and SALib estimates on the same surrogate. There is no direct simulator Sobol reference in this run.\n",
+  "notes": {
+    "run_id": "exploratory-20261203",
+    "overview": "Exploratory sensitivity study of VolturnUS-S tower-base fatigue. Held-out R² was 0.779 against a threshold of 0.90. The surrogate missed the holdout accuracy criterion, so the sensitivity estimates are provisional. The largest estimated total effect was peak period.",
+    "assumptions": [
+      "Wind speed, significant wave height and peak period are independently uniform over the user-specified bounds. The design has no site-level wind–wave occurrence weighting.",
+      "The RAFT design uses a flexible tower, aligned wind and waves, IEC IIB normal turbulence, JONSWAP seas and an operating turbine.",
+      "The short-term Dirlik DEL uses an illustrative Wöhler exponent of 4 and one reference cycle per second."
+    ],
+    "implementation": [
+      "Fitted a log-response Kriging surrogate using 12 initial Latin-hypercube points and 14 maximum-variance acquisitions. The independent holdout used 20 simulator cases.",
+      "The model checks verify the RAFT moment envelope and variance recovered from the tower-base PSD."
+    ],
+    "analysis": [
+      "Surrogate indices in descending estimated total-effect order. peak period S1 0.570 and ST 0.656 (ST interval 0.636 to 0.676); wave height S1 0.334 and ST 0.418 (ST interval 0.402 to 0.434); wind speed S1 0.008 and ST 0.013 (ST interval 0.012 to 0.013).",
+      "The estimated aggregate interaction share (1 − ΣS1) was 0.088.",
+      "Holdout R² changed from 0.634 to 0.779. Final MAE was 10.61 MN·m and RMSE was 16.02 MN·m.",
+      "The last checkpoint changes in indices, with training counts, were 0.111 at 20, 0.037 at 24, 0.016 at 26. The built-in and SALib estimates on the fitted surrogate differed by at most 0.001."
+    ],
+    "warnings": [
+      "Bootstrap intervals quantify Sobol sampling error on the fitted surrogate. They exclude surrogate approximation error. There is no direct RAFT Sobol reference.",
+      "Frequency-grid convergence and comparison against time-domain OpenFAST loads remain unverified.",
+      "Lifetime fatigue requires a detail-level stress conversion, S–N curve and occurrence weights."
+    ],
+    "next_actions": [
+      "Extend training, with additional RAFT evaluations around high-error operating regions, and recheck on independent holdout cases before relying on the indices."
+    ]
+  },
+  "notice": [],
+  "results": {
+    "schema": "surrogate-gsa/1",
+    "project": "raft_volturnus_fatigue",
+    "project_dir": "projects/raft_volturnus/fatigue",
+    "run_id": "exploratory-20261203",
+    "status": "completed",
+    "method": "Gaussian-process (Kriging) surrogate, constant x Matern-5/2 ARD kernel + fixed nugget, unit-hypercube input scaling, standardised outputs on log(y); pool-based active learning (maximum posterior standard deviation, alpha = sigma(x)); Sobol S1 (Saltelli 2010) and ST (Jansen) on the surrogate mean with a scrambled Sobol QMC pick-freeze design (built-in estimator, paired-row percentile bootstrap; cross-checked with the salib estimator); no clipping.",
+    "seed": 20260101,
+    "seeds": {
+      "init": 2099646311,
+      "pool": 3730525805,
+      "test": 1972034085,
+      "sobol_checkpoint": 144234215
+    },
+    "surrogate": {
+      "used": true,
+      "type": "gpr",
+      "kernel": "ConstantKernel * Matern(nu=2.5, ARD) + WhiteKernel(fixed)",
+      "output_transform": "log",
+      "acquisition": "max_variance",
+      "acquisition_formula": "maximum posterior standard deviation, alpha = sigma(x)",
+      "acquisition_params": {},
+      "n_init": 12,
+      "initial_design": "Latin hypercube",
+      "budget": 26,
+      "pool_size": 4096,
+      "test_size": 20,
+      "sobol_checkpoint_every": 4,
+      "n_restarts": 2,
+      "nugget": 1e-06,
+      "final_metrics": {
+        "n_train": 26,
+        "r2": 0.779374330697631,
+        "mae": 10612460.877143769,
+        "rmse": 16023617.741983386
+      },
+      "hyperparameters": {
+        "signal_variance_normalized": 1.629643535467378,
+        "length_scales_scaled_units": {
+          "U": 4.4912540659634645,
+          "Hs": 1.1626955386275828,
+          "Tp": 0.32660716515092736
+        },
+        "nugget": 1e-06,
+        "log_marginal_likelihood": -12.668153908938624
+      },
+      "optimizer_warnings": 0,
+      "history": [
+        {
+          "n_train": 12,
+          "r2": 0.6340074896396908,
+          "mae": 14388738.497646645,
+          "rmse": 20638049.742101155
+        },
+        {
+          "n_train": 13,
+          "r2": 0.6385167209848598,
+          "mae": 13524500.752911016,
+          "rmse": 20510519.586729277
+        },
+        {
+          "n_train": 14,
+          "r2": 0.6177645646069663,
+          "mae": 14401650.191689854,
+          "rmse": 21091041.62832656
+        },
+        {
+          "n_train": 15,
+          "r2": 0.6127257887103086,
+          "mae": 14639153.918649096,
+          "rmse": 21229601.634675015
+        },
+        {
+          "n_train": 16,
+          "r2": 0.6278783036600103,
+          "mae": 13593502.436565543,
+          "rmse": 20810142.390684627
+        },
+        {
+          "n_train": 17,
+          "r2": 0.6396210528722652,
+          "mae": 13518474.073896104,
+          "rmse": 20479165.789936665
+        },
+        {
+          "n_train": 18,
+          "r2": 0.591631500824611,
+          "mae": 14825055.016031858,
+          "rmse": 21800109.387941834
+        },
+        {
+          "n_train": 19,
+          "r2": 0.7363293554265133,
+          "mae": 12594323.559435,
+          "rmse": 17517149.89403495
+        },
+        {
+          "n_train": 20,
+          "r2": 0.7341283495841345,
+          "mae": 12901449.592411324,
+          "rmse": 17590110.656611416
+        },
+        {
+          "n_train": 21,
+          "r2": 0.7273253305910288,
+          "mae": 12891954.62082536,
+          "rmse": 17813733.607152
+        },
+        {
+          "n_train": 22,
+          "r2": 0.7374628976511773,
+          "mae": 12473130.220186498,
+          "rmse": 17479455.488949176
+        },
+        {
+          "n_train": 23,
+          "r2": 0.7651250170650943,
+          "mae": 11259382.664673422,
+          "rmse": 16532972.241636707
+        },
+        {
+          "n_train": 24,
+          "r2": 0.764521278138102,
+          "mae": 11169944.255370254,
+          "rmse": 16554207.35292634
+        },
+        {
+          "n_train": 25,
+          "r2": 0.7766167893339421,
+          "mae": 10724310.251511186,
+          "rmse": 16123444.245423255
+        },
+        {
+          "n_train": 26,
+          "r2": 0.779374330697631,
+          "mae": 10612460.877143769,
+          "rmse": 16023617.741983386
+        }
+      ],
+      "acquisitions": [
+        {
+          "n_train": 13,
+          "score": 0.2692449119328421
+        },
+        {
+          "n_train": 14,
+          "score": 0.280910619296855
+        },
+        {
+          "n_train": 15,
+          "score": 0.2202752683296877
+        },
+        {
+          "n_train": 16,
+          "score": 0.17522013205987808
+        },
+        {
+          "n_train": 17,
+          "score": 0.1563796492921299
+        },
+        {
+          "n_train": 18,
+          "score": 0.15207736488792323
+        },
+        {
+          "n_train": 19,
+          "score": 0.15296597282399346
+        },
+        {
+          "n_train": 20,
+          "score": 0.21279637121051798
+        },
+        {
+          "n_train": 21,
+          "score": 0.18064913271259733
+        },
+        {
+          "n_train": 22,
+          "score": 0.16819281640026237
+        },
+        {
+          "n_train": 23,
+          "score": 0.16122926949296318
+        },
+        {
+          "n_train": 24,
+          "score": 0.11829484253465691
+        },
+        {
+          "n_train": 25,
+          "score": 0.10421174510749784
+        },
+        {
+          "n_train": 26,
+          "score": 0.10946358451230416
+        }
+      ],
+      "training_data": {
+        "X": [
+          [
+            6.233475435294254,
+            8.027245382026836,
+            7.0925395134328575
+          ],
+          [
+            12.956185676214405,
+            4.197925797896837,
+            15.046498615706996
+          ],
+          [
+            11.46838650886958,
+            5.960705432507995,
+            11.692088660677433
+          ],
+          [
+            10.384576611585649,
+            9.04314806737209,
+            10.281189263698234
+          ],
+          [
+            17.314919784842214,
+            9.848649127595813,
+            13.688017663555403
+          ],
+          [
+            22.92080215576983,
+            5.27260063696459,
+            10.913937903707351
+          ],
+          [
+            15.718637148612498,
+            6.68733551970623,
+            7.9151555540314344
+          ],
+          [
+            19.571847281557414,
+            6.140787399366521,
+            12.428346461563645
+          ],
+          [
+            9.05116509153843,
+            8.591190666351542,
+            14.437588425633436
+          ],
+          [
+            21.17303534230648,
+            4.912631726109955,
+            9.427856267820493
+          ],
+          [
+            23.97203687380756,
+            7.746039697136041,
+            15.537678287955496
+          ],
+          [
+            4.17817801822867,
+            7.329785768121073,
+            8.580765057613826
+          ],
+          [
+            5.323345631887794,
+            4.253989821291185,
+            7.0322723093118436
+          ],
+          [
+            24.172057782163275,
+            9.984757781242386,
+            7.088755161320245
+          ],
+          [
+            5.675958001611029,
+            9.796222961676568,
+            15.84911964230153
+          ],
+          [
+            9.130378999264586,
+            4.012679678852578,
+            12.862638627616564
+          ],
+          [
+            4.336129295820265,
+            5.215304246458306,
+            15.92487687612748
+          ],
+          [
+            24.826885536437246,
+            9.98481144583264,
+            8.924217112195704
+          ],
+          [
+            5.862645215265308,
+            9.947912724428525,
+            11.97690238844974
+          ],
+          [
+            4.113973661769752,
+            7.059352515731906,
+            15.805354435095152
+          ],
+          [
+            24.881781935499227,
+            7.6605917422326195,
+            10.718846535899132
+          ],
+          [
+            4.432798867108019,
+            5.738348095410513,
+            7.052112951403737
+          ],
+          [
+            23.751938534028707,
+            5.747297438906392,
+            15.890173249368255
+          ],
+          [
+            4.065739463008468,
+            4.072040879504242,
+            8.51243919341702
+          ],
+          [
+            4.153239570690214,
+            4.273275514116431,
+            10.326710251462716
+          ],
+          [
+            5.531073390997302,
+            9.983979226466875,
+            8.083318424785332
+          ]
+        ],
+        "y": [
+          220570326.55652374,
+          51233144.27109503,
+          88065914.98789428,
+          111578364.92797615,
+          128484284.9142948,
+          98702184.39641081,
+          183624981.58322033,
+          100348540.42965049,
+          107396006.31975134,
+          106496735.51853131,
+          98986755.71854387,
+          182139691.6353237,
+          115472413.8157926,
+          277615964.75114185,
+          122925364.5522484,
+          55672358.714691006,
+          64163506.44445049,
+          238581053.78406838,
+          136301920.76186958,
+          87393757.60686329,
+          129458718.41575825,
+          155581577.07005265,
+          71838095.78793637,
+          98183320.729091,
+          85599061.50307146,
+          272060094.71605927
+        ]
+      },
+      "seconds": 61.97
+    },
+    "sobol": [
+      {
+        "sym": "U",
+        "s1": 0.008071039206354998,
+        "st": 0.012727791701199878,
+        "s1lo": 0.005576822092856219,
+        "s1hi": 0.011074061154083764,
+        "stlo": 0.012030482415116336,
+        "sthi": 0.013458520553497048
+      },
+      {
+        "sym": "Hs",
+        "s1": 0.33354916089645315,
+        "st": 0.41818364183695095,
+        "s1lo": 0.32005846813020816,
+        "s1hi": 0.3523438049175563,
+        "stlo": 0.4016888800270592,
+        "sthi": 0.43431763845782173
+      },
+      {
+        "sym": "Tp",
+        "s1": 0.570325965510174,
+        "st": 0.6562687027532402,
+        "s1lo": 0.5470578001841286,
+        "s1hi": 0.5985390770751081,
+        "stlo": 0.6362199791574435,
+        "sthi": 0.6756284680210308
+      }
+    ],
+    "estimator_crosscheck": {
+      "estimator": "salib",
+      "rows": [
+        {
+          "sym": "U",
+          "s1": 0.008087045908393483,
+          "st": 0.01272618434040865
+        },
+        {
+          "sym": "Hs",
+          "s1": 0.3343830014107222,
+          "st": 0.41828432546938304
+        },
+        {
+          "sym": "Tp",
+          "s1": 0.5713301676365837,
+          "st": 0.6563210567670205
+        }
+      ],
+      "max_absolute_difference": 0.0010042021264097256
+    },
+    "sobol_settings": {
+      "estimator": "builtin",
+      "base_samples": 8192,
+      "surrogate_evaluations": 40960,
+      "checkpoint_base_samples": 2048,
+      "bootstrap_resamples": 150,
+      "confidence_level": 0.95,
+      "interval_meaning": "Monte Carlo estimation uncertainty of the surrogate's indices only; surrogate approximation error is not included."
+    },
+    "interaction_share": {
+      "estimate": 0.08805383438701786,
+      "definition": "1 - sum(S1), paired-row percentile bootstrap 95% interval",
+      "lo": 0.05453865293581388,
+      "hi": 0.11549812758490827
+    },
+    "sobol_checkpoints": [
+      {
+        "n_train": 12,
+        "r2": 0.6340074896396908,
+        "s1": [
+          0.0021096943744954013,
+          0.16925141998297208,
+          0.7644507806753756
+        ],
+        "st": [
+          0.0267254827422011,
+          0.2084457049765088,
+          0.826606985645319
+        ],
+        "max_index_change": null
+      },
+      {
+        "n_train": 16,
+        "r2": 0.6278783036600103,
+        "s1": [
+          0.010903443766323174,
+          0.26045768630837984,
+          0.6443302580617555
+        ],
+        "st": [
+          0.01426296293094053,
+          0.3395922924700495,
+          0.7245160798316522
+        ],
+        "max_index_change": 0.13114658749354072
+      },
+      {
+        "n_train": 20,
+        "r2": 0.7341283495841345,
+        "s1": [
+          0.018525195694806568,
+          0.3696536455740946,
+          0.5643212287085628
+        ],
+        "st": [
+          0.02361098506215558,
+          0.4176630378517445,
+          0.6135828460767863
+        ],
+        "max_index_change": 0.11093323375486597
+      },
+      {
+        "n_train": 24,
+        "r2": 0.764521278138102,
+        "s1": [
+          0.011328405647103178,
+          0.336164920021886,
+          0.5795682826137992
+        ],
+        "st": [
+          0.017922671516786715,
+          0.4017436074612311,
+          0.650614592167721
+        ],
+        "max_index_change": 0.037031746090934736
+      },
+      {
+        "n_train": 26,
+        "r2": 0.779374330697631,
+        "s1": [
+          0.008143830375137082,
+          0.3334406639458943,
+          0.569066506907333
+        ],
+        "st": [
+          0.012710027376884914,
+          0.41804264092081295,
+          0.6559862384019649
+        ],
+        "max_index_change": 0.016299033459581835
+      }
+    ],
+    "convergence": [
+      {
+        "n_train": 12,
+        "r2": 0.6340074896396908,
+        "max_index_change": null
+      },
+      {
+        "n_train": 16,
+        "r2": 0.6278783036600103,
+        "max_index_change": 0.13114658749354072
+      },
+      {
+        "n_train": 20,
+        "r2": 0.7341283495841345,
+        "max_index_change": 0.11093323375486597
+      },
+      {
+        "n_train": 24,
+        "r2": 0.764521278138102,
+        "max_index_change": 0.037031746090934736
+      },
+      {
+        "n_train": 26,
+        "r2": 0.779374330697631,
+        "max_index_change": 0.016299033459581835
+      }
+    ],
+    "reference": null,
+    "model_evaluations": {
+      "active_learning_training": 26,
+      "held_out_test": 20,
+      "reference_this_run": 0,
+      "reference_total": 0
+    },
+    "validation": {
+      "reference_applicable": false,
+      "model_checks": [
+        {
+          "name": "RAFT 3σ absolute bending envelope",
+          "passed": true,
+          "detail": "Extractor checks both signed extrema against mean ± 3σ before returning the absolute peak."
+        },
+        {
+          "name": "Tower-base spectrum and Dirlik DEL",
+          "passed": true,
+          "detail": "Extractor checks that integrated RAFT spectral variance matches the reported variance."
+        }
+      ],
+      "model_checks_passed": true,
+      "min_test_r2": 0.9,
+      "surrogate_accuracy_passed": false
+    },
+    "seconds_total": 198.5
+  },
+  "error": null,
+  "validation_error": null,
+  "tests": {
+    "total": 14,
+    "passed": 14,
+    "successful": true,
+    "suites": [
+      {
+        "suite": ".claude/skills/surrogate-gsa/tests",
+        "command": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          ".claude/skills/surrogate-gsa/tests",
+          "-v"
+        ],
+        "exit_code": 0,
+        "output": "test_accounting_repeatability_and_all_acquisitions (test_engine.ActiveLearningTests.test_accounting_repeatability_and_all_acquisitions) ... ok\ntest_log_transform_rejects_nonpositive (test_engine.ActiveLearningTests.test_log_transform_rejects_nonpositive) ... ok\ntest_invalid_active_learning_settings_rejected (test_engine.DistributionTests.test_invalid_active_learning_settings_rejected) ... ok\ntest_invalid_inputs_rejected (test_engine.DistributionTests.test_invalid_inputs_rejected) ... ok\ntest_lognormal_uses_arithmetic_mean_and_cov (test_engine.DistributionTests.test_lognormal_uses_arithmetic_mean_and_cov) ... ok\ntest_example_model_checks_pass (test_engine.ModelTests.test_example_model_checks_pass) ... ok\ntest_truss_inactive_vertical_area_is_weak (test_engine.ModelTests.test_truss_inactive_vertical_area_is_weak) ... ok\ntest_example_projects_load_and_template_is_valid_json (test_engine.ProjectConfigTests.test_example_projects_load_and_template_is_valid_json) ... ok\ntest_missing_seed_rejected (test_engine.ProjectConfigTests.test_missing_seed_rejected) ... ok\ntest_additive_function_exact_and_unclipped (test_engine.SobolEstimatorTests.test_additive_function_exact_and_unclipped) ... ok\ntest_compare_tie_tolerance_and_ranking (test_engine.SobolEstimatorTests.test_compare_tie_tolerance_and_ranking) ... ok\ntest_direct_ishigami_matches_closed_form (test_engine.SobolEstimatorTests.test_direct_ishigami_matches_closed_form) ... ok\ntest_salib_backend_matches_closed_form_and_builtin (test_engine.SobolEstimatorTests.test_salib_backend_matches_closed_form_and_builtin) ... ok\ntest_zero_variance_raises (test_engine.SobolEstimatorTests.test_zero_variance_raises) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 3.058s\n\nOK\n"
+      }
+    ]
+  },
+  "warnings": [
+    "Bootstrap intervals quantify Sobol sampling error on the fitted surrogate. They exclude surrogate approximation error. There is no direct RAFT Sobol reference.",
+    "Frequency-grid convergence and comparison against time-domain OpenFAST loads remain unverified.",
+    "Lifetime fatigue requires a detail-level stress conversion, S–N curve and occurrence weights."
+  ],
+  "execution": {
+    "results": "runs/raft_volturnus_fatigue/exploratory-20261203/results.json",
+    "seconds_total": 198.5
+  },
+  "generated_files": [
+    "runs/raft_volturnus_fatigue/exploratory-20261203/results.json",
+    "runs/raft_volturnus_fatigue/exploratory-20261203/report.json",
+    "runs/raft_volturnus_fatigue/exploratory-20261203/report.html"
+  ],
+  "reproduction_command": "uv run .claude/skills/surrogate-gsa/scripts/run_gsa.py --project projects/raft_volturnus/fatigue && uv run .claude/skills/surrogate-gsa/scripts/render_report.py --run <new run dir> --tests"
+}

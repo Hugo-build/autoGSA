@@ -1,0 +1,26 @@
+{
+  "run_id": "exploratory-20261203",
+  "overview": "Exploratory sensitivity study of VolturnUS-S tower-base bending. Held-out R² was 0.474 against a threshold of 0.90. The surrogate missed the holdout accuracy criterion, so the sensitivity estimates are provisional. The largest estimated total effect was wave height.",
+  "assumptions": [
+    "Wind speed, significant wave height and peak period are independently uniform over the user-specified bounds. The design has no site-level wind–wave occurrence weighting.",
+    "The RAFT design uses a flexible tower, aligned wind and waves, IEC IIB normal turbulence, JONSWAP seas and an operating turbine."
+  ],
+  "implementation": [
+    "Fitted a log-response Kriging surrogate using 12 initial Latin-hypercube points and 14 maximum-variance acquisitions. The independent holdout used 20 simulator cases.",
+    "The model checks verify the RAFT moment envelope and variance recovered from the tower-base PSD."
+  ],
+  "analysis": [
+    "Surrogate indices in descending estimated total-effect order. wave height S1 0.340 and ST 0.417 (ST interval 0.404 to 0.429); peak period S1 0.299 and ST 0.362 (ST interval 0.350 to 0.374); wind speed S1 0.272 and ST 0.320 (ST interval 0.308 to 0.330).",
+    "The estimated aggregate interaction share (1 − ΣS1) was 0.090.",
+    "Holdout R² changed from 0.506 to 0.474. Final MAE was 45.52 MN·m and RMSE was 59.60 MN·m.",
+    "The last checkpoint changes in indices, with training counts, were 0.014 at 20, 0.029 at 24, 0.011 at 26. The built-in and SALib estimates on the fitted surrogate differed by at most 0.002."
+  ],
+  "warnings": [
+    "Bootstrap intervals quantify Sobol sampling error on the fitted surrogate. They exclude surrogate approximation error. There is no direct RAFT Sobol reference.",
+    "Frequency-grid convergence and comparison against time-domain OpenFAST loads remain unverified.",
+    "The bending envelope has no assigned duration or exceedance probability."
+  ],
+  "next_actions": [
+    "Extend training, with additional RAFT evaluations around high-error operating regions, and recheck on independent holdout cases before relying on the indices."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "dependence": {
+    "type": "unresolved",
+    "joint_law": null,
+    "note": "Supply a joint metocean sample or distribution for operating conditions at the study site."
+  },
+  "variables": [
+    {
+      "id": "wind_speed",
+      "unit": "m/s",
+      "baseline": 0,
+      "binding": {"file": "baseline.yaml", "adapter": "raft_case_table", "selector": {"table": "cases", "row_index": 0, "key": "wind_speed"}},
+      "distribution": {"family": null}
+    },
+    {
+      "id": "significant_wave_height",
+      "unit": "m",
+      "baseline": 6,
+      "binding": {"file": "baseline.yaml", "adapter": "raft_case_table", "selector": {"table": "cases", "row_index": 0, "key": "wave_height"}},
+      "distribution": {"family": null}
+    },
+    {
+      "id": "peak_wave_period",
+      "unit": "s",
+      "baseline": 12,
+      "binding": {"file": "baseline.yaml", "adapter": "raft_case_table", "selector": {"table": "cases", "row_index": 0, "key": "wave_period"}},
+      "distribution": {"family": null}
+    }
+  ],
+  "qois": [
+    {"id": "fore_aft_peak_absolute_3sigma_Nm", "unit": "N·m", "definition": "Largest magnitude of the signed RAFT mean-minus-three-sigma and mean-plus-three-sigma envelope."},
+    {"id": "fore_aft_DEL_dirlik_1Hz_Nm", "unit": "N·m", "definition": "Stationary short-term fore-aft moment-range damage-equivalent load from the RAFT PSD using Dirlik and one reference cycle per second.", "parameters": {"wohler_exponent": null}}
+  ],
+  "source": {
+    "repository": "https://github.com/NLRWindSystems/RAFT",
+    "revision": "a1e6a0a95326edaca713e031d9d06a5fd057d8fa",
+    "path": "tests/test_data/VolturnUS-S-flexible.yaml",
+    "sha256": "1fbad9e9ea36b0554228eab4e061fe225d7ae2d5c2939dca42dd8c85559716dc"
+  }
+}

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raft Volturnus Fatigue GSA report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F8F8F6;--panel:#FFFFFF;--ink:#171A1D;--mist:#5F656D;--mist-weak:#8A9097;--line:#E4E6E5;
+--accent:#234F7D;--accent-weak:rgba(35,79,125,.10);--sur:#2F6DB0;--ref:#C2603A;--good:#2E7550;--bad:#B3261E;
+--radius:4px;--sans:'Manrope',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151617;--panel:#1C1D1F;--ink:#ECEDEE;
+--mist:#A4A9AF;--mist-weak:#7D838A;--line:#2C2E31;--accent:#8DB4E2;--accent-weak:rgba(141,180,226,.12);
+--sur:#5B93D6;--ref:#D0663E;--good:#6FC596;--bad:#F2877F}}
+:root[data-theme="dark"]{--paper:#151617;--panel:#1C1D1F;--ink:#ECEDEE;--mist:#A4A9AF;--mist-weak:#7D838A;--line:#2C2E31;
+--accent:#8DB4E2;--accent-weak:rgba(141,180,226,.12);--sur:#5B93D6;--ref:#D0663E;--good:#6FC596;--bad:#F2877F}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:400;letter-spacing:-.01em;margin:0}p{margin:0 0 1em;max-width:72ch}a{color:var(--accent)}
+header.masthead{padding:48px 0 0;border-bottom:1px solid var(--line)}
+.wrap{max-width:1400px;margin:0 auto}.mast-inner{max-width:960px;padding:0 40px}
+.kicker{font-size:13px;color:var(--mist);margin:0 0 12px}
+.masthead h1{font-size:clamp(26px,4vw,40px);font-weight:300;margin-bottom:12px}
+.lede{color:var(--mist);font-size:16px;max-width:70ch}
+.run-meta{list-style:none;display:flex;flex-wrap:wrap;gap:20px 40px;margin:24px 0 0;padding:0}
+.run-meta li{display:flex;flex-direction:column;gap:2px}.run-meta .k{font-size:12px;color:var(--mist-weak)}
+.run-meta .v{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.metric-strip{display:grid;grid-template-columns:repeat(5,1fr);margin-top:32px;border-top:1px solid var(--line)}
+.metric{padding:20px 28px;border-right:1px solid var(--line)}.metric:last-child{border-right:none}
+.metric .value{font-family:var(--mono);font-size:22px;color:var(--accent)}
+.metric .label{font-size:12px;color:var(--mist);margin-top:4px}
+.status-validated .value,.status-completed .value{color:var(--good)}.status-needs_review .value,.status-failed .value{color:var(--bad)}
+.layout{display:flex;align-items:flex-start;max-width:1400px;margin:0 auto}
+.sidenav{position:sticky;top:0;width:240px;flex-shrink:0;padding:36px 20px;height:100vh;overflow-y:auto}
+.nav-item{display:flex;gap:10px;align-items:baseline;font-size:14px;color:var(--mist);padding:9px 0 9px 14px;
+border-left:2px solid transparent;text-decoration:none}.nav-item:hover{color:var(--ink);border-left-color:var(--line)}
+.nav-num{font-family:var(--mono);font-size:12px;color:var(--mist-weak)}
+main{flex:1;min-width:0;padding:36px 40px 100px;border-left:1px solid var(--line)}
+.report-section{max-width:1000px;margin-bottom:80px;scroll-margin-top:20px}
+.report-section h2{font-size:22px;display:flex;gap:14px;align-items:baseline;margin-bottom:14px}
+.report-section h3{font-size:15px;font-weight:600;margin:28px 0 8px}
+.sec-num{font-family:var(--mono);font-size:14px;color:var(--mist-weak)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-top:20px}
+.panel-head{padding:16px 20px 0;font-size:14px;font-weight:600}
+.panel-sub{padding:2px 20px 0;font-size:12px;color:var(--mist)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+thead th{text-align:left;font-family:var(--sans);font-weight:600;font-size:12px;color:var(--mist);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}tbody tr:last-child td{border-bottom:none}
+td.num{text-align:right}th.num{text-align:right}
+.pass{color:var(--good)}.fail{color:var(--bad)}
+.grid3>*,.grid2>*{min-width:0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.mini-chart,.bar-chart{display:block;width:100%;height:auto;padding:8px 8px 10px}
+svg .grid{stroke:var(--line);stroke-width:1}svg .axis{stroke:var(--mist-weak);stroke-width:1}
+svg .tick,svg .axis-label{fill:var(--mist);font-size:11px;font-family:var(--mono)}
+svg .cat{fill:var(--ink);font-size:13px;font-family:var(--mono)}svg .val{fill:var(--mist);font-size:11px;font-family:var(--mono)}
+svg .series{fill:none;stroke:var(--sur);stroke-width:2;stroke-linejoin:round}
+svg .end-dot{fill:var(--sur);stroke:var(--panel);stroke-width:2}svg .hit{fill:transparent}svg .hit:hover{fill:var(--sur);fill-opacity:.35}
+svg .m-sur{fill:var(--sur)}svg .m-ref{fill:var(--ref)}svg .whisker{stroke:var(--ink);stroke-width:1.2;fill:none}
+svg rect:hover{opacity:.85}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:0 20px 14px;font-size:12px;color:var(--mist)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sw.sur{background:var(--sur)}.sw.ref{background:var(--ref)}
+.input-list{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.input-list li{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:var(--panel)}
+.input-list .sym{font-family:var(--mono);font-size:13px;color:var(--accent)}.input-list .desc{font-size:13px;color:var(--mist);margin-top:3px}
+ul.notes{padding-left:20px;max-width:78ch}ul.notes li{margin-bottom:10px}
+.callout{border-left:3px solid var(--bad);background:var(--panel);padding:12px 16px;margin:16px 0;font-size:14px}
+.callout.info{border-left-color:var(--accent)}
+details{margin-top:16px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;color:var(--accent);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;max-height:420px;overflow:auto}
+.footer{border-top:1px solid var(--line);padding-top:20px;font-size:13px;color:var(--mist-weak)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:960px){.layout{flex-direction:column;align-items:stretch}.sidenav{position:static;width:100%;height:auto;display:flex;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line)}
+.nav-item{white-space:nowrap;border-left:none;border-bottom:2px solid transparent;padding:6px 10px}
+main{border-left:none;padding:28px 16px 80px}.metric-strip{grid-template-columns:repeat(2,1fr)}.metric{border-bottom:1px solid var(--line)}
+.grid3,.grid2{grid-template-columns:1fr}.mast-inner{padding:0 16px}}
+@media print{.sidenav{display:none}.layout{display:block}main{border:none;padding:0}}
+</style></head><body>
+<header class="masthead"><div class="wrap"><div class="mast-inner">
+<p class="kicker">Active-learning surrogate GSA / Exploratory RAFT study with independent uniform inputs / checkpoint report</p>
+<h1>VolturnUS-S tower-base fatigue sensitivity</h1><p class="lede">IEA 15 MW turbine on VolturnUS-S with a flexible tower. Response: Fore-aft tower-base Dirlik moment-range DEL [N·m].</p>
+<ul class="run-meta"><li><span class="k">Project</span><span class="v">raft_volturnus_fatigue</span></li>
+<li><span class="k">Run</span><span class="v">exploratory-20261203</span></li>
+<li><span class="k">Seed</span><span class="v">20260101</span></li></ul></div>
+<div class="metric-strip"><div class="metric status-needs_review"><div class="value">Needs review</div><div class="label">Checkpoint status</div></div><div class="metric"><div class="value">26</div><div class="label">Model evaluations for training</div></div><div class="metric"><div class="value">0.7794</div><div class="label">Held-out test R²</div></div><div class="metric"><div class="value">n/a</div><div class="label">Max |index error| vs reference</div></div><div class="metric"><div class="value">91.2%</div><div class="label">Variance from first-order effects</div></div></div></div></header>
+<div class="layout"><nav class="sidenav" aria-label="Report sections"><a class="nav-item" href="#overview"><span class="nav-num">00</span>Overview</a><a class="nav-item" href="#surrogate"><span class="nav-num">01</span>Surrogate &amp; active learning</a><a class="nav-item" href="#sobol"><span class="nav-num">02</span>Global sensitivity</a><a class="nav-item" href="#validation"><span class="nav-num">03</span>Validation</a><a class="nav-item" href="#interpretation"><span class="nav-num">04</span>Interpretation</a><a class="nav-item" href="#evidence"><span class="nav-num">05</span>Evidence</a></nav>
+<main><section id="overview" class="report-section"><h2><span class="sec-num">00</span>Overview</h2><p>Exploratory sensitivity study of VolturnUS-S tower-base fatigue. Held-out R² was 0.779 against a threshold of 0.90. The surrogate missed the holdout accuracy criterion, so the sensitivity estimates are provisional. The largest estimated total effect was peak period.</p><ul class="input-list"><li><div class="sym">U — Mean hub-height wind speed</div><div class="desc">Uniform [4, 25] m/s</div></li><li><div class="sym">Hs — Significant wave height</div><div class="desc">Uniform [4, 10] m</div></li><li><div class="sym">Tp — Peak wave period</div><div class="desc">Uniform [7, 16] s</div></li></ul><h3>Assumptions</h3><ul class='notes'><li>Wind speed, significant wave height and peak period are independently uniform over the user-specified bounds. The design has no site-level wind–wave occurrence weighting.</li><li>The RAFT design uses a flexible tower, aligned wind and waves, IEC IIB normal turbulence, JONSWAP seas and an operating turbine.</li><li>The short-term Dirlik DEL uses an illustrative Wöhler exponent of 4 and one reference cycle per second.</li></ul></section><section id="surrogate" class="report-section"><h2><span class="sec-num">01</span>Surrogate &amp; active learning</h2><p>The Kriging surrogate is grown one sample at a time from a discrete candidate pool. Accuracy is measured on an independent held-out test set after every new sample. Final test accuracy: R² = 0.7794, MAE = 1.061e+07 N·m, RMSE = 1.602e+07 N·m.</p><div class="grid3"><div class="panel"><div class="panel-head">R²</div><div class="panel-sub">held-out test set</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Test R2 versus training samples"><title>Test R2 versus training samples</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">0.550</text><line class="grid" x1="52" x2="346" y1="148.5" y2="148.5"/><text class="tick" x="46" y="152.5" text-anchor="end">0.600</text><line class="grid" x1="52" x2="346" y1="111.0" y2="111.0"/><text class="tick" x="46" y="115.0" text-anchor="end">0.650</text><line class="grid" x1="52" x2="346" y1="73.5" y2="73.5"/><text class="tick" x="46" y="77.5" text-anchor="end">0.700</text><line class="grid" x1="52" x2="346" y1="36.0" y2="36.0"/><text class="tick" x="46" y="40.0" text-anchor="end">0.750</text><text class="tick" x="115.0" y="206" text-anchor="middle">15</text><text class="tick" x="220.0" y="206" text-anchor="middle">20</text><text class="tick" x="325.0" y="206" text-anchor="middle">25</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M52.0,123.0 L73.0,119.6 L94.0,135.2 L115.0,139.0 L136.0,127.6 L157.0,118.8 L178.0,154.8 L199.0,46.3 L220.0,47.9 L241.0,53.0 L262.0,45.4 L283.0,24.7 L304.0,25.1 L325.0,16.1 L346.0,14.0"/><circle class="hit" cx="52.0" cy="123.0" r="5"><title>n = 12: R² = 0.634</title></circle><circle class="hit" cx="73.0" cy="119.6" r="5"><title>n = 13: R² = 0.639</title></circle><circle class="hit" cx="94.0" cy="135.2" r="5"><title>n = 14: R² = 0.618</title></circle><circle class="hit" cx="115.0" cy="139.0" r="5"><title>n = 15: R² = 0.613</title></circle><circle class="hit" cx="136.0" cy="127.6" r="5"><title>n = 16: R² = 0.628</title></circle><circle class="hit" cx="157.0" cy="118.8" r="5"><title>n = 17: R² = 0.640</title></circle><circle class="hit" cx="178.0" cy="154.8" r="5"><title>n = 18: R² = 0.592</title></circle><circle class="hit" cx="199.0" cy="46.3" r="5"><title>n = 19: R² = 0.736</title></circle><circle class="hit" cx="220.0" cy="47.9" r="5"><title>n = 20: R² = 0.734</title></circle><circle class="hit" cx="241.0" cy="53.0" r="5"><title>n = 21: R² = 0.727</title></circle><circle class="hit" cx="262.0" cy="45.4" r="5"><title>n = 22: R² = 0.737</title></circle><circle class="hit" cx="283.0" cy="24.7" r="5"><title>n = 23: R² = 0.765</title></circle><circle class="hit" cx="304.0" cy="25.1" r="5"><title>n = 24: R² = 0.765</title></circle><circle class="hit" cx="325.0" cy="16.1" r="5"><title>n = 25: R² = 0.777</title></circle><circle class="hit" cx="346.0" cy="14.0" r="5"><title>n = 26: R² = 0.779</title></circle><circle class="end-dot" cx="346.0" cy="14.0" r="4"/></svg></div><div class="panel"><div class="panel-head">MAE</div><div class="panel-sub">N·m</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Test MAE versus training samples"><title>Test MAE versus training samples</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">1e+07</text><line class="grid" x1="52" x2="346" y1="114.7" y2="114.7"/><text class="tick" x="46" y="118.7" text-anchor="end">1.2e+07</text><line class="grid" x1="52" x2="346" y1="43.4" y2="43.4"/><text class="tick" x="46" y="47.4" text-anchor="end">1.4e+07</text><text class="tick" x="115.0" y="206" text-anchor="middle">15</text><text class="tick" x="220.0" y="206" text-anchor="middle">20</text><text class="tick" x="325.0" y="206" text-anchor="middle">25</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M52.0,29.6 L73.0,60.4 L94.0,29.1 L115.0,20.6 L136.0,57.9 L157.0,60.6 L178.0,14.0 L199.0,93.5 L220.0,82.6 L241.0,82.9 L262.0,97.8 L283.0,141.1 L304.0,144.3 L325.0,160.2 L346.0,164.2"/><circle class="hit" cx="52.0" cy="29.6" r="5"><title>n = 12: MAE = 1.44e+07</title></circle><circle class="hit" cx="73.0" cy="60.4" r="5"><title>n = 13: MAE = 1.35e+07</title></circle><circle class="hit" cx="94.0" cy="29.1" r="5"><title>n = 14: MAE = 1.44e+07</title></circle><circle class="hit" cx="115.0" cy="20.6" r="5"><title>n = 15: MAE = 1.46e+07</title></circle><circle class="hit" cx="136.0" cy="57.9" r="5"><title>n = 16: MAE = 1.36e+07</title></circle><circle class="hit" cx="157.0" cy="60.6" r="5"><title>n = 17: MAE = 1.35e+07</title></circle><circle class="hit" cx="178.0" cy="14.0" r="5"><title>n = 18: MAE = 1.48e+07</title></circle><circle class="hit" cx="199.0" cy="93.5" r="5"><title>n = 19: MAE = 1.26e+07</title></circle><circle class="hit" cx="220.0" cy="82.6" r="5"><title>n = 20: MAE = 1.29e+07</title></circle><circle class="hit" cx="241.0" cy="82.9" r="5"><title>n = 21: MAE = 1.29e+07</title></circle><circle class="hit" cx="262.0" cy="97.8" r="5"><title>n = 22: MAE = 1.25e+07</title></circle><circle class="hit" cx="283.0" cy="141.1" r="5"><title>n = 23: MAE = 1.13e+07</title></circle><circle class="hit" cx="304.0" cy="144.3" r="5"><title>n = 24: MAE = 1.12e+07</title></circle><circle class="hit" cx="325.0" cy="160.2" r="5"><title>n = 25: MAE = 1.07e+07</title></circle><circle class="hit" cx="346.0" cy="164.2" r="5"><title>n = 26: MAE = 1.06e+07</title></circle><circle class="end-dot" cx="346.0" cy="164.2" r="4"/></svg></div><div class="panel"><div class="panel-head">RMSE</div><div class="panel-sub">N·m</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Test RMSE versus training samples"><title>Test RMSE versus training samples</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">1.6e+07</text><line class="grid" x1="52" x2="346" y1="126.7" y2="126.7"/><text class="tick" x="46" y="130.7" text-anchor="end">1.8e+07</text><line class="grid" x1="52" x2="346" y1="67.4" y2="67.4"/><text class="tick" x="46" y="71.4" text-anchor="end">2e+07</text><text class="tick" x="115.0" y="206" text-anchor="middle">15</text><text class="tick" x="220.0" y="206" text-anchor="middle">20</text><text class="tick" x="325.0" y="206" text-anchor="middle">25</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M52.0,48.5 L73.0,52.2 L94.0,35.0 L115.0,30.9 L136.0,43.4 L157.0,53.2 L178.0,14.0 L199.0,141.0 L220.0,138.8 L241.0,132.2 L262.0,142.1 L283.0,170.2 L304.0,169.6 L325.0,182.3 L346.0,185.3"/><circle class="hit" cx="52.0" cy="48.5" r="5"><title>n = 12: RMSE = 2.06e+07</title></circle><circle class="hit" cx="73.0" cy="52.2" r="5"><title>n = 13: RMSE = 2.05e+07</title></circle><circle class="hit" cx="94.0" cy="35.0" r="5"><title>n = 14: RMSE = 2.11e+07</title></circle><circle class="hit" cx="115.0" cy="30.9" r="5"><title>n = 15: RMSE = 2.12e+07</title></circle><circle class="hit" cx="136.0" cy="43.4" r="5"><title>n = 16: RMSE = 2.08e+07</title></circle><circle class="hit" cx="157.0" cy="53.2" r="5"><title>n = 17: RMSE = 2.05e+07</title></circle><circle class="hit" cx="178.0" cy="14.0" r="5"><title>n = 18: RMSE = 2.18e+07</title></circle><circle class="hit" cx="199.0" cy="141.0" r="5"><title>n = 19: RMSE = 1.75e+07</title></circle><circle class="hit" cx="220.0" cy="138.8" r="5"><title>n = 20: RMSE = 1.76e+07</title></circle><circle class="hit" cx="241.0" cy="132.2" r="5"><title>n = 21: RMSE = 1.78e+07</title></circle><circle class="hit" cx="262.0" cy="142.1" r="5"><title>n = 22: RMSE = 1.75e+07</title></circle><circle class="hit" cx="283.0" cy="170.2" r="5"><title>n = 23: RMSE = 1.65e+07</title></circle><circle class="hit" cx="304.0" cy="169.6" r="5"><title>n = 24: RMSE = 1.66e+07</title></circle><circle class="hit" cx="325.0" cy="182.3" r="5"><title>n = 25: RMSE = 1.61e+07</title></circle><circle class="hit" cx="346.0" cy="185.3" r="5"><title>n = 26: RMSE = 1.6e+07</title></circle><circle class="end-dot" cx="346.0" cy="185.3" r="4"/></svg></div></div><div class="grid2"><div class="panel"><div class="panel-head">Sequential-design settings</div><div class="table-scroll"><table><thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Model</td><td>GPR (Kriging) on log y, ŷ = exp(μ_log)</td></tr><tr><td>Kernel</td><td>σ_f² · Matérn 5/2 ARD (d = 3) + fixed nugget 1e-06</td></tr><tr><td>Input scaling</td><td>unit hypercube by input bounds (lognormal/normal: 0.1–99.9 % quantiles)</td></tr><tr><td>Acquisition</td><td>maximum posterior standard deviation, alpha = sigma(x)</td></tr><tr><td>Initial design</td><td>12 samples, Latin hypercube</td></tr><tr><td>Budget N_max</td><td>26</td></tr><tr><td>Candidate pool</td><td>4096</td></tr><tr><td>Sobol checkpoint</td><td>every 4 samples</td></tr><tr><td>Held-out test set</td><td>20 direct model evaluations (excluded from budget)</td></tr><tr><td>Optimizer restarts / warnings</td><td>2 / 0</td></tr></tbody></table></div></div><div class="panel"><div class="panel-head">Learned ARD length-scales</div><div class="panel-sub">scaled input units; large = weak or smooth dependence</div><div class="table-scroll"><table><thead><tr><th scope="col">Input</th><th scope="col" class=num>Length-scale</th></tr></thead><tbody><tr><td>U</td><td class=num>4.491</td></tr><tr><td>Hs</td><td class=num>1.163</td></tr><tr><td>Tp</td><td class=num>0.3266</td></tr></tbody></table></div></div></div><h3>Sobol-index stability across checkpoints</h3><p>Maximum absolute change in any S1 or ST of the surrogate between successive checkpoints (2048 base samples per checkpoint). Small changes indicate the ranking has stabilised; they do not prove convergence to the true indices.</p><div class="grid2"><div class="panel"><div class="panel-head">Max index change</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Maximum Sobol index change between checkpoints"><title>Maximum Sobol index change between checkpoints</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">0.000</text><line class="grid" x1="52" x2="346" y1="120.4" y2="120.4"/><text class="tick" x="46" y="124.4" text-anchor="end">0.050</text><line class="grid" x1="52" x2="346" y1="54.8" y2="54.8"/><text class="tick" x="46" y="58.8" text-anchor="end">0.100</text><text class="tick" x="115.0" y="206" text-anchor="middle">15</text><text class="tick" x="220.0" y="206" text-anchor="middle">20</text><text class="tick" x="325.0" y="206" text-anchor="middle">25</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M136.0,14.0 L220.0,40.5 L304.0,137.4 L346.0,164.6"/><circle class="hit" cx="136.0" cy="14.0" r="5"><title>n = 16: max ΔS = 0.131</title></circle><circle class="hit" cx="220.0" cy="40.5" r="5"><title>n = 20: max ΔS = 0.111</title></circle><circle class="hit" cx="304.0" cy="137.4" r="5"><title>n = 24: max ΔS = 0.037</title></circle><circle class="hit" cx="346.0" cy="164.6" r="5"><title>n = 26: max ΔS = 0.016</title></circle><circle class="end-dot" cx="346.0" cy="164.6" r="4"/></svg></div><div class="panel"><div class="panel-head">Last checkpoints (ST)</div><div class="table-scroll"><table><thead><tr><th scope="col">n</th><th scope="col" class=num>U</th><th scope="col" class=num>Hs</th><th scope="col" class=num>Tp</th><th scope="col" class=num>max ΔS</th></tr></thead><tbody><tr><td>12</td><td class=num>0.027</td><td class=num>0.208</td><td class=num>0.827</td><td class=num>—</td></tr><tr><td>16</td><td class=num>0.014</td><td class=num>0.340</td><td class=num>0.725</td><td class=num>0.1311</td></tr><tr><td>20</td><td class=num>0.024</td><td class=num>0.418</td><td class=num>0.614</td><td class=num>0.1109</td></tr><tr><td>24</td><td class=num>0.018</td><td class=num>0.402</td><td class=num>0.651</td><td class=num>0.0370</td></tr><tr><td>26</td><td class=num>0.013</td><td class=num>0.418</td><td class=num>0.656</td><td class=num>0.0163</td></tr></tbody></table></div></div></div></section><section id="sobol" class="report-section"><h2><span class="sec-num">02</span>Global sensitivity — Sobol indices</h2><p>S1 is the share of output variance explained by an input alone; ST adds every interaction involving it. Indices are computed on the surrogate mean with 8192 base samples (40960 surrogate evaluations, no model calls). Monte Carlo estimation uncertainty of the surrogate&#x27;s indices only; surrogate approximation error is not included.</p><div class="grid2"><div class="panel"><div class="panel-head">First-order S1</div><svg class="bar-chart" viewBox="0 0 420 122" role="img" aria-label="First-order Sobol indices"><title>First-order Sobol indices</title><line class="grid" x1="64.0" x2="64.0" y1="10" y2="98"/><text class="tick" x="64.0" y="114" text-anchor="middle">0</text><line class="grid" x1="164.2" x2="164.2" y1="10" y2="98"/><text class="tick" x="164.2" y="114" text-anchor="middle">0.2</text><line class="grid" x1="264.5" x2="264.5" y1="10" y2="98"/><text class="tick" x="264.5" y="114" text-anchor="middle">0.4</text><text class="cat" x="54" y="24.0" text-anchor="end">U</text><rect class="m-sur" x="64.00" y="14" width="4.05" height="12" rx="2"><title>U Surrogate S1 = 0.0081 (95% CI 0.0056 to 0.0111)</title></rect><path class="whisker" d="M66.8,20.0 H69.6 M66.8,16.0 V24.0 M69.6,16.0 V24.0"/><text class="val" x="74.6" y="24">0.008</text><text class="cat" x="54" y="52.0" text-anchor="end">Hs</text><rect class="m-sur" x="64.00" y="42" width="167.18" height="12" rx="2"><title>Hs Surrogate S1 = 0.3335 (95% CI 0.3201 to 0.3523)</title></rect><path class="whisker" d="M224.4,48.0 H240.6 M224.4,44.0 V52.0 M240.6,44.0 V52.0"/><text class="val" x="245.6" y="52">0.334</text><text class="cat" x="54" y="80.0" text-anchor="end">Tp</text><rect class="m-sur" x="64.00" y="70" width="285.86" height="12" rx="2"><title>Tp Surrogate S1 = 0.5703 (95% CI 0.5471 to 0.5985)</title></rect><path class="whisker" d="M338.2,76.0 H364.0 M338.2,72.0 V80.0 M364.0,72.0 V80.0"/><text class="val" x="369.0" y="80">0.570</text><line class="axis" x1="64.0" x2="64.0" y1="10" y2="98"/></svg><div class="legend"><span><i class="sw sur"></i>Surrogate (whiskers: 95% bootstrap CI)</span></div></div><div class="panel"><div class="panel-head">Total-effect ST</div><svg class="bar-chart" viewBox="0 0 420 122" role="img" aria-label="Total-effect Sobol indices"><title>Total-effect Sobol indices</title><line class="grid" x1="64.0" x2="64.0" y1="10" y2="98"/><text class="tick" x="64.0" y="114" text-anchor="middle">0</text><line class="grid" x1="152.8" x2="152.8" y1="10" y2="98"/><text class="tick" x="152.8" y="114" text-anchor="middle">0.2</text><line class="grid" x1="241.6" x2="241.6" y1="10" y2="98"/><text class="tick" x="241.6" y="114" text-anchor="middle">0.4</text><line class="grid" x1="330.4" x2="330.4" y1="10" y2="98"/><text class="tick" x="330.4" y="114" text-anchor="middle">0.6</text><text class="cat" x="54" y="24.0" text-anchor="end">U</text><rect class="m-sur" x="64.00" y="14" width="5.65" height="12" rx="2"><title>U Surrogate ST = 0.0127 (95% CI 0.0120 to 0.0135)</title></rect><path class="whisker" d="M69.3,20.0 H70.0 M69.3,16.0 V24.0 M70.0,16.0 V24.0"/><text class="val" x="75.0" y="24">0.013</text><text class="cat" x="54" y="52.0" text-anchor="end">Hs</text><rect class="m-sur" x="64.00" y="42" width="185.69" height="12" rx="2"><title>Hs Surrogate ST = 0.4182 (95% CI 0.4017 to 0.4343)</title></rect><path class="whisker" d="M242.4,48.0 H256.9 M242.4,44.0 V52.0 M256.9,44.0 V52.0"/><text class="val" x="261.9" y="52">0.418</text><text class="cat" x="54" y="80.0" text-anchor="end">Tp</text><rect class="m-sur" x="64.00" y="70" width="291.40" height="12" rx="2"><title>Tp Surrogate ST = 0.6563 (95% CI 0.6362 to 0.6756)</title></rect><path class="whisker" d="M346.5,76.0 H364.0 M346.5,72.0 V80.0 M364.0,72.0 V80.0"/><text class="val" x="369.0" y="80">0.656</text><line class="axis" x1="64.0" x2="64.0" y1="10" y2="98"/></svg><div class="legend"><span><i class="sw sur"></i>Surrogate (whiskers: 95% bootstrap CI)</span></div></div></div><div class="panel"><div class="table-scroll"><table><thead><tr><th scope="col">Input</th><th scope="col" class=num>S1</th><th scope="col" class=num>95% CI (S1)</th><th scope="col" class=num>ST</th><th scope="col" class=num>95% CI (ST)</th></tr></thead><tbody><tr><td>U</td><td class=num>0.0081</td><td class=num>0.0056 to 0.0111</td><td class=num>0.0127</td><td class=num>0.0120 to 0.0135</td></tr><tr><td>Hs</td><td class=num>0.3335</td><td class=num>0.3201 to 0.3523</td><td class=num>0.4182</td><td class=num>0.4017 to 0.4343</td></tr><tr><td>Tp</td><td class=num>0.5703</td><td class=num>0.5471 to 0.5985</td><td class=num>0.6563</td><td class=num>0.6362 to 0.6756</td></tr></tbody></table></div></div><p style='margin-top:16px'>Aggregate interaction share 1 − ΣS1 = 0.0881 (95% CI 0.0545 to 0.1155). Σ(ST − S1) is not used because it double-counts interactions.</p><p>Estimator cross-check: the salib estimator on an independent design gives indices within 0.0010 of the builtin values above.</p></section><section id="validation" class="report-section"><h2><span class="sec-num">03</span>Validation</h2><div class="callout info">No reference indices exist for this project. Credibility rests on held-out accuracy, checkpoint stability and the model checks below.</div><h3>Model checks</h3><div class='panel'><div class="table-scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">Detail</th><th scope="col">Result</th></tr></thead><tbody><tr><td>RAFT 3σ absolute bending envelope</td><td>Extractor checks both signed extrema against mean ± 3σ before returning the absolute peak.</td><td><span class="pass">✓ pass</span></td></tr><tr><td>Tower-base spectrum and Dirlik DEL</td><td>Extractor checks that integrated RAFT spectral variance matches the reported variance.</td><td><span class="pass">✓ pass</span></td></tr></tbody></table></div></div><p style='margin-top:16px'>Unit tests: 14/14 passed <span class="pass">✓ pass</span>.</p></section><section id="interpretation" class="report-section"><h2><span class="sec-num">04</span>Interpretation</h2><ul class='notes'><li>Surrogate indices in descending estimated total-effect order. peak period S1 0.570 and ST 0.656 (ST interval 0.636 to 0.676); wave height S1 0.334 and ST 0.418 (ST interval 0.402 to 0.434); wind speed S1 0.008 and ST 0.013 (ST interval 0.012 to 0.013).</li><li>The estimated aggregate interaction share (1 − ΣS1) was 0.088.</li><li>Holdout R² changed from 0.634 to 0.779. Final MAE was 10.61 MN·m and RMSE was 16.02 MN·m.</li><li>The last checkpoint changes in indices, with training counts, were 0.111 at 20, 0.037 at 24, 0.016 at 26. The built-in and SALib estimates on the fitted surrogate differed by at most 0.001.</li></ul><h3>Warnings and limitations</h3><ul class='notes'><li>Bootstrap intervals quantify Sobol sampling error on the fitted surrogate. They exclude surrogate approximation error. There is no direct RAFT Sobol reference.</li><li>Frequency-grid convergence and comparison against time-domain OpenFAST loads remain unverified.</li><li>Lifetime fatigue requires a detail-level stress conversion, S–N curve and occurrence weights.</li></ul><h3>Next recommended action</h3><ul class='notes'><li>Extend training, with additional RAFT evaluations around high-error operating regions, and recheck on independent holdout cases before relying on the indices.</li></ul></section><section id="evidence" class="report-section"><h2><span class="sec-num">05</span>Checkpoint evidence</h2><p>Status: Needs review · rendered 2026-12-03T19:23:08+00:00</p><details><summary>Problem definition</summary><pre># Exploratory tower-base fatigue sensitivity
+
+The response is the stationary fore-aft Dirlik moment-range damage-equivalent load at one reference cycle per second, using an illustrative Wöhler exponent of 4. Lifetime fatigue additionally requires a structural detail and stress conversion, an S–N curve, and joint operating and parked sea-state occurrence weights.
+
+Use the specified bounds of 4–25 m/s for mean hub-height wind speed, 4–10 m for significant wave height and 7–16 s for peak period. Independence and uniform densities are study assumptions. The input law represents the specified rectangular domain, without site-level joint occurrence weights. The RAFT case uses the flexible VolturnUS-S tower with aligned IEC IIB turbulent wind and JONSWAP seas. See the parent case documentation for model assumptions.
+
+Fit a log-response Kriging surrogate with maximum posterior variance acquisition and an independent RAFT holdout. Compare successive Sobol checkpoints and the built-in and SALib estimates on the same surrogate. There is no direct simulator Sobol reference in this run.
+</pre></details><details><summary>Project configuration</summary><pre>{
+  &quot;name&quot;: &quot;raft_volturnus_fatigue&quot;,
+  &quot;title&quot;: &quot;VolturnUS-S tower-base fatigue sensitivity&quot;,
+  &quot;case&quot;: &quot;Exploratory RAFT study with independent uniform inputs&quot;,
+  &quot;model_label&quot;: &quot;IEA 15 MW turbine on VolturnUS-S with a flexible tower&quot;,
+  &quot;response&quot;: {
+    &quot;sym&quot;: &quot;M_DEL&quot;,
+    &quot;label&quot;: &quot;Fore-aft tower-base Dirlik moment-range DEL&quot;,
+    &quot;unit&quot;: &quot;N·m&quot;
+  },
+  &quot;seed&quot;: 20260101,
+  &quot;model&quot;: {
+    &quot;module&quot;: &quot;../model.py&quot;,
+    &quot;function&quot;: &quot;evaluate_fatigue&quot;
+  },
+  &quot;inputs&quot;: [
+    {
+      &quot;sym&quot;: &quot;U&quot;,
+      &quot;name&quot;: &quot;Mean hub-height wind speed&quot;,
+      &quot;unit&quot;: &quot;m/s&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: 4,
+        &quot;high&quot;: 25
+      }
+    },
+    {
+      &quot;sym&quot;: &quot;Hs&quot;,
+      &quot;name&quot;: &quot;Significant wave height&quot;,
+      &quot;unit&quot;: &quot;m&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: 4,
+        &quot;high&quot;: 10
+      }
+    },
+    {
+      &quot;sym&quot;: &quot;Tp&quot;,
+      &quot;name&quot;: &quot;Peak wave period&quot;,
+      &quot;unit&quot;: &quot;s&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: 7,
+        &quot;high&quot;: 16
+      }
+    }
+  ],
+  &quot;surrogate&quot;: {
+    &quot;type&quot;: &quot;gpr&quot;,
+    &quot;output_transform&quot;: &quot;log&quot;,
+    &quot;nugget&quot;: 1e-06,
+    &quot;n_restarts&quot;: 2,
+    &quot;length_scale_bounds&quot;: [
+      0.01,
+      100.0
+    ]
+  },
+  &quot;active_learning&quot;: {
+    &quot;acquisition&quot;: &quot;max_variance&quot;,
+    &quot;n_init&quot;: 12,
+    &quot;budget&quot;: 26,
+    &quot;pool_size&quot;: 4096,
+    &quot;sobol_checkpoint_every&quot;: 4,
+    &quot;test_size&quot;: 20
+  },
+  &quot;sobol&quot;: {
+    &quot;estimator&quot;: &quot;builtin&quot;,
+    &quot;base_samples&quot;: 8192,
+    &quot;checkpoint_base_samples&quot;: 2048,
+    &quot;bootstrap_resamples&quot;: 150,
+    &quot;confidence_level&quot;: 0.95
+  },
+  &quot;reference&quot;: {
+    &quot;type&quot;: &quot;none&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;index_absolute_tolerance&quot;: 0.1,
+    &quot;tie_tolerance&quot;: 0.02,
+    &quot;min_test_r2&quot;: 0.9
+  }
+}</pre></details><details><summary>Implementation record</summary><ul class='notes'><li>Fitted a log-response Kriging surrogate using 12 initial Latin-hypercube points and 14 maximum-variance acquisitions. The independent holdout used 20 simulator cases.</li><li>The model checks verify the RAFT moment envelope and variance recovered from the tower-base PSD.</li></ul></details><details><summary>Scientific results (results.json, without history and training data)</summary><pre>{
+  &quot;schema&quot;: &quot;surrogate-gsa/1&quot;,
+  &quot;project&quot;: &quot;raft_volturnus_fatigue&quot;,
+  &quot;project_dir&quot;: &quot;projects/raft_volturnus/fatigue&quot;,
+  &quot;run_id&quot;: &quot;exploratory-20261203&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;method&quot;: &quot;Gaussian-process (Kriging) surrogate, constant x Matern-5/2 ARD kernel + fixed nugget, unit-hypercube input scaling, standardised outputs on log(y); pool-based active learning (maximum posterior standard deviation, alpha = sigma(x)); Sobol S1 (Saltelli 2010) and ST (Jansen) on the surrogate mean with a scrambled Sobol QMC pick-freeze design (built-in estimator, paired-row percentile bootstrap; cross-checked with the salib estimator); no clipping.&quot;,
+  &quot;seed&quot;: 20260101,
+  &quot;seeds&quot;: {
+    &quot;init&quot;: 2099646311,
+    &quot;pool&quot;: 3730525805,
+    &quot;test&quot;: 1972034085,
+    &quot;sobol_checkpoint&quot;: 144234215
+  },
+  &quot;surrogate&quot;: {
+    &quot;used&quot;: true,
+    &quot;type&quot;: &quot;gpr&quot;,
+    &quot;kernel&quot;: &quot;ConstantKernel * Matern(nu=2.5, ARD) + WhiteKernel(fixed)&quot;,
+    &quot;output_transform&quot;: &quot;log&quot;,
+    &quot;acquisition&quot;: &quot;max_variance&quot;,
+    &quot;acquisition_formula&quot;: &quot;maximum posterior standard deviation, alpha = sigma(x)&quot;,
+    &quot;acquisition_params&quot;: {},
+    &quot;n_init&quot;: 12,
+    &quot;initial_design&quot;: &quot;Latin hypercube&quot;,
+    &quot;budget&quot;: 26,
+    &quot;pool_size&quot;: 4096,
+    &quot;test_size&quot;: 20,
+    &quot;sobol_checkpoint_every&quot;: 4,
+    &quot;n_restarts&quot;: 2,
+    &quot;nugget&quot;: 1e-06,
+    &quot;final_metrics&quot;: {
+      &quot;n_train&quot;: 26,
+      &quot;r2&quot;: 0.779374330697631,
+      &quot;mae&quot;: 10612460.877143769,
+      &quot;rmse&quot;: 16023617.741983386
+    },
+    &quot;hyperparameters&quot;: {
+      &quot;signal_variance_normalized&quot;: 1.629643535467378,
+      &quot;length_scales_scaled_units&quot;: {
+        &quot;U&quot;: 4.4912540659634645,
+        &quot;Hs&quot;: 1.1626955386275828,
+        &quot;Tp&quot;: 0.32660716515092736
+      },
+      &quot;nugget&quot;: 1e-06,
+      &quot;log_marginal_likelihood&quot;: -12.668153908938624
+    },
+    &quot;optimizer_warnings&quot;: 0,
+    &quot;seconds&quot;: 61.97
+  },
+  &quot;sobol&quot;: [
+    {
+      &quot;sym&quot;: &quot;U&quot;,
+      &quot;s1&quot;: 0.008071039206354998,
+      &quot;st&quot;: 0.012727791701199878,
+      &quot;s1lo&quot;: 0.005576822092856219,
+      &quot;s1hi&quot;: 0.011074061154083764,
+      &quot;stlo&quot;: 0.012030482415116336,
+      &quot;sthi&quot;: 0.013458520553497048
+    },
+    {
+      &quot;sym&quot;: &quot;Hs&quot;,
+      &quot;s1&quot;: 0.33354916089645315,
+      &quot;st&quot;: 0.41818364183695095,
+      &quot;s1lo&quot;: 0.32005846813020816,
+      &quot;s1hi&quot;: 0.3523438049175563,
+      &quot;stlo&quot;: 0.4016888800270592,
+      &quot;sthi&quot;: 0.43431763845782173
+    },
+    {
+      &quot;sym&quot;: &quot;Tp&quot;,
+      &quot;s1&quot;: 0.570325965510174,
+      &quot;st&quot;: 0.6562687027532402,
+      &quot;s1lo&quot;: 0.5470578001841286,
+      &quot;s1hi&quot;: 0.5985390770751081,
+      &quot;stlo&quot;: 0.6362199791574435,
+      &quot;sthi&quot;: 0.6756284680210308
+    }
+  ],
+  &quot;estimator_crosscheck&quot;: {
+    &quot;estimator&quot;: &quot;salib&quot;,
+    &quot;rows&quot;: [
+      {
+        &quot;sym&quot;: &quot;U&quot;,
+        &quot;s1&quot;: 0.008087045908393483,
+        &quot;st&quot;: 0.01272618434040865
+      },
+      {
+        &quot;sym&quot;: &quot;Hs&quot;,
+        &quot;s1&quot;: 0.3343830014107222,
+        &quot;st&quot;: 0.41828432546938304
+      },
+      {
+        &quot;sym&quot;: &quot;Tp&quot;,
+        &quot;s1&quot;: 0.5713301676365837,
+        &quot;st&quot;: 0.6563210567670205
+      }
+    ],
+    &quot;max_absolute_difference&quot;: 0.0010042021264097256
+  },
+  &quot;sobol_settings&quot;: {
+    &quot;estimator&quot;: &quot;builtin&quot;,
+    &quot;base_samples&quot;: 8192,
+    &quot;surrogate_evaluations&quot;: 40960,
+    &quot;checkpoint_base_samples&quot;: 2048,
+    &quot;bootstrap_resamples&quot;: 150,
+    &quot;confidence_level&quot;: 0.95,
+    &quot;interval_meaning&quot;: &quot;Monte Carlo estimation uncertainty of the surrogate&#x27;s indices only; surrogate approximation error is not included.&quot;
+  },
+  &quot;interaction_share&quot;: {
+    &quot;estimate&quot;: 0.08805383438701786,
+    &quot;definition&quot;: &quot;1 - sum(S1), paired-row percentile bootstrap 95% interval&quot;,
+    &quot;lo&quot;: 0.05453865293581388,
+    &quot;hi&quot;: 0.11549812758490827
+  },
+  &quot;sobol_checkpoints&quot;: [
+    {
+      &quot;n_train&quot;: 12,
+      &quot;r2&quot;: 0.6340074896396908,
+      &quot;s1&quot;: [
+        0.0021096943744954013,
+        0.16925141998297208,
+        0.7644507806753756
+      ],
+      &quot;st&quot;: [
+        0.0267254827422011,
+        0.2084457049765088,
+        0.826606985645319
+      ],
+      &quot;max_index_change&quot;: null
+    },
+    {
+      &quot;n_train&quot;: 16,
+      &quot;r2&quot;: 0.6278783036600103,
+      &quot;s1&quot;: [
+        0.010903443766323174,
+        0.26045768630837984,
+        0.6443302580617555
+      ],
+      &quot;st&quot;: [
+        0.01426296293094053,
+        0.3395922924700495,
+        0.7245160798316522
+      ],
+      &quot;max_index_change&quot;: 0.13114658749354072
+    },
+    {
+      &quot;n_train&quot;: 20,
+      &quot;r2&quot;: 0.7341283495841345,
+      &quot;s1&quot;: [
+        0.018525195694806568,
+        0.3696536455740946,
+        0.5643212287085628
+      ],
+      &quot;st&quot;: [
+        0.02361098506215558,
+        0.4176630378517445,
+        0.6135828460767863
+      ],
+      &quot;max_index_change&quot;: 0.11093323375486597
+    },
+    {
+      &quot;n_train&quot;: 24,
+      &quot;r2&quot;: 0.764521278138102,
+      &quot;s1&quot;: [
+        0.011328405647103178,
+        0.336164920021886,
+        0.5795682826137992
+      ],
+      &quot;st&quot;: [
+        0.017922671516786715,
+        0.4017436074612311,
+        0.650614592167721
+      ],
+      &quot;max_index_change&quot;: 0.037031746090934736
+    },
+    {
+      &quot;n_train&quot;: 26,
+      &quot;r2&quot;: 0.779374330697631,
+      &quot;s1&quot;: [
+        0.008143830375137082,
+        0.3334406639458943,
+        0.569066506907333
+      ],
+      &quot;st&quot;: [
+        0.012710027376884914,
+        0.41804264092081295,
+        0.6559862384019649
+      ],
+      &quot;max_index_change&quot;: 0.016299033459581835
+    }
+  ],
+  &quot;convergence&quot;: [
+    {
+      &quot;n_train&quot;: 12,
+      &quot;r2&quot;: 0.6340074896396908,
+      &quot;max_index_change&quot;: null
+    },
+    {
+      &quot;n_train&quot;: 16,
+      &quot;r2&quot;: 0.6278783036600103,
+      &quot;max_index_change&quot;: 0.13114658749354072
+    },
+    {
+      &quot;n_train&quot;: 20,
+      &quot;r2&quot;: 0.7341283495841345,
+      &quot;max_index_change&quot;: 0.11093323375486597
+    },
+    {
+      &quot;n_train&quot;: 24,
+      &quot;r2&quot;: 0.764521278138102,
+      &quot;max_index_change&quot;: 0.037031746090934736
+    },
+    {
+      &quot;n_train&quot;: 26,
+      &quot;r2&quot;: 0.779374330697631,
+      &quot;max_index_change&quot;: 0.016299033459581835
+    }
+  ],
+  &quot;reference&quot;: null,
+  &quot;model_evaluations&quot;: {
+    &quot;active_learning_training&quot;: 26,
+    &quot;held_out_test&quot;: 20,
+    &quot;reference_this_run&quot;: 0,
+    &quot;reference_total&quot;: 0
+  },
+  &quot;validation&quot;: {
+    &quot;reference_applicable&quot;: false,
+    &quot;model_checks&quot;: [
+      {
+        &quot;name&quot;: &quot;RAFT 3\u03c3 absolute bending envelope&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;Extractor checks both signed extrema against mean \u00b1 3\u03c3 before returning the absolute peak.&quot;
+      },
+      {
+        &quot;name&quot;: &quot;Tower-base spectrum and Dirlik DEL&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;Extractor checks that integrated RAFT spectral variance matches the reported variance.&quot;
+      }
+    ],
+    &quot;model_checks_passed&quot;: true,
+    &quot;min_test_r2&quot;: 0.9,
+    &quot;surrogate_accuracy_passed&quot;: false
+  },
+  &quot;seconds_total&quot;: 198.5
+}</pre></details><details><summary>Execution, tests and reproduction</summary><pre>{
+  &quot;execution&quot;: {
+    &quot;results&quot;: &quot;runs/raft_volturnus_fatigue/exploratory-20261203/results.json&quot;,
+    &quot;seconds_total&quot;: 198.5
+  },
+  &quot;tests&quot;: {
+    &quot;total&quot;: 14,
+    &quot;passed&quot;: 14,
+    &quot;successful&quot;: true,
+    &quot;suites&quot;: [
+      {
+        &quot;suite&quot;: &quot;.claude/skills/surrogate-gsa/tests&quot;,
+        &quot;command&quot;: [
+          &quot;python&quot;,
+          &quot;-B&quot;,
+          &quot;-m&quot;,
+          &quot;unittest&quot;,
+          &quot;discover&quot;,
+          &quot;-s&quot;,
+          &quot;.claude/skills/surrogate-gsa/tests&quot;,
+          &quot;-v&quot;
+        ],
+        &quot;exit_code&quot;: 0,
+        &quot;output&quot;: &quot;test_accounting_repeatability_and_all_acquisitions (test_engine.ActiveLearningTests.test_accounting_repeatability_and_all_acquisitions) ... ok\ntest_log_transform_rejects_nonpositive (test_engine.ActiveLearningTests.test_log_transform_rejects_nonpositive) ... ok\ntest_invalid_active_learning_settings_rejected (test_engine.DistributionTests.test_invalid_active_learning_settings_rejected) ... ok\ntest_invalid_inputs_rejected (test_engine.DistributionTests.test_invalid_inputs_rejected) ... ok\ntest_lognormal_uses_arithmetic_mean_and_cov (test_engine.DistributionTests.test_lognormal_uses_arithmetic_mean_and_cov) ... ok\ntest_example_model_checks_pass (test_engine.ModelTests.test_example_model_checks_pass) ... ok\ntest_truss_inactive_vertical_area_is_weak (test_engine.ModelTests.test_truss_inactive_vertical_area_is_weak) ... ok\ntest_example_projects_load_and_template_is_valid_json (test_engine.ProjectConfigTests.test_example_projects_load_and_template_is_valid_json) ... ok\ntest_missing_seed_rejected (test_engine.ProjectConfigTests.test_missing_seed_rejected) ... ok\ntest_additive_function_exact_and_unclipped (test_engine.SobolEstimatorTests.test_additive_function_exact_and_unclipped) ... ok\ntest_compare_tie_tolerance_and_ranking (test_engine.SobolEstimatorTests.test_compare_tie_tolerance_and_ranking) ... ok\ntest_direct_ishigami_matches_closed_form (test_engine.SobolEstimatorTests.test_direct_ishigami_matches_closed_form) ... ok\ntest_salib_backend_matches_closed_form_and_builtin (test_engine.SobolEstimatorTests.test_salib_backend_matches_closed_form_and_builtin) ... ok\ntest_zero_variance_raises (test_engine.SobolEstimatorTests.test_zero_variance_raises) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 3.058s\n\nOK\n&quot;
+      }
+    ]
+  },
+  &quot;generated_files&quot;: [
+    &quot;runs/raft_volturnus_fatigue/exploratory-20261203/results.json&quot;,
+    &quot;runs/raft_volturnus_fatigue/exploratory-20261203/report.json&quot;,
+    &quot;runs/raft_volturnus_fatigue/exploratory-20261203/report.html&quot;
+  ],
+  &quot;reproduction_command&quot;: &quot;uv run .claude/skills/surrogate-gsa/scripts/run_gsa.py --project projects/raft_volturnus/fatigue &amp;&amp; uv run .claude/skills/surrogate-gsa/scripts/render_report.py --run &lt;new run dir&gt; --tests&quot;
+}</pre></details></section>
+<footer class="footer">Rendered from this run's results.json, project.json and notes.json by the surrogate-gsa skill. No illustrative values are used.</footer>
+</main></div></body></html>
