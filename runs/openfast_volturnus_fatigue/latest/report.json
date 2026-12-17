@@ -1,0 +1,1316 @@
+{
+  "schema_version": 3,
+  "project": "openfast_volturnus_fatigue",
+  "run_id": "20261217T065842Z-616e4ab4",
+  "status": "completed",
+  "rendered_at": "2026-12-17T06:59:32+00:00",
+  "config": {
+    "name": "openfast_volturnus_fatigue",
+    "title": "VolturnUS-S tower-base fatigue loading",
+    "case": "Fixed-seed TurbSim NTM wind and JONSWAP waves",
+    "model_label": "IEA 15 MW / UMaineSemi, OpenFAST via mcFAST",
+    "response": {
+      "sym": "DEL",
+      "label": "Short-term fore-aft damage-equivalent moment range",
+      "unit": "N·m"
+    },
+    "seed": 20260101,
+    "model": {
+      "module": "model.py",
+      "function": "equivalent_range"
+    },
+    "inputs": [
+      {
+        "sym": "U",
+        "name": "Target mean hub-height wind speed",
+        "unit": "m/s",
+        "distribution": "uniform",
+        "params": {
+          "low": 4,
+          "high": 25
+        }
+      },
+      {
+        "sym": "Hs",
+        "name": "Significant wave height",
+        "unit": "m",
+        "distribution": "uniform",
+        "params": {
+          "low": 4,
+          "high": 10
+        }
+      },
+      {
+        "sym": "Tp",
+        "name": "Peak wave period",
+        "unit": "s",
+        "distribution": "uniform",
+        "params": {
+          "low": 7,
+          "high": 16
+        }
+      }
+    ],
+    "surrogate": {
+      "type": "gpr",
+      "output_transform": "none",
+      "nugget": 0.003,
+      "n_restarts": 2,
+      "length_scale_bounds": [
+        0.01,
+        100.0
+      ],
+      "input_transform": {}
+    },
+    "active_learning": {
+      "acquisition": "archived_peak_design",
+      "n_init": 12,
+      "budget": 42,
+      "pool_size": 4096,
+      "sobol_checkpoint_every": 4,
+      "test_size": 20
+    },
+    "sobol": {
+      "estimator": "builtin",
+      "base_samples": 8192,
+      "checkpoint_base_samples": 2048,
+      "bootstrap_resamples": 150,
+      "confidence_level": 0.95
+    },
+    "reference": {
+      "type": "none"
+    },
+    "validation": {
+      "index_absolute_tolerance": 0.1,
+      "tie_tolerance": 0.02,
+      "min_test_r2": 0.9
+    },
+    "source_run": "20261217T043533Z-17d080c9",
+    "fatigue": {
+      "window_s": [
+        200,
+        4000
+      ],
+      "exponent": 4,
+      "frequency_Hz": 1,
+      "channel": "TwrBsMyt"
+    }
+  },
+  "problem": "# VolturnUS-S short-term tower-base fatigue\n\nEstimate the fore-aft damage-equivalent moment range (DEL) from the signed TwrBsMyt history of the [OpenFAST peak study](../openfast_volturnus/ak_gsa/problem.md). Retain its fixed wind and wave seeds, grid, operating assumptions and independent uniform input laws. The design was acquired for peak bending. The fatigue study reuses its simulations and split.\n\nUse the [RAFT case](../raft_volturnus/problem.md) assumptions of illustrative Wöhler exponent m = 4 and reference frequency f = 1 Hz. Count unbinned rainflow ranges on the signed moment from 200 to 4,000 s. Include residual half cycles. Compute DEL = (Σ nᵢ ΔMᵢᵐ / (f T))^(1/m) in N·m, where T is the elapsed analysis window. No mean stress correction is applied. See the [rainflow reference and test sequence](https://www.mathworks.com/help/signal/ref/rainflow.html). A lifetime assessment would require stress conversion for the selected detail, a suitable S–N curve and exposure weights including parked conditions.\n\n## Reproduce\n\nFrom the repository root run `uv run python projects/openfast_volturnus_fatigue/study.py`. This reads samples.json and uses the skill engine for Sobol estimation and reporting. It selects input and response transformations and smoothing by repeated training-only cross-validation. The saved run configuration records the winning settings. Learning-curve points retrospectively refit that specification on prefixes of the archived design. No additional simulations are launched.\n\nTo independently regenerate the input data, with the original raw archives and sibling mcFAST installation, run `uv run --project ../mcFAST --no-sync python projects/openfast_volturnus_fatigue/extract.py > /tmp/fatigue-samples.json` and compare with samples.json. Each case is checked for normal termination, units, time coverage, wind variation and agreement with the archived absolute peak.\n\nFor prediction import `load_gpr` from `projects.openfast_volturnus_fatigue.load_gpr` and call `load_gpr().predict(X)` on rows ordered as U (m/s), Hs (m), Tp (s). Pass a saved report.json path to load_gpr to pin a checkpoint.\n",
+  "notes": {
+    "run_id": "20261217T065842Z-616e4ab4",
+    "overview": "Short-term tower-base damage-equivalent moment ranges were calculated from signed OpenFAST histories. The GPR used 42 archived training cases and scored R² 0.9891 on 20 held-out cases.",
+    "assumptions": [
+      "Illustrative Wöhler exponent 4 and reference frequency 1 Hz. Residual half cycles included. Fixed seeds and independent uniform wind and wave inputs."
+    ],
+    "implementation": [
+      "Rainflow moment ranges counted on signed TwrBsMyt. Matérn GPR selected by repeated training-only cross-validation.",
+      "The design was acquired for peak bending. The learning curve retrospectively refits the selected fatigue model on growing subsets."
+    ],
+    "analysis": [
+      "Total effects in descending order with Monte Carlo intervals. Tp ST 0.613 [0.596, 0.630], S1 0.559 · Hs ST 0.393 [0.381, 0.408], S1 0.340 · U ST 0.048 [0.047, 0.050], S1 0.047",
+      "Interaction share from the first-order sum is 0.054. Maximum estimator difference is 0.0003.",
+      "R² changed from 0.9411 to 0.9891. Training cross-validation RMSE was 8.65 MN·m. Holdout RMSE was 3.77 MN·m and MAE was 3.06 MN·m.",
+      "Recent maximum changes in S1 or ST were 0.0011, 0.0077, 0.0022."
+    ],
+    "warnings": [
+      "No direct Sobol reference. Intervals cover Monte Carlo error on the fitted surrogate only. The holdout and training design cover different parts of the input space.",
+      "This is a short-term moment range. Lifetime damage requires site exposure, local stress conversion and material fatigue data.",
+      "Archived solver flags include induction factor, invalid output specifier, large blade deflection, mach number exceeds, rosco warning, small angle assumption."
+    ],
+    "next_actions": [
+      "Check additional seeds and the selected structural detail before drawing design conclusions."
+    ]
+  },
+  "notice": [],
+  "results": {
+    "schema": "surrogate-gsa/1",
+    "project": "openfast_volturnus_fatigue",
+    "project_dir": "projects/openfast_volturnus_fatigue",
+    "run_id": "20261217T065842Z-616e4ab4",
+    "status": "completed",
+    "source_run": "20261217T043533Z-17d080c9",
+    "seed": 20260101,
+    "fatigue": {
+      "window_s": [
+        200,
+        4000
+      ],
+      "exponent": 4,
+      "frequency_Hz": 1,
+      "channel": "TwrBsMyt"
+    },
+    "method": "Rainflow moment ranges counted on signed TwrBsMyt. Matérn GPR selected by repeated training-only cross-validation.",
+    "surrogate": {
+      "type": "gpr",
+      "output_transform": "none",
+      "nugget": 0.003,
+      "n_restarts": 2,
+      "length_scale_bounds": [
+        0.01,
+        100.0
+      ],
+      "input_transform": {},
+      "acquisition": "archived_peak_design",
+      "n_init": 12,
+      "budget": 42,
+      "pool_size": 4096,
+      "sobol_checkpoint_every": 4,
+      "test_size": 20,
+      "used": true,
+      "kernel": "Constant * Matern 5/2 ARD + fixed white noise",
+      "initial_design": "Latin hypercube from the peak study",
+      "acquisition_formula": "Replay of the peak bending design",
+      "history": [
+        {
+          "n_train": 12,
+          "r2": 0.9410741607200325,
+          "mae": 5480961.035562275,
+          "rmse": 8754318.718941169
+        },
+        {
+          "n_train": 13,
+          "r2": 0.9485311861137462,
+          "mae": 5911666.673604317,
+          "rmse": 8181662.215896457
+        },
+        {
+          "n_train": 14,
+          "r2": 0.9822355266253112,
+          "mae": 4059751.6618665755,
+          "rmse": 4806684.691058876
+        },
+        {
+          "n_train": 15,
+          "r2": 0.9662907603014487,
+          "mae": 5612544.923131362,
+          "rmse": 6621310.3467262555
+        },
+        {
+          "n_train": 16,
+          "r2": 0.9773462415166154,
+          "mae": 4595224.532396865,
+          "rmse": 5427996.994873228
+        },
+        {
+          "n_train": 17,
+          "r2": 0.9776821724425657,
+          "mae": 4549035.477519985,
+          "rmse": 5387600.993182754
+        },
+        {
+          "n_train": 18,
+          "r2": 0.9804480525765589,
+          "mae": 4199587.65944696,
+          "rmse": 5042715.604984984
+        },
+        {
+          "n_train": 19,
+          "r2": 0.9840869507850065,
+          "mae": 3647706.572687406,
+          "rmse": 4549316.671139297
+        },
+        {
+          "n_train": 20,
+          "r2": 0.9849991547380746,
+          "mae": 3554140.706860627,
+          "rmse": 4416999.306835843
+        },
+        {
+          "n_train": 21,
+          "r2": 0.9855433288204314,
+          "mae": 3643451.135783213,
+          "rmse": 4336143.207716856
+        },
+        {
+          "n_train": 22,
+          "r2": 0.9846473856934315,
+          "mae": 3802566.729481008,
+          "rmse": 4468488.404350606
+        },
+        {
+          "n_train": 23,
+          "r2": 0.985230118168809,
+          "mae": 3590460.6784296716,
+          "rmse": 4382863.809373287
+        },
+        {
+          "n_train": 24,
+          "r2": 0.9856703024996684,
+          "mae": 3507763.5409092307,
+          "rmse": 4317058.927431818
+        },
+        {
+          "n_train": 25,
+          "r2": 0.9773264561245207,
+          "mae": 4154049.620389571,
+          "rmse": 5430366.835840494
+        },
+        {
+          "n_train": 26,
+          "r2": 0.9780750540842101,
+          "mae": 4138904.1271478096,
+          "rmse": 5339968.93887368
+        },
+        {
+          "n_train": 27,
+          "r2": 0.9791090360984182,
+          "mae": 4003342.615324988,
+          "rmse": 5212531.648002622
+        },
+        {
+          "n_train": 28,
+          "r2": 0.9829719507667789,
+          "mae": 3940305.4361113487,
+          "rmse": 4705999.90521706
+        },
+        {
+          "n_train": 29,
+          "r2": 0.9851950453417585,
+          "mae": 3580770.681216333,
+          "rmse": 4388064.537384839
+        },
+        {
+          "n_train": 30,
+          "r2": 0.9857900137031441,
+          "mae": 3635418.682846655,
+          "rmse": 4298988.615846957
+        },
+        {
+          "n_train": 31,
+          "r2": 0.9867397321132259,
+          "mae": 3527457.8762087645,
+          "rmse": 4152843.9725118307
+        },
+        {
+          "n_train": 32,
+          "r2": 0.9863842131490759,
+          "mae": 3613252.7577796998,
+          "rmse": 4208146.372745658
+        },
+        {
+          "n_train": 33,
+          "r2": 0.9859272259131217,
+          "mae": 3708172.7742371364,
+          "rmse": 4278182.663110387
+        },
+        {
+          "n_train": 34,
+          "r2": 0.9858772116433472,
+          "mae": 3727901.15643453,
+          "rmse": 4285778.194968958
+        },
+        {
+          "n_train": 35,
+          "r2": 0.9872049650464542,
+          "mae": 3475469.5041616717,
+          "rmse": 4079342.817251034
+        },
+        {
+          "n_train": 36,
+          "r2": 0.9871928370345339,
+          "mae": 3476605.95765576,
+          "rmse": 4081275.6998206815
+        },
+        {
+          "n_train": 37,
+          "r2": 0.9871432083443333,
+          "mae": 3477565.9920008047,
+          "rmse": 4089175.6744177886
+        },
+        {
+          "n_train": 38,
+          "r2": 0.9872604980955808,
+          "mae": 3377222.1512474837,
+          "rmse": 4070480.602869671
+        },
+        {
+          "n_train": 39,
+          "r2": 0.9869420360465155,
+          "mae": 3392442.36159611,
+          "rmse": 4121043.4945237897
+        },
+        {
+          "n_train": 40,
+          "r2": 0.9874887278693636,
+          "mae": 3310344.6944428273,
+          "rmse": 4033854.234853689
+        },
+        {
+          "n_train": 41,
+          "r2": 0.9879217832985618,
+          "mae": 3237324.555097477,
+          "rmse": 3963427.096097245
+        },
+        {
+          "n_train": 42,
+          "r2": 0.9890608479741735,
+          "mae": 3063072.9147626795,
+          "rmse": 3771909.763813884
+        }
+      ],
+      "final_metrics": {
+        "n_train": 42,
+        "r2": 0.9890608479741735,
+        "mae": 3063072.9147626795,
+        "rmse": 3771909.763813884
+      },
+      "hyperparameters": {
+        "signal_variance_normalized": 12.17285983714053,
+        "length_scales_scaled_units": {
+          "U": 8.288091485855098,
+          "Hs": 3.6413521771636033,
+          "Tp": 0.6873606228361935
+        },
+        "nugget": 0.003,
+        "log_marginal_likelihood": 4.702622804536219
+      },
+      "optimizer_warnings": 0,
+      "training_data": {
+        "X": [
+          [
+            6.233475435294254,
+            8.027245382026836,
+            7.0925395134328575
+          ],
+          [
+            12.956185676214405,
+            4.197925797896837,
+            15.046498615706996
+          ],
+          [
+            11.46838650886958,
+            5.960705432507995,
+            11.692088660677433
+          ],
+          [
+            10.384576611585649,
+            9.04314806737209,
+            10.281189263698234
+          ],
+          [
+            17.314919784842214,
+            9.848649127595813,
+            13.688017663555403
+          ],
+          [
+            22.92080215576983,
+            5.27260063696459,
+            10.913937903707351
+          ],
+          [
+            15.718637148612498,
+            6.68733551970623,
+            7.9151555540314344
+          ],
+          [
+            19.571847281557414,
+            6.140787399366521,
+            12.428346461563645
+          ],
+          [
+            9.05116509153843,
+            8.591190666351542,
+            14.437588425633436
+          ],
+          [
+            21.17303534230648,
+            4.912631726109955,
+            9.427856267820493
+          ],
+          [
+            23.97203687380756,
+            7.746039697136041,
+            15.537678287955496
+          ],
+          [
+            4.17817801822867,
+            7.329785768121073,
+            8.580765057613826
+          ],
+          [
+            14.879598587569836,
+            9.893108334994334,
+            7.12936392082136
+          ],
+          [
+            10.354103996563015,
+            4.0223968463762105,
+            7.070890938037328
+          ],
+          [
+            10.983931878938604,
+            9.491616125960537,
+            7.078582958479878
+          ],
+          [
+            24.172057782163275,
+            9.984757781242386,
+            7.088755161320245
+          ],
+          [
+            5.531073390997302,
+            9.983979226466875,
+            8.083318424785332
+          ],
+          [
+            4.102475632194684,
+            4.148636883745636,
+            14.827848345531091
+          ],
+          [
+            15.401831323060687,
+            4.122492447999326,
+            7.655414579759962
+          ],
+          [
+            19.843789829696412,
+            9.893171514595391,
+            7.170002223257343
+          ],
+          [
+            4.138406823966497,
+            9.915045133325913,
+            13.942562794408635
+          ],
+          [
+            12.664079011617195,
+            9.954367712919272,
+            15.409029936889079
+          ],
+          [
+            24.85173211786475,
+            4.05166267365254,
+            15.673332337793948
+          ],
+          [
+            24.783449757874873,
+            6.176325065853103,
+            7.043375484891223
+          ],
+          [
+            19.664410525667275,
+            4.01212355158451,
+            15.900338915699772
+          ],
+          [
+            14.129478407291563,
+            9.673297732415332,
+            10.718396760738656
+          ],
+          [
+            6.739323976747392,
+            6.144205338628465,
+            12.33807458826612
+          ],
+          [
+            7.393395856959485,
+            5.4587658164298976,
+            15.650765881703117
+          ],
+          [
+            23.872435530621196,
+            9.657641563711689,
+            11.210829036971605
+          ],
+          [
+            7.105197160173555,
+            4.701674829746109,
+            9.43263215233438
+          ],
+          [
+            7.127997751603067,
+            9.541670968407349,
+            11.48388551786837
+          ],
+          [
+            14.489175468231894,
+            6.1837457949179235,
+            11.707856932858666
+          ],
+          [
+            9.236501409961557,
+            7.511589271685931,
+            8.761833264845881
+          ],
+          [
+            15.047054901440465,
+            7.326217601749957,
+            15.989634679762736
+          ],
+          [
+            18.9033630720848,
+            8.762989980601375,
+            9.551193766153887
+          ],
+          [
+            12.132133295919951,
+            4.10293966499149,
+            10.016263802949254
+          ],
+          [
+            6.565899119539441,
+            9.260690541022301,
+            15.75326396537922
+          ],
+          [
+            9.69716370113991,
+            4.952603854225243,
+            13.302356804296434
+          ],
+          [
+            5.098890354473263,
+            7.6076198723688995,
+            10.986689414061196
+          ],
+          [
+            12.088519066707734,
+            8.563592006027164,
+            13.143424827168253
+          ],
+          [
+            4.819146034006052,
+            4.2143417160366905,
+            7.8902231767723086
+          ],
+          [
+            18.5726330602489,
+            6.289992708281073,
+            13.718664921538114
+          ]
+        ],
+        "y": [
+          214824201.55692503,
+          102084493.85932463,
+          125632619.19867745,
+          194958347.68789658,
+          159473428.38039994,
+          142572558.5481118,
+          212091710.48566982,
+          131709194.40151633,
+          130360967.83849527,
+          157871934.23817196,
+          143353161.34675553,
+          202779433.6856533,
+          268107045.42216116,
+          121615136.0571299,
+          243824057.6778359,
+          287592610.9382655,
+          284108127.41657317,
+          67145983.83803321,
+          146879852.6354313,
+          279948225.8263527,
+          136244475.30178103,
+          144569691.7821033,
+          120254053.21122308,
+          197073882.3227263,
+          101533232.11060202,
+          207188340.48529735,
+          113274628.68441863,
+          101191642.57308245,
+          206466606.5361406,
+          135009280.7189536,
+          176455547.0843337,
+          135365974.73848027,
+          211468077.00673246,
+          121317838.882379,
+          232227938.12121323,
+          123072473.09442264,
+          132146266.0367465,
+          98345385.2539127,
+          145299557.74568096,
+          144833092.1922812,
+          129694501.17970729,
+          124927827.38129985
+        ]
+      },
+      "acquisitions": []
+    },
+    "holdout": {
+      "X": [
+        [
+          14.755141135175858,
+          5.3695736216440055,
+          9.181167457865815
+        ],
+        [
+          22.471612468097177,
+          8.665097953309544,
+          11.0060044911428
+        ],
+        [
+          18.592825918711533,
+          7.7358036011433375,
+          14.500845980124103
+        ],
+        [
+          14.510267041554505,
+          8.554050865853949,
+          8.802552946956478
+        ],
+        [
+          17.998191116096617,
+          5.617609991918082,
+          10.700913515607754
+        ],
+        [
+          7.021521314879929,
+          8.13193022426509,
+          12.71195936549771
+        ],
+        [
+          12.205481265194,
+          7.602020137275566,
+          7.363430462992976
+        ],
+        [
+          8.351775441982603,
+          6.52849764867043,
+          10.602461279380345
+        ],
+        [
+          4.654754485327779,
+          9.59940851085652,
+          10.495673260126596
+        ],
+        [
+          21.12005750481466,
+          6.47742617376821,
+          9.716598619214
+        ],
+        [
+          11.314427034074612,
+          9.536959326735838,
+          13.737151614398947
+        ],
+        [
+          19.038084222929985,
+          7.099367163902957,
+          15.447592466392901
+        ],
+        [
+          22.422315319564678,
+          5.682634977528476,
+          7.288357952251864
+        ],
+        [
+          19.966309449030625,
+          7.381268345117608,
+          12.132200527677815
+        ],
+        [
+          19.310187519209435,
+          9.08576947318792,
+          14.854103466822755
+        ],
+        [
+          4.560982721941112,
+          7.017982117795034,
+          12.29517788164187
+        ],
+        [
+          5.053309910507753,
+          7.368410627835555,
+          14.055741163835414
+        ],
+        [
+          13.17986422831006,
+          4.523670675427121,
+          15.94238755545032
+        ],
+        [
+          4.979341598312356,
+          9.233913209192153,
+          11.297186866283548
+        ],
+        [
+          5.496664390225467,
+          9.66756412761115,
+          11.27016618700738
+        ]
+      ],
+      "y": [
+        165015033.2937055,
+        192209130.84222728,
+        134644433.87794805,
+        247352392.98628736,
+        140946968.0281889,
+        139063466.55240312,
+        217785575.9124105,
+        147021128.35960189,
+        193640312.0124824,
+        183037387.36815393,
+        147727610.30795673,
+        126546297.01099037,
+        189857709.96972573,
+        151075957.42918593,
+        147442904.12502676,
+        114168123.57131761,
+        108817198.6582874,
+        102259247.11832842,
+        165748281.88191745,
+        174975370.09353274
+      ],
+      "predicted": [
+        162353105.7144412,
+        191394493.55207688,
+        138953979.05466264,
+        247089386.06931105,
+        141642120.9364313,
+        135287884.95235652,
+        220173812.40472442,
+        140753861.46579745,
+        194816052.2584592,
+        180466546.23650327,
+        146472610.75942254,
+        133784984.51865913,
+        188585187.43388993,
+        152550194.05903068,
+        150067757.09042373,
+        121526680.57016222,
+        109336212.45156184,
+        96913999.89670429,
+        170333621.2168828,
+        179641435.61765695
+      ]
+    },
+    "cross_validation": {
+      "folds": 5,
+      "repeats": 3,
+      "candidates": [
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "none",
+            "nugget": 0.003,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {}
+          },
+          "rmse": 8651052.482589316
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "none",
+            "nugget": 0.03,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {}
+          },
+          "rmse": 8913446.891123844
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "none",
+            "nugget": 0.003,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {
+              "U": "log"
+            }
+          },
+          "rmse": 9434082.650477614
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "none",
+            "nugget": 0.03,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {
+              "U": "log"
+            }
+          },
+          "rmse": 9601476.672572222
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "log",
+            "nugget": 0.03,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {}
+          },
+          "rmse": 10587784.271638855
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "log",
+            "nugget": 0.003,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {
+              "U": "log"
+            }
+          },
+          "rmse": 11180819.09253837
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "log",
+            "nugget": 0.03,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {
+              "U": "log"
+            }
+          },
+          "rmse": 11299617.822979366
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "log",
+            "nugget": 1e-06,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {}
+          },
+          "rmse": 11667139.89494317
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "log",
+            "nugget": 0.003,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {}
+          },
+          "rmse": 12053413.097996578
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "none",
+            "nugget": 1e-06,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {
+              "U": "log"
+            }
+          },
+          "rmse": 12172642.771710198
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "none",
+            "nugget": 1e-06,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {}
+          },
+          "rmse": 12493418.435921693
+        },
+        {
+          "settings": {
+            "type": "gpr",
+            "output_transform": "log",
+            "nugget": 1e-06,
+            "n_restarts": 2,
+            "length_scale_bounds": [
+              0.01,
+              100.0
+            ],
+            "input_transform": {
+              "U": "log"
+            }
+          },
+          "rmse": 12745584.36580144
+        }
+      ],
+      "warnings": 1
+    },
+    "sobol": [
+      {
+        "sym": "U",
+        "s1": 0.04747548407765221,
+        "st": 0.04838143706226455,
+        "s1lo": 0.04135354332105928,
+        "s1hi": 0.052576522627995066,
+        "stlo": 0.04683796150444694,
+        "sthi": 0.04985198271268887
+      },
+      {
+        "sym": "Hs",
+        "s1": 0.33978888068269497,
+        "st": 0.39309594747475857,
+        "s1lo": 0.3243613706701375,
+        "s1hi": 0.3553599249655299,
+        "stlo": 0.3813930382169505,
+        "sthi": 0.40821100697884766
+      },
+      {
+        "sym": "Tp",
+        "s1": 0.5591617164211431,
+        "st": 0.6127707200674667,
+        "s1lo": 0.5402231528478783,
+        "s1hi": 0.5811717775069243,
+        "stlo": 0.5962125244019871,
+        "sthi": 0.6295637015769318
+      }
+    ],
+    "interaction_share": {
+      "estimate": 0.0535739188185097,
+      "definition": "1 - sum(S1), paired-row percentile bootstrap 95% interval",
+      "lo": 0.022267168457170562,
+      "hi": 0.07548147759273588
+    },
+    "sobol_checkpoints": [
+      {
+        "n_train": 12,
+        "r2": 0.9410741607200325,
+        "s1": [
+          0.02771232870686327,
+          0.2636743898910415,
+          0.6850694441826357
+        ],
+        "st": [
+          0.030952490702242152,
+          0.28436655688195384,
+          0.7085796157310047
+        ],
+        "max_index_change": null
+      },
+      {
+        "n_train": 16,
+        "r2": 0.9773462415166154,
+        "s1": [
+          0.0441610241956149,
+          0.3278257694723201,
+          0.580346951522789
+        ],
+        "st": [
+          0.04601662675445232,
+          0.3753006450816919,
+          0.6272825747451255
+        ],
+        "max_index_change": 0.10472249265984668
+      },
+      {
+        "n_train": 20,
+        "r2": 0.9849991547380746,
+        "s1": [
+          0.0517612282810283,
+          0.30566093213982914,
+          0.5743600395780124
+        ],
+        "st": [
+          0.05504669139564647,
+          0.37247115437847295,
+          0.6411887249589034
+        ],
+        "max_index_change": 0.022164837332490972
+      },
+      {
+        "n_train": 24,
+        "r2": 0.9856703024996684,
+        "s1": [
+          0.05564125569996872,
+          0.3188243594629892,
+          0.5693066516985056
+        ],
+        "st": [
+          0.05708250149418381,
+          0.37440033080462287,
+          0.6251488034510372
+        ],
+        "max_index_change": 0.01603992150786626
+      },
+      {
+        "n_train": 28,
+        "r2": 0.9829719507667789,
+        "s1": [
+          0.05371905634577815,
+          0.35361687753281573,
+          0.5436677458282871
+        ],
+        "st": [
+          0.05459581313643403,
+          0.4022741489520371,
+          0.592090441555656
+        ],
+        "max_index_change": 0.03479251806982653
+      },
+      {
+        "n_train": 32,
+        "r2": 0.9863842131490759,
+        "s1": [
+          0.04647701329556698,
+          0.34024375908056054,
+          0.5659796249100454
+        ],
+        "st": [
+          0.047531687027198656,
+          0.38696080918520886,
+          0.613010490354886
+        ],
+        "max_index_change": 0.022311879081758246
+      },
+      {
+        "n_train": 36,
+        "r2": 0.9871928370345339,
+        "s1": [
+          0.046650243093772636,
+          0.33918607016948243,
+          0.5662532977736346
+        ],
+        "st": [
+          0.04752659272400179,
+          0.38665578593366046,
+          0.6140086138956322
+        ],
+        "max_index_change": 0.001057688911078103
+      },
+      {
+        "n_train": 40,
+        "r2": 0.9874887278693636,
+        "s1": [
+          0.0491001176170496,
+          0.3372852288343995,
+          0.5585753436812526
+        ],
+        "st": [
+          0.05037672262191092,
+          0.39204057419538046,
+          0.6134383565189159
+        ],
+        "max_index_change": 0.007677954092382033
+      },
+      {
+        "n_train": 42,
+        "r2": 0.9890608479741735,
+        "s1": [
+          0.04757681735563234,
+          0.33945998266822996,
+          0.5590599575676156
+        ],
+        "st": [
+          0.048390001105599545,
+          0.39316868361662216,
+          0.6127051016828815
+        ],
+        "max_index_change": 0.0021747538338304784
+      }
+    ],
+    "convergence": [
+      {
+        "n_train": 12,
+        "r2": 0.9410741607200325,
+        "max_index_change": null
+      },
+      {
+        "n_train": 16,
+        "r2": 0.9773462415166154,
+        "max_index_change": 0.10472249265984668
+      },
+      {
+        "n_train": 20,
+        "r2": 0.9849991547380746,
+        "max_index_change": 0.022164837332490972
+      },
+      {
+        "n_train": 24,
+        "r2": 0.9856703024996684,
+        "max_index_change": 0.01603992150786626
+      },
+      {
+        "n_train": 28,
+        "r2": 0.9829719507667789,
+        "max_index_change": 0.03479251806982653
+      },
+      {
+        "n_train": 32,
+        "r2": 0.9863842131490759,
+        "max_index_change": 0.022311879081758246
+      },
+      {
+        "n_train": 36,
+        "r2": 0.9871928370345339,
+        "max_index_change": 0.001057688911078103
+      },
+      {
+        "n_train": 40,
+        "r2": 0.9874887278693636,
+        "max_index_change": 0.007677954092382033
+      },
+      {
+        "n_train": 42,
+        "r2": 0.9890608479741735,
+        "max_index_change": 0.0021747538338304784
+      }
+    ],
+    "estimator_crosscheck": {
+      "estimator": "salib",
+      "rows": [
+        {
+          "sym": "U",
+          "s1": 0.04755053046841138,
+          "st": 0.04838437328766405,
+          "s1lo": 0.04149820676092254,
+          "s1hi": 0.053602854175900216,
+          "stlo": 0.04729563247661683,
+          "sthi": 0.04947311409871126
+        },
+        {
+          "sym": "Hs",
+          "s1": 0.33951659838660425,
+          "st": 0.39310739756154645,
+          "s1lo": 0.3234789948329036,
+          "s1hi": 0.3555542019403049,
+          "stlo": 0.3782032847127275,
+          "sthi": 0.4080115104103654
+        },
+        {
+          "sym": "Tp",
+          "s1": 0.5591859672588191,
+          "st": 0.6126102839737859,
+          "s1lo": 0.543558765895346,
+          "s1hi": 0.5748131686222921,
+          "stlo": 0.5989466001716994,
+          "sthi": 0.6262739677758724
+        }
+      ],
+      "max_absolute_difference": 0.0002722822960907201
+    },
+    "sobol_settings": {
+      "estimator": "builtin",
+      "base_samples": 8192,
+      "checkpoint_base_samples": 2048,
+      "bootstrap_resamples": 150,
+      "confidence_level": 0.95,
+      "surrogate_evaluations": 40960,
+      "interval_meaning": "Intervals cover Monte Carlo error on the surrogate only."
+    },
+    "reference": null,
+    "solver_flags": [
+      "induction factor",
+      "invalid output specifier",
+      "large blade deflection",
+      "mach number exceeds",
+      "rosco warning",
+      "small angle assumption"
+    ],
+    "validation": {
+      "min_test_r2": 0.9,
+      "surrogate_accuracy_passed": true,
+      "model_checks": [
+        {
+          "name": "Cycle counts and normalization",
+          "passed": true,
+          "detail": "Matched the MathWorks reversal example and a constant-range signal with a plateau."
+        },
+        {
+          "name": "OpenFAST archive",
+          "passed": true,
+          "detail": "Signed moments checked against archived peaks, units, time grid and termination during extraction. Original holdouts verified and excluded from fitting."
+        }
+      ],
+      "model_checks_passed": true,
+      "reference_applicable": false
+    },
+    "model_evaluations": {
+      "active_learning_training": 42,
+      "held_out_test": 20,
+      "reference_this_run": 0,
+      "reference_total": 0,
+      "new_simulations": 0
+    },
+    "seconds_total": 7.27504815699649,
+    "reproduction_command": "uv run python projects/openfast_volturnus_fatigue/study.py"
+  },
+  "error": null,
+  "validation_error": null,
+  "tests": {
+    "total": 23,
+    "passed": 23,
+    "successful": true,
+    "suites": [
+      {
+        "suite": ".claude/skills/surrogate-gsa/tests",
+        "command": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          ".claude/skills/surrogate-gsa/tests",
+          "-v"
+        ],
+        "exit_code": 0,
+        "output": "test_accounting_repeatability_and_all_acquisitions (test_engine.ActiveLearningTests.test_accounting_repeatability_and_all_acquisitions) ... ok\ntest_log_transform_rejects_nonpositive (test_engine.ActiveLearningTests.test_log_transform_rejects_nonpositive) ... ok\ntest_invalid_active_learning_settings_rejected (test_engine.DistributionTests.test_invalid_active_learning_settings_rejected) ... ok\ntest_invalid_inputs_rejected (test_engine.DistributionTests.test_invalid_inputs_rejected) ... ok\ntest_lognormal_uses_arithmetic_mean_and_cov (test_engine.DistributionTests.test_lognormal_uses_arithmetic_mean_and_cov) ... ok\ntest_example_model_checks_pass (test_engine.ModelTests.test_example_model_checks_pass) ... ok\ntest_truss_inactive_vertical_area_is_weak (test_engine.ModelTests.test_truss_inactive_vertical_area_is_weak) ... ok\ntest_example_projects_load_and_template_is_valid_json (test_engine.ProjectConfigTests.test_example_projects_load_and_template_is_valid_json) ... ok\ntest_missing_seed_rejected (test_engine.ProjectConfigTests.test_missing_seed_rejected) ... ok\ntest_additive_function_exact_and_unclipped (test_engine.SobolEstimatorTests.test_additive_function_exact_and_unclipped) ... ok\ntest_compare_tie_tolerance_and_ranking (test_engine.SobolEstimatorTests.test_compare_tie_tolerance_and_ranking) ... ok\ntest_direct_ishigami_matches_closed_form (test_engine.SobolEstimatorTests.test_direct_ishigami_matches_closed_form) ... ok\ntest_salib_backend_matches_closed_form_and_builtin (test_engine.SobolEstimatorTests.test_salib_backend_matches_closed_form_and_builtin) ... ok\ntest_zero_variance_raises (test_engine.SobolEstimatorTests.test_zero_variance_raises) ... ok\ntest_active_kriging_case_order_and_partition (test_openfast.OpenFASTTests.test_active_kriging_case_order_and_partition) ... ok\ntest_jonswap_and_turbsim (test_openfast.OpenFASTTests.test_jonswap_and_turbsim) ... ok\ntest_peak_and_invalid_histories (test_openfast.OpenFASTTests.test_peak_and_invalid_histories) ... ok\ntest_project (test_openfast.OpenFASTTests.test_project) ... ok\ntest_scalar_edit (test_openfast.OpenFASTTests.test_scalar_edit) ... ok\n\n----------------------------------------------------------------------\nRan 19 tests in 1.789s\n\nOK\nTurbSim NTM B, URef=10.125, 49 x 49 over 320 x 296 m, dt=0.05 s, JONSWAP gamma=3.3\nTurbSim NTM B, URef=10, 25 x 25 over 320 x 296 m, dt=0.05 s, JONSWAP gamma=3.3\n"
+      },
+      {
+        "suite": "projects/openfast_volturnus_fatigue/tests",
+        "command": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "projects/openfast_volturnus_fatigue/tests",
+          "-v"
+        ],
+        "exit_code": 0,
+        "output": "test_invalid_history (test_fatigue.FatigueTests.test_invalid_history) ... ok\ntest_reference_and_plateau (test_fatigue.FatigueTests.test_reference_and_plateau) ... ok\ntest_residue (test_fatigue.FatigueTests.test_residue) ... ok\ntest_signed_ranges_and_frequency (test_fatigue.FatigueTests.test_signed_ranges_and_frequency) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+      }
+    ]
+  },
+  "warnings": [
+    "No direct Sobol reference. Intervals cover Monte Carlo error on the fitted surrogate only. The holdout and training design cover different parts of the input space.",
+    "This is a short-term moment range. Lifetime damage requires site exposure, local stress conversion and material fatigue data.",
+    "Archived solver flags include induction factor, invalid output specifier, large blade deflection, mach number exceeds, rosco warning, small angle assumption."
+  ],
+  "execution": {
+    "results": "runs/openfast_volturnus_fatigue/20261217T065842Z-616e4ab4/results.json",
+    "seconds_total": 7.27504815699649
+  },
+  "generated_files": [
+    "runs/openfast_volturnus_fatigue/20261217T065842Z-616e4ab4/results.json",
+    "runs/openfast_volturnus_fatigue/20261217T065842Z-616e4ab4/report.json",
+    "runs/openfast_volturnus_fatigue/20261217T065842Z-616e4ab4/report.html"
+  ],
+  "reproduction_command": "uv run python projects/openfast_volturnus_fatigue/study.py"
+}

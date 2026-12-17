@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Openfast Volturnus Fatigue GSA report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F8F8F6;--panel:#FFFFFF;--ink:#171A1D;--mist:#5F656D;--mist-weak:#8A9097;--line:#E4E6E5;
+--accent:#234F7D;--accent-weak:rgba(35,79,125,.10);--sur:#2F6DB0;--ref:#C2603A;--good:#2E7550;--bad:#B3261E;
+--radius:4px;--sans:'Manrope',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151617;--panel:#1C1D1F;--ink:#ECEDEE;
+--mist:#A4A9AF;--mist-weak:#7D838A;--line:#2C2E31;--accent:#8DB4E2;--accent-weak:rgba(141,180,226,.12);
+--sur:#5B93D6;--ref:#D0663E;--good:#6FC596;--bad:#F2877F}}
+:root[data-theme="dark"]{--paper:#151617;--panel:#1C1D1F;--ink:#ECEDEE;--mist:#A4A9AF;--mist-weak:#7D838A;--line:#2C2E31;
+--accent:#8DB4E2;--accent-weak:rgba(141,180,226,.12);--sur:#5B93D6;--ref:#D0663E;--good:#6FC596;--bad:#F2877F}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:400;letter-spacing:-.01em;margin:0}p{margin:0 0 1em;max-width:72ch}a{color:var(--accent)}
+header.masthead{padding:48px 0 0;border-bottom:1px solid var(--line)}
+.wrap{max-width:1400px;margin:0 auto}.mast-inner{max-width:960px;padding:0 40px}
+.kicker{font-size:13px;color:var(--mist);margin:0 0 12px}
+.masthead h1{font-size:clamp(26px,4vw,40px);font-weight:300;margin-bottom:12px}
+.lede{color:var(--mist);font-size:16px;max-width:70ch}
+.run-meta{list-style:none;display:flex;flex-wrap:wrap;gap:20px 40px;margin:24px 0 0;padding:0}
+.run-meta li{display:flex;flex-direction:column;gap:2px}.run-meta .k{font-size:12px;color:var(--mist-weak)}
+.run-meta .v{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.metric-strip{display:grid;grid-template-columns:repeat(5,1fr);margin-top:32px;border-top:1px solid var(--line)}
+.metric{padding:20px 28px;border-right:1px solid var(--line)}.metric:last-child{border-right:none}
+.metric .value{font-family:var(--mono);font-size:22px;color:var(--accent)}
+.metric .label{font-size:12px;color:var(--mist);margin-top:4px}
+.status-validated .value,.status-completed .value{color:var(--good)}.status-needs_review .value,.status-failed .value{color:var(--bad)}
+.layout{display:flex;align-items:flex-start;max-width:1400px;margin:0 auto}
+.sidenav{position:sticky;top:0;width:240px;flex-shrink:0;padding:36px 20px;height:100vh;overflow-y:auto}
+.nav-item{display:flex;gap:10px;align-items:baseline;font-size:14px;color:var(--mist);padding:9px 0 9px 14px;
+border-left:2px solid transparent;text-decoration:none}.nav-item:hover{color:var(--ink);border-left-color:var(--line)}
+.nav-num{font-family:var(--mono);font-size:12px;color:var(--mist-weak)}
+main{flex:1;min-width:0;padding:36px 40px 100px;border-left:1px solid var(--line)}
+.report-section{max-width:1000px;margin-bottom:80px;scroll-margin-top:20px}
+.report-section h2{font-size:22px;display:flex;gap:14px;align-items:baseline;margin-bottom:14px}
+.report-section h3{font-size:15px;font-weight:600;margin:28px 0 8px}
+.sec-num{font-family:var(--mono);font-size:14px;color:var(--mist-weak)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-top:20px}
+.panel-head{padding:16px 20px 0;font-size:14px;font-weight:600}
+.panel-sub{padding:2px 20px 0;font-size:12px;color:var(--mist)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+thead th{text-align:left;font-family:var(--sans);font-weight:600;font-size:12px;color:var(--mist);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}tbody tr:last-child td{border-bottom:none}
+td.num{text-align:right}th.num{text-align:right}
+.pass{color:var(--good)}.fail{color:var(--bad)}
+.grid3>*,.grid2>*{min-width:0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.mini-chart,.bar-chart{display:block;width:100%;height:auto;padding:8px 8px 10px}
+svg .grid{stroke:var(--line);stroke-width:1}svg .axis{stroke:var(--mist-weak);stroke-width:1}
+svg .tick,svg .axis-label{fill:var(--mist);font-size:11px;font-family:var(--mono)}
+svg .cat{fill:var(--ink);font-size:13px;font-family:var(--mono)}svg .val{fill:var(--mist);font-size:11px;font-family:var(--mono)}
+svg .series{fill:none;stroke:var(--sur);stroke-width:2;stroke-linejoin:round}
+svg .end-dot{fill:var(--sur);stroke:var(--panel);stroke-width:2}svg .hit{fill:transparent}svg .hit:hover{fill:var(--sur);fill-opacity:.35}
+svg .m-sur{fill:var(--sur)}svg .m-ref{fill:var(--ref)}svg .whisker{stroke:var(--ink);stroke-width:1.2;fill:none}
+svg rect:hover{opacity:.85}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:0 20px 14px;font-size:12px;color:var(--mist)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sw.sur{background:var(--sur)}.sw.ref{background:var(--ref)}
+.input-list{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.input-list li{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:var(--panel)}
+.input-list .sym{font-family:var(--mono);font-size:13px;color:var(--accent)}.input-list .desc{font-size:13px;color:var(--mist);margin-top:3px}
+ul.notes{padding-left:20px;max-width:78ch}ul.notes li{margin-bottom:10px}
+.callout{border-left:3px solid var(--bad);background:var(--panel);padding:12px 16px;margin:16px 0;font-size:14px}
+.callout.info{border-left-color:var(--accent)}
+details{margin-top:16px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;color:var(--accent);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;max-height:420px;overflow:auto}
+.footer{border-top:1px solid var(--line);padding-top:20px;font-size:13px;color:var(--mist-weak)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:960px){.layout{flex-direction:column;align-items:stretch}.sidenav{position:static;width:100%;height:auto;display:flex;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line)}
+.nav-item{white-space:nowrap;border-left:none;border-bottom:2px solid transparent;padding:6px 10px}
+main{border-left:none;padding:28px 16px 80px}.metric-strip{grid-template-columns:repeat(2,1fr)}.metric{border-bottom:1px solid var(--line)}
+.grid3,.grid2{grid-template-columns:1fr}.mast-inner{padding:0 16px}}
+@media print{.sidenav{display:none}.layout{display:block}main{border:none;padding:0}}
+</style></head><body>
+<header class="masthead"><div class="wrap"><div class="mast-inner">
+<p class="kicker">Surrogate GSA / Fixed-seed TurbSim NTM wind and JONSWAP waves / checkpoint report</p>
+<h1>VolturnUS-S tower-base fatigue loading</h1><p class="lede">IEA 15 MW / UMaineSemi, OpenFAST via mcFAST. Response: Short-term fore-aft damage-equivalent moment range [N·m].</p>
+<ul class="run-meta"><li><span class="k">Project</span><span class="v">openfast_volturnus_fatigue</span></li>
+<li><span class="k">Run</span><span class="v">20261217T065842Z-616e4ab4</span></li>
+<li><span class="k">Seed</span><span class="v">20260101</span></li></ul></div>
+<div class="metric-strip"><div class="metric status-completed"><div class="value">Completed (no reference)</div><div class="label">Checkpoint status</div></div><div class="metric"><div class="value">42</div><div class="label">Model evaluations for training</div></div><div class="metric"><div class="value">0.9891</div><div class="label">Held-out test R²</div></div><div class="metric"><div class="value">n/a</div><div class="label">Max |index error| vs reference</div></div><div class="metric"><div class="value">94.6%</div><div class="label">Variance from first-order effects</div></div></div></div></header>
+<div class="layout"><nav class="sidenav" aria-label="Report sections"><a class="nav-item" href="#overview"><span class="nav-num">00</span>Overview</a><a class="nav-item" href="#surrogate"><span class="nav-num">01</span>Surrogate &amp; active learning</a><a class="nav-item" href="#sobol"><span class="nav-num">02</span>Global sensitivity</a><a class="nav-item" href="#validation"><span class="nav-num">03</span>Validation</a><a class="nav-item" href="#interpretation"><span class="nav-num">04</span>Interpretation</a><a class="nav-item" href="#evidence"><span class="nav-num">05</span>Evidence</a></nav>
+<main><section id="overview" class="report-section"><h2><span class="sec-num">00</span>Overview</h2><p>Short-term tower-base damage-equivalent moment ranges were calculated from signed OpenFAST histories. The GPR used 42 archived training cases and scored R² 0.9891 on 20 held-out cases.</p><ul class="input-list"><li><div class="sym">U — Target mean hub-height wind speed</div><div class="desc">Uniform [4, 25] m/s</div></li><li><div class="sym">Hs — Significant wave height</div><div class="desc">Uniform [4, 10] m</div></li><li><div class="sym">Tp — Peak wave period</div><div class="desc">Uniform [7, 16] s</div></li></ul><h3>Assumptions</h3><ul class='notes'><li>Illustrative Wöhler exponent 4 and reference frequency 1 Hz. Residual half cycles included. Fixed seeds and independent uniform wind and wave inputs.</li></ul></section><section id="surrogate" class="report-section"><h2><span class="sec-num">01</span>Surrogate &amp; active learning</h2><p>The fatigue GPR is refitted in the acquisition order of the archived peak bending cases. Accuracy is measured on an independent held-out test set after every new sample. Final test accuracy: R² = 0.9891, MAE = 3.063e+06 N·m, RMSE = 3.772e+06 N·m.</p><div class="grid3"><div class="panel"><div class="panel-head">R²</div><div class="panel-sub">held-out test set</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Test R2 versus training samples"><title>Test R2 versus training samples</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">0.940</text><line class="grid" x1="52" x2="346" y1="115.9" y2="115.9"/><text class="tick" x="46" y="119.9" text-anchor="end">0.960</text><line class="grid" x1="52" x2="346" y1="45.8" y2="45.8"/><text class="tick" x="46" y="49.8" text-anchor="end">0.980</text><text class="tick" x="130.4" y="206" text-anchor="middle">20</text><text class="tick" x="228.4" y="206" text-anchor="middle">30</text><text class="tick" x="326.4" y="206" text-anchor="middle">40</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M52.0,182.2 L61.8,156.1 L71.6,37.9 L81.4,93.8 L91.2,55.1 L101.0,53.9 L110.8,44.2 L120.6,31.4 L130.4,28.2 L140.2,26.3 L150.0,29.5 L159.8,27.4 L169.6,25.9 L179.4,55.1 L189.2,52.5 L199.0,48.9 L208.8,35.3 L218.6,27.6 L228.4,25.5 L238.2,22.1 L248.0,23.4 L257.8,25.0 L267.6,25.2 L277.4,20.5 L287.2,20.5 L297.0,20.7 L306.8,20.3 L316.6,21.4 L326.4,19.5 L336.2,18.0 L346.0,14.0"/><circle class="hit" cx="52.0" cy="182.2" r="5"><title>n = 12: R² = 0.941</title></circle><circle class="hit" cx="61.8" cy="156.1" r="5"><title>n = 13: R² = 0.949</title></circle><circle class="hit" cx="71.6" cy="37.9" r="5"><title>n = 14: R² = 0.982</title></circle><circle class="hit" cx="81.4" cy="93.8" r="5"><title>n = 15: R² = 0.966</title></circle><circle class="hit" cx="91.2" cy="55.1" r="5"><title>n = 16: R² = 0.977</title></circle><circle class="hit" cx="101.0" cy="53.9" r="5"><title>n = 17: R² = 0.978</title></circle><circle class="hit" cx="110.8" cy="44.2" r="5"><title>n = 18: R² = 0.980</title></circle><circle class="hit" cx="120.6" cy="31.4" r="5"><title>n = 19: R² = 0.984</title></circle><circle class="hit" cx="130.4" cy="28.2" r="5"><title>n = 20: R² = 0.985</title></circle><circle class="hit" cx="140.2" cy="26.3" r="5"><title>n = 21: R² = 0.986</title></circle><circle class="hit" cx="150.0" cy="29.5" r="5"><title>n = 22: R² = 0.985</title></circle><circle class="hit" cx="159.8" cy="27.4" r="5"><title>n = 23: R² = 0.985</title></circle><circle class="hit" cx="169.6" cy="25.9" r="5"><title>n = 24: R² = 0.986</title></circle><circle class="hit" cx="179.4" cy="55.1" r="5"><title>n = 25: R² = 0.977</title></circle><circle class="hit" cx="189.2" cy="52.5" r="5"><title>n = 26: R² = 0.978</title></circle><circle class="hit" cx="199.0" cy="48.9" r="5"><title>n = 27: R² = 0.979</title></circle><circle class="hit" cx="208.8" cy="35.3" r="5"><title>n = 28: R² = 0.983</title></circle><circle class="hit" cx="218.6" cy="27.6" r="5"><title>n = 29: R² = 0.985</title></circle><circle class="hit" cx="228.4" cy="25.5" r="5"><title>n = 30: R² = 0.986</title></circle><circle class="hit" cx="238.2" cy="22.1" r="5"><title>n = 31: R² = 0.987</title></circle><circle class="hit" cx="248.0" cy="23.4" r="5"><title>n = 32: R² = 0.986</title></circle><circle class="hit" cx="257.8" cy="25.0" r="5"><title>n = 33: R² = 0.986</title></circle><circle class="hit" cx="267.6" cy="25.2" r="5"><title>n = 34: R² = 0.986</title></circle><circle class="hit" cx="277.4" cy="20.5" r="5"><title>n = 35: R² = 0.987</title></circle><circle class="hit" cx="287.2" cy="20.5" r="5"><title>n = 36: R² = 0.987</title></circle><circle class="hit" cx="297.0" cy="20.7" r="5"><title>n = 37: R² = 0.987</title></circle><circle class="hit" cx="306.8" cy="20.3" r="5"><title>n = 38: R² = 0.987</title></circle><circle class="hit" cx="316.6" cy="21.4" r="5"><title>n = 39: R² = 0.987</title></circle><circle class="hit" cx="326.4" cy="19.5" r="5"><title>n = 40: R² = 0.987</title></circle><circle class="hit" cx="336.2" cy="18.0" r="5"><title>n = 41: R² = 0.988</title></circle><circle class="hit" cx="346.0" cy="14.0" r="5"><title>n = 42: R² = 0.989</title></circle><circle class="end-dot" cx="346.0" cy="14.0" r="4"/></svg></div><div class="panel"><div class="panel-head">MAE</div><div class="panel-sub">N·m</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Test MAE versus training samples"><title>Test MAE versus training samples</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">3e+06</text><line class="grid" x1="52" x2="346" y1="126.9" y2="126.9"/><text class="tick" x="46" y="130.9" text-anchor="end">4e+06</text><line class="grid" x1="52" x2="346" y1="67.9" y2="67.9"/><text class="tick" x="46" y="71.9" text-anchor="end">5e+06</text><text class="tick" x="130.4" y="206" text-anchor="middle">20</text><text class="tick" x="228.4" y="206" text-anchor="middle">30</text><text class="tick" x="326.4" y="206" text-anchor="middle">40</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M52.0,39.4 L61.8,14.0 L71.6,123.4 L81.4,31.7 L91.2,91.8 L101.0,94.5 L110.8,115.1 L120.6,147.7 L130.4,153.3 L140.2,148.0 L150.0,138.6 L159.8,151.1 L169.6,156.0 L179.4,117.8 L189.2,118.7 L199.0,126.7 L208.8,130.5 L218.6,151.7 L228.4,148.5 L238.2,154.8 L248.0,149.8 L257.8,144.2 L267.6,143.0 L277.4,157.9 L287.2,157.8 L297.0,157.8 L306.8,163.7 L316.6,162.8 L326.4,167.7 L336.2,172.0 L346.0,182.3"/><circle class="hit" cx="52.0" cy="39.4" r="5"><title>n = 12: MAE = 5.48e+06</title></circle><circle class="hit" cx="61.8" cy="14.0" r="5"><title>n = 13: MAE = 5.91e+06</title></circle><circle class="hit" cx="71.6" cy="123.4" r="5"><title>n = 14: MAE = 4.06e+06</title></circle><circle class="hit" cx="81.4" cy="31.7" r="5"><title>n = 15: MAE = 5.61e+06</title></circle><circle class="hit" cx="91.2" cy="91.8" r="5"><title>n = 16: MAE = 4.6e+06</title></circle><circle class="hit" cx="101.0" cy="94.5" r="5"><title>n = 17: MAE = 4.55e+06</title></circle><circle class="hit" cx="110.8" cy="115.1" r="5"><title>n = 18: MAE = 4.2e+06</title></circle><circle class="hit" cx="120.6" cy="147.7" r="5"><title>n = 19: MAE = 3.65e+06</title></circle><circle class="hit" cx="130.4" cy="153.3" r="5"><title>n = 20: MAE = 3.55e+06</title></circle><circle class="hit" cx="140.2" cy="148.0" r="5"><title>n = 21: MAE = 3.64e+06</title></circle><circle class="hit" cx="150.0" cy="138.6" r="5"><title>n = 22: MAE = 3.8e+06</title></circle><circle class="hit" cx="159.8" cy="151.1" r="5"><title>n = 23: MAE = 3.59e+06</title></circle><circle class="hit" cx="169.6" cy="156.0" r="5"><title>n = 24: MAE = 3.51e+06</title></circle><circle class="hit" cx="179.4" cy="117.8" r="5"><title>n = 25: MAE = 4.15e+06</title></circle><circle class="hit" cx="189.2" cy="118.7" r="5"><title>n = 26: MAE = 4.14e+06</title></circle><circle class="hit" cx="199.0" cy="126.7" r="5"><title>n = 27: MAE = 4e+06</title></circle><circle class="hit" cx="208.8" cy="130.5" r="5"><title>n = 28: MAE = 3.94e+06</title></circle><circle class="hit" cx="218.6" cy="151.7" r="5"><title>n = 29: MAE = 3.58e+06</title></circle><circle class="hit" cx="228.4" cy="148.5" r="5"><title>n = 30: MAE = 3.64e+06</title></circle><circle class="hit" cx="238.2" cy="154.8" r="5"><title>n = 31: MAE = 3.53e+06</title></circle><circle class="hit" cx="248.0" cy="149.8" r="5"><title>n = 32: MAE = 3.61e+06</title></circle><circle class="hit" cx="257.8" cy="144.2" r="5"><title>n = 33: MAE = 3.71e+06</title></circle><circle class="hit" cx="267.6" cy="143.0" r="5"><title>n = 34: MAE = 3.73e+06</title></circle><circle class="hit" cx="277.4" cy="157.9" r="5"><title>n = 35: MAE = 3.48e+06</title></circle><circle class="hit" cx="287.2" cy="157.8" r="5"><title>n = 36: MAE = 3.48e+06</title></circle><circle class="hit" cx="297.0" cy="157.8" r="5"><title>n = 37: MAE = 3.48e+06</title></circle><circle class="hit" cx="306.8" cy="163.7" r="5"><title>n = 38: MAE = 3.38e+06</title></circle><circle class="hit" cx="316.6" cy="162.8" r="5"><title>n = 39: MAE = 3.39e+06</title></circle><circle class="hit" cx="326.4" cy="167.7" r="5"><title>n = 40: MAE = 3.31e+06</title></circle><circle class="hit" cx="336.2" cy="172.0" r="5"><title>n = 41: MAE = 3.24e+06</title></circle><circle class="hit" cx="346.0" cy="182.3" r="5"><title>n = 42: MAE = 3.06e+06</title></circle><circle class="end-dot" cx="346.0" cy="182.3" r="4"/></svg></div><div class="panel"><div class="panel-head">RMSE</div><div class="panel-sub">N·m</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Test RMSE versus training samples"><title>Test RMSE versus training samples</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">2e+06</text><line class="grid" x1="52" x2="346" y1="135.1" y2="135.1"/><text class="tick" x="46" y="139.1" text-anchor="end">4e+06</text><line class="grid" x1="52" x2="346" y1="84.1" y2="84.1"/><text class="tick" x="46" y="88.1" text-anchor="end">6e+06</text><line class="grid" x1="52" x2="346" y1="33.2" y2="33.2"/><text class="tick" x="46" y="37.2" text-anchor="end">8e+06</text><text class="tick" x="130.4" y="206" text-anchor="middle">20</text><text class="tick" x="228.4" y="206" text-anchor="middle">30</text><text class="tick" x="326.4" y="206" text-anchor="middle">40</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M52.0,14.0 L61.8,28.6 L71.6,114.5 L81.4,68.3 L91.2,98.7 L101.0,99.7 L110.8,108.5 L120.6,121.1 L130.4,124.5 L140.2,126.5 L150.0,123.1 L159.8,125.3 L169.6,127.0 L179.4,98.6 L189.2,100.9 L199.0,104.2 L208.8,117.1 L218.6,125.2 L228.4,127.5 L238.2,131.2 L248.0,129.8 L257.8,128.0 L267.6,127.8 L277.4,133.0 L287.2,133.0 L297.0,132.8 L306.8,133.3 L316.6,132.0 L326.4,134.2 L336.2,136.0 L346.0,140.9"/><circle class="hit" cx="52.0" cy="14.0" r="5"><title>n = 12: RMSE = 8.75e+06</title></circle><circle class="hit" cx="61.8" cy="28.6" r="5"><title>n = 13: RMSE = 8.18e+06</title></circle><circle class="hit" cx="71.6" cy="114.5" r="5"><title>n = 14: RMSE = 4.81e+06</title></circle><circle class="hit" cx="81.4" cy="68.3" r="5"><title>n = 15: RMSE = 6.62e+06</title></circle><circle class="hit" cx="91.2" cy="98.7" r="5"><title>n = 16: RMSE = 5.43e+06</title></circle><circle class="hit" cx="101.0" cy="99.7" r="5"><title>n = 17: RMSE = 5.39e+06</title></circle><circle class="hit" cx="110.8" cy="108.5" r="5"><title>n = 18: RMSE = 5.04e+06</title></circle><circle class="hit" cx="120.6" cy="121.1" r="5"><title>n = 19: RMSE = 4.55e+06</title></circle><circle class="hit" cx="130.4" cy="124.5" r="5"><title>n = 20: RMSE = 4.42e+06</title></circle><circle class="hit" cx="140.2" cy="126.5" r="5"><title>n = 21: RMSE = 4.34e+06</title></circle><circle class="hit" cx="150.0" cy="123.1" r="5"><title>n = 22: RMSE = 4.47e+06</title></circle><circle class="hit" cx="159.8" cy="125.3" r="5"><title>n = 23: RMSE = 4.38e+06</title></circle><circle class="hit" cx="169.6" cy="127.0" r="5"><title>n = 24: RMSE = 4.32e+06</title></circle><circle class="hit" cx="179.4" cy="98.6" r="5"><title>n = 25: RMSE = 5.43e+06</title></circle><circle class="hit" cx="189.2" cy="100.9" r="5"><title>n = 26: RMSE = 5.34e+06</title></circle><circle class="hit" cx="199.0" cy="104.2" r="5"><title>n = 27: RMSE = 5.21e+06</title></circle><circle class="hit" cx="208.8" cy="117.1" r="5"><title>n = 28: RMSE = 4.71e+06</title></circle><circle class="hit" cx="218.6" cy="125.2" r="5"><title>n = 29: RMSE = 4.39e+06</title></circle><circle class="hit" cx="228.4" cy="127.5" r="5"><title>n = 30: RMSE = 4.3e+06</title></circle><circle class="hit" cx="238.2" cy="131.2" r="5"><title>n = 31: RMSE = 4.15e+06</title></circle><circle class="hit" cx="248.0" cy="129.8" r="5"><title>n = 32: RMSE = 4.21e+06</title></circle><circle class="hit" cx="257.8" cy="128.0" r="5"><title>n = 33: RMSE = 4.28e+06</title></circle><circle class="hit" cx="267.6" cy="127.8" r="5"><title>n = 34: RMSE = 4.29e+06</title></circle><circle class="hit" cx="277.4" cy="133.0" r="5"><title>n = 35: RMSE = 4.08e+06</title></circle><circle class="hit" cx="287.2" cy="133.0" r="5"><title>n = 36: RMSE = 4.08e+06</title></circle><circle class="hit" cx="297.0" cy="132.8" r="5"><title>n = 37: RMSE = 4.09e+06</title></circle><circle class="hit" cx="306.8" cy="133.3" r="5"><title>n = 38: RMSE = 4.07e+06</title></circle><circle class="hit" cx="316.6" cy="132.0" r="5"><title>n = 39: RMSE = 4.12e+06</title></circle><circle class="hit" cx="326.4" cy="134.2" r="5"><title>n = 40: RMSE = 4.03e+06</title></circle><circle class="hit" cx="336.2" cy="136.0" r="5"><title>n = 41: RMSE = 3.96e+06</title></circle><circle class="hit" cx="346.0" cy="140.9" r="5"><title>n = 42: RMSE = 3.77e+06</title></circle><circle class="end-dot" cx="346.0" cy="140.9" r="4"/></svg></div></div><div class="grid2"><div class="panel"><div class="panel-head">Sequential-design settings</div><div class="table-scroll"><table><thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Model</td><td>GPR (Kriging), y direct</td></tr><tr><td>Kernel</td><td>σ_f² · Matérn 5/2 ARD (d = 3) + fixed nugget 0.003</td></tr><tr><td>Input scaling</td><td>unit hypercube by input bounds (lognormal/normal: 0.1–99.9 % quantiles)</td></tr><tr><td>Acquisition</td><td>Replay of the peak bending design</td></tr><tr><td>Initial design</td><td>12 samples, Latin hypercube from the peak study</td></tr><tr><td>Budget N_max</td><td>42</td></tr><tr><td>Candidate pool</td><td>4096</td></tr><tr><td>Sobol checkpoint</td><td>every 4 samples</td></tr><tr><td>Held-out test set</td><td>20 direct model evaluations (excluded from budget)</td></tr><tr><td>Optimizer restarts / warnings</td><td>2 / 0</td></tr></tbody></table></div></div><div class="panel"><div class="panel-head">Learned ARD length-scales</div><div class="panel-sub">scaled input units; large = weak or smooth dependence</div><div class="table-scroll"><table><thead><tr><th scope="col">Input</th><th scope="col" class=num>Length-scale</th></tr></thead><tbody><tr><td>U</td><td class=num>8.288</td></tr><tr><td>Hs</td><td class=num>3.641</td></tr><tr><td>Tp</td><td class=num>0.6874</td></tr></tbody></table></div></div></div><h3>Sobol-index stability across checkpoints</h3><p>Maximum absolute change in any S1 or ST of the surrogate between successive checkpoints (2048 base samples per checkpoint). Small changes indicate the ranking has stabilised; they do not prove convergence to the true indices.</p><div class="grid2"><div class="panel"><div class="panel-head">Max index change</div><svg class="mini-chart" viewBox="0 0 360 220" role="img" aria-label="Maximum Sobol index change between checkpoints"><title>Maximum Sobol index change between checkpoints</title><line class="grid" x1="52" x2="346" y1="186.0" y2="186.0"/><text class="tick" x="46" y="190.0" text-anchor="end">0.000</text><line class="grid" x1="52" x2="346" y1="103.9" y2="103.9"/><text class="tick" x="46" y="107.9" text-anchor="end">0.050</text><line class="grid" x1="52" x2="346" y1="21.8" y2="21.8"/><text class="tick" x="46" y="25.8" text-anchor="end">0.100</text><text class="tick" x="130.4" y="206" text-anchor="middle">20</text><text class="tick" x="228.4" y="206" text-anchor="middle">30</text><text class="tick" x="326.4" y="206" text-anchor="middle">40</text><text class="axis-label" x="199" y="219" text-anchor="middle">Training samples</text><path class="series" d="M91.2,14.0 L130.4,149.6 L169.6,159.7 L208.8,128.9 L248.0,149.4 L287.2,184.3 L326.4,173.4 L346.0,182.4"/><circle class="hit" cx="91.2" cy="14.0" r="5"><title>n = 16: max ΔS = 0.105</title></circle><circle class="hit" cx="130.4" cy="149.6" r="5"><title>n = 20: max ΔS = 0.022</title></circle><circle class="hit" cx="169.6" cy="159.7" r="5"><title>n = 24: max ΔS = 0.016</title></circle><circle class="hit" cx="208.8" cy="128.9" r="5"><title>n = 28: max ΔS = 0.035</title></circle><circle class="hit" cx="248.0" cy="149.4" r="5"><title>n = 32: max ΔS = 0.022</title></circle><circle class="hit" cx="287.2" cy="184.3" r="5"><title>n = 36: max ΔS = 0.001</title></circle><circle class="hit" cx="326.4" cy="173.4" r="5"><title>n = 40: max ΔS = 0.008</title></circle><circle class="hit" cx="346.0" cy="182.4" r="5"><title>n = 42: max ΔS = 0.002</title></circle><circle class="end-dot" cx="346.0" cy="182.4" r="4"/></svg></div><div class="panel"><div class="panel-head">Last checkpoints (ST)</div><div class="table-scroll"><table><thead><tr><th scope="col">n</th><th scope="col" class=num>U</th><th scope="col" class=num>Hs</th><th scope="col" class=num>Tp</th><th scope="col" class=num>max ΔS</th></tr></thead><tbody><tr><td>24</td><td class=num>0.057</td><td class=num>0.374</td><td class=num>0.625</td><td class=num>0.0160</td></tr><tr><td>28</td><td class=num>0.055</td><td class=num>0.402</td><td class=num>0.592</td><td class=num>0.0348</td></tr><tr><td>32</td><td class=num>0.048</td><td class=num>0.387</td><td class=num>0.613</td><td class=num>0.0223</td></tr><tr><td>36</td><td class=num>0.048</td><td class=num>0.387</td><td class=num>0.614</td><td class=num>0.0011</td></tr><tr><td>40</td><td class=num>0.050</td><td class=num>0.392</td><td class=num>0.613</td><td class=num>0.0077</td></tr><tr><td>42</td><td class=num>0.048</td><td class=num>0.393</td><td class=num>0.613</td><td class=num>0.0022</td></tr></tbody></table></div></div></div></section><section id="sobol" class="report-section"><h2><span class="sec-num">02</span>Global sensitivity — Sobol indices</h2><p>S1 is the share of output variance explained by an input alone; ST adds every interaction involving it. Indices are computed on the surrogate mean with 8192 base samples (40960 surrogate evaluations, no model calls). Intervals cover Monte Carlo error on the surrogate only.</p><div class="grid2"><div class="panel"><div class="panel-head">First-order S1</div><svg class="bar-chart" viewBox="0 0 420 122" role="img" aria-label="First-order Sobol indices"><title>First-order Sobol indices</title><line class="grid" x1="64.0" x2="64.0" y1="10" y2="98"/><text class="tick" x="64.0" y="114" text-anchor="middle">0</text><line class="grid" x1="167.2" x2="167.2" y1="10" y2="98"/><text class="tick" x="167.2" y="114" text-anchor="middle">0.2</text><line class="grid" x1="270.5" x2="270.5" y1="10" y2="98"/><text class="tick" x="270.5" y="114" text-anchor="middle">0.4</text><text class="cat" x="54" y="24.0" text-anchor="end">U</text><rect class="m-sur" x="64.00" y="14" width="24.51" height="12" rx="2"><title>U Surrogate S1 = 0.0475 (95% CI 0.0414 to 0.0526)</title></rect><path class="whisker" d="M85.3,20.0 H91.1 M85.3,16.0 V24.0 M91.1,16.0 V24.0"/><text class="val" x="96.1" y="24">0.047</text><text class="cat" x="54" y="52.0" text-anchor="end">Hs</text><rect class="m-sur" x="64.00" y="42" width="175.40" height="12" rx="2"><title>Hs Surrogate S1 = 0.3398 (95% CI 0.3244 to 0.3554)</title></rect><path class="whisker" d="M231.4,48.0 H247.4 M231.4,44.0 V52.0 M247.4,44.0 V52.0"/><text class="val" x="252.4" y="52">0.340</text><text class="cat" x="54" y="80.0" text-anchor="end">Tp</text><rect class="m-sur" x="64.00" y="70" width="288.64" height="12" rx="2"><title>Tp Surrogate S1 = 0.5592 (95% CI 0.5402 to 0.5812)</title></rect><path class="whisker" d="M342.9,76.0 H364.0 M342.9,72.0 V80.0 M364.0,72.0 V80.0"/><text class="val" x="369.0" y="80">0.559</text><line class="axis" x1="64.0" x2="64.0" y1="10" y2="98"/></svg><div class="legend"><span><i class="sw sur"></i>Surrogate (whiskers: 95% bootstrap CI)</span></div></div><div class="panel"><div class="panel-head">Total-effect ST</div><svg class="bar-chart" viewBox="0 0 420 122" role="img" aria-label="Total-effect Sobol indices"><title>Total-effect Sobol indices</title><line class="grid" x1="64.0" x2="64.0" y1="10" y2="98"/><text class="tick" x="64.0" y="114" text-anchor="middle">0</text><line class="grid" x1="159.3" x2="159.3" y1="10" y2="98"/><text class="tick" x="159.3" y="114" text-anchor="middle">0.2</text><line class="grid" x1="254.6" x2="254.6" y1="10" y2="98"/><text class="tick" x="254.6" y="114" text-anchor="middle">0.4</text><line class="grid" x1="349.9" x2="349.9" y1="10" y2="98"/><text class="tick" x="349.9" y="114" text-anchor="middle">0.6</text><text class="cat" x="54" y="24.0" text-anchor="end">U</text><rect class="m-sur" x="64.00" y="14" width="23.05" height="12" rx="2"><title>U Surrogate ST = 0.0484 (95% CI 0.0468 to 0.0499)</title></rect><path class="whisker" d="M86.3,20.0 H87.8 M86.3,16.0 V24.0 M87.8,16.0 V24.0"/><text class="val" x="92.8" y="24">0.048</text><text class="cat" x="54" y="52.0" text-anchor="end">Hs</text><rect class="m-sur" x="64.00" y="42" width="187.32" height="12" rx="2"><title>Hs Surrogate ST = 0.3931 (95% CI 0.3814 to 0.4082)</title></rect><path class="whisker" d="M245.7,48.0 H258.5 M245.7,44.0 V52.0 M258.5,44.0 V52.0"/><text class="val" x="263.5" y="52">0.393</text><text class="cat" x="54" y="80.0" text-anchor="end">Tp</text><rect class="m-sur" x="64.00" y="70" width="292.00" height="12" rx="2"><title>Tp Surrogate ST = 0.6128 (95% CI 0.5962 to 0.6296)</title></rect><path class="whisker" d="M348.1,76.0 H364.0 M348.1,72.0 V80.0 M364.0,72.0 V80.0"/><text class="val" x="369.0" y="80">0.613</text><line class="axis" x1="64.0" x2="64.0" y1="10" y2="98"/></svg><div class="legend"><span><i class="sw sur"></i>Surrogate (whiskers: 95% bootstrap CI)</span></div></div></div><div class="panel"><div class="table-scroll"><table><thead><tr><th scope="col">Input</th><th scope="col" class=num>S1</th><th scope="col" class=num>95% CI (S1)</th><th scope="col" class=num>ST</th><th scope="col" class=num>95% CI (ST)</th></tr></thead><tbody><tr><td>U</td><td class=num>0.0475</td><td class=num>0.0414 to 0.0526</td><td class=num>0.0484</td><td class=num>0.0468 to 0.0499</td></tr><tr><td>Hs</td><td class=num>0.3398</td><td class=num>0.3244 to 0.3554</td><td class=num>0.3931</td><td class=num>0.3814 to 0.4082</td></tr><tr><td>Tp</td><td class=num>0.5592</td><td class=num>0.5402 to 0.5812</td><td class=num>0.6128</td><td class=num>0.5962 to 0.6296</td></tr></tbody></table></div></div><p style='margin-top:16px'>Aggregate interaction share 1 − ΣS1 = 0.0536 (95% CI 0.0223 to 0.0755). Σ(ST − S1) is not used because it double-counts interactions.</p><p>Estimator cross-check: the salib estimator on an independent design gives indices within 0.0003 of the builtin values above.</p></section><section id="validation" class="report-section"><h2><span class="sec-num">03</span>Validation</h2><div class="callout info">No direct simulator Sobol reference was used.</div><div class="panel"><div class="table-scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">Value</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Held-out R² ≥ 0.90</td><td>0.9891</td><td><span class="pass">✓ pass</span></td></tr></tbody></table></div></div><h3>Held-out moment ranges and errors (MN·m)</h3><div class="table-scroll"><table><thead><tr><th scope="col" class=num>U (m/s)</th><th scope="col" class=num>Hs (m)</th><th scope="col" class=num>Tp (s)</th><th scope="col" class=num>Rainflow</th><th scope="col" class=num>GPR</th><th scope="col" class=num>GPR − rainflow</th></tr></thead><tbody><tr><td class=num>14.755</td><td class=num>5.370</td><td class=num>9.181</td><td class=num>165.02</td><td class=num>162.35</td><td class=num>-2.66</td></tr><tr><td class=num>22.472</td><td class=num>8.665</td><td class=num>11.006</td><td class=num>192.21</td><td class=num>191.39</td><td class=num>-0.81</td></tr><tr><td class=num>18.593</td><td class=num>7.736</td><td class=num>14.501</td><td class=num>134.64</td><td class=num>138.95</td><td class=num>+4.31</td></tr><tr><td class=num>14.510</td><td class=num>8.554</td><td class=num>8.803</td><td class=num>247.35</td><td class=num>247.09</td><td class=num>-0.26</td></tr><tr><td class=num>17.998</td><td class=num>5.618</td><td class=num>10.701</td><td class=num>140.95</td><td class=num>141.64</td><td class=num>+0.70</td></tr><tr><td class=num>7.022</td><td class=num>8.132</td><td class=num>12.712</td><td class=num>139.06</td><td class=num>135.29</td><td class=num>-3.78</td></tr><tr><td class=num>12.205</td><td class=num>7.602</td><td class=num>7.363</td><td class=num>217.79</td><td class=num>220.17</td><td class=num>+2.39</td></tr><tr><td class=num>8.352</td><td class=num>6.528</td><td class=num>10.602</td><td class=num>147.02</td><td class=num>140.75</td><td class=num>-6.27</td></tr><tr><td class=num>4.655</td><td class=num>9.599</td><td class=num>10.496</td><td class=num>193.64</td><td class=num>194.82</td><td class=num>+1.18</td></tr><tr><td class=num>21.120</td><td class=num>6.477</td><td class=num>9.717</td><td class=num>183.04</td><td class=num>180.47</td><td class=num>-2.57</td></tr><tr><td class=num>11.314</td><td class=num>9.537</td><td class=num>13.737</td><td class=num>147.73</td><td class=num>146.47</td><td class=num>-1.25</td></tr><tr><td class=num>19.038</td><td class=num>7.099</td><td class=num>15.448</td><td class=num>126.55</td><td class=num>133.78</td><td class=num>+7.24</td></tr><tr><td class=num>22.422</td><td class=num>5.683</td><td class=num>7.288</td><td class=num>189.86</td><td class=num>188.59</td><td class=num>-1.27</td></tr><tr><td class=num>19.966</td><td class=num>7.381</td><td class=num>12.132</td><td class=num>151.08</td><td class=num>152.55</td><td class=num>+1.47</td></tr><tr><td class=num>19.310</td><td class=num>9.086</td><td class=num>14.854</td><td class=num>147.44</td><td class=num>150.07</td><td class=num>+2.62</td></tr><tr><td class=num>4.561</td><td class=num>7.018</td><td class=num>12.295</td><td class=num>114.17</td><td class=num>121.53</td><td class=num>+7.36</td></tr><tr><td class=num>5.053</td><td class=num>7.368</td><td class=num>14.056</td><td class=num>108.82</td><td class=num>109.34</td><td class=num>+0.52</td></tr><tr><td class=num>13.180</td><td class=num>4.524</td><td class=num>15.942</td><td class=num>102.26</td><td class=num>96.91</td><td class=num>-5.35</td></tr><tr><td class=num>4.979</td><td class=num>9.234</td><td class=num>11.297</td><td class=num>165.75</td><td class=num>170.33</td><td class=num>+4.59</td></tr><tr><td class=num>5.497</td><td class=num>9.668</td><td class=num>11.270</td><td class=num>174.98</td><td class=num>179.64</td><td class=num>+4.67</td></tr></tbody></table></div><h3>Model checks</h3><div class='panel'><div class="table-scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">Detail</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Cycle counts and normalization</td><td>Matched the MathWorks reversal example and a constant-range signal with a plateau.</td><td><span class="pass">✓ pass</span></td></tr><tr><td>OpenFAST archive</td><td>Signed moments checked against archived peaks, units, time grid and termination during extraction. Original holdouts verified and excluded from fitting.</td><td><span class="pass">✓ pass</span></td></tr></tbody></table></div></div><p style='margin-top:16px'>Unit tests: 23/23 passed <span class="pass">✓ pass</span>.</p></section><section id="interpretation" class="report-section"><h2><span class="sec-num">04</span>Interpretation</h2><ul class='notes'><li>Total effects in descending order with Monte Carlo intervals. Tp ST 0.613 [0.596, 0.630], S1 0.559 · Hs ST 0.393 [0.381, 0.408], S1 0.340 · U ST 0.048 [0.047, 0.050], S1 0.047</li><li>Interaction share from the first-order sum is 0.054. Maximum estimator difference is 0.0003.</li><li>R² changed from 0.9411 to 0.9891. Training cross-validation RMSE was 8.65 MN·m. Holdout RMSE was 3.77 MN·m and MAE was 3.06 MN·m.</li><li>Recent maximum changes in S1 or ST were 0.0011, 0.0077, 0.0022.</li></ul><h3>Warnings and limitations</h3><ul class='notes'><li>No direct Sobol reference. Intervals cover Monte Carlo error on the fitted surrogate only. The holdout and training design cover different parts of the input space.</li><li>This is a short-term moment range. Lifetime damage requires site exposure, local stress conversion and material fatigue data.</li><li>Archived solver flags include induction factor, invalid output specifier, large blade deflection, mach number exceeds, rosco warning, small angle assumption.</li></ul><h3>Next recommended action</h3><ul class='notes'><li>Check additional seeds and the selected structural detail before drawing design conclusions.</li></ul></section><section id="evidence" class="report-section"><h2><span class="sec-num">05</span>Checkpoint evidence</h2><p>Status: Completed (no reference) · rendered 2026-12-17T06:59:32+00:00</p><details><summary>Problem definition</summary><pre># VolturnUS-S short-term tower-base fatigue
+
+Estimate the fore-aft damage-equivalent moment range (DEL) from the signed TwrBsMyt history of the [OpenFAST peak study](../openfast_volturnus/ak_gsa/problem.md). Retain its fixed wind and wave seeds, grid, operating assumptions and independent uniform input laws. The design was acquired for peak bending. The fatigue study reuses its simulations and split.
+
+Use the [RAFT case](../raft_volturnus/problem.md) assumptions of illustrative Wöhler exponent m = 4 and reference frequency f = 1 Hz. Count unbinned rainflow ranges on the signed moment from 200 to 4,000 s. Include residual half cycles. Compute DEL = (Σ nᵢ ΔMᵢᵐ / (f T))^(1/m) in N·m, where T is the elapsed analysis window. No mean stress correction is applied. See the [rainflow reference and test sequence](https://www.mathworks.com/help/signal/ref/rainflow.html). A lifetime assessment would require stress conversion for the selected detail, a suitable S–N curve and exposure weights including parked conditions.
+
+## Reproduce
+
+From the repository root run `uv run python projects/openfast_volturnus_fatigue/study.py`. This reads samples.json and uses the skill engine for Sobol estimation and reporting. It selects input and response transformations and smoothing by repeated training-only cross-validation. The saved run configuration records the winning settings. Learning-curve points retrospectively refit that specification on prefixes of the archived design. No additional simulations are launched.
+
+To independently regenerate the input data, with the original raw archives and sibling mcFAST installation, run `uv run --project ../mcFAST --no-sync python projects/openfast_volturnus_fatigue/extract.py &gt; /tmp/fatigue-samples.json` and compare with samples.json. Each case is checked for normal termination, units, time coverage, wind variation and agreement with the archived absolute peak.
+
+For prediction import `load_gpr` from `projects.openfast_volturnus_fatigue.load_gpr` and call `load_gpr().predict(X)` on rows ordered as U (m/s), Hs (m), Tp (s). Pass a saved report.json path to load_gpr to pin a checkpoint.
+</pre></details><details><summary>Project configuration</summary><pre>{
+  &quot;name&quot;: &quot;openfast_volturnus_fatigue&quot;,
+  &quot;title&quot;: &quot;VolturnUS-S tower-base fatigue loading&quot;,
+  &quot;case&quot;: &quot;Fixed-seed TurbSim NTM wind and JONSWAP waves&quot;,
+  &quot;model_label&quot;: &quot;IEA 15 MW / UMaineSemi, OpenFAST via mcFAST&quot;,
+  &quot;response&quot;: {
+    &quot;sym&quot;: &quot;DEL&quot;,
+    &quot;label&quot;: &quot;Short-term fore-aft damage-equivalent moment range&quot;,
+    &quot;unit&quot;: &quot;N·m&quot;
+  },
+  &quot;seed&quot;: 20260101,
+  &quot;model&quot;: {
+    &quot;module&quot;: &quot;model.py&quot;,
+    &quot;function&quot;: &quot;equivalent_range&quot;
+  },
+  &quot;inputs&quot;: [
+    {
+      &quot;sym&quot;: &quot;U&quot;,
+      &quot;name&quot;: &quot;Target mean hub-height wind speed&quot;,
+      &quot;unit&quot;: &quot;m/s&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: 4,
+        &quot;high&quot;: 25
+      }
+    },
+    {
+      &quot;sym&quot;: &quot;Hs&quot;,
+      &quot;name&quot;: &quot;Significant wave height&quot;,
+      &quot;unit&quot;: &quot;m&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: 4,
+        &quot;high&quot;: 10
+      }
+    },
+    {
+      &quot;sym&quot;: &quot;Tp&quot;,
+      &quot;name&quot;: &quot;Peak wave period&quot;,
+      &quot;unit&quot;: &quot;s&quot;,
+      &quot;distribution&quot;: &quot;uniform&quot;,
+      &quot;params&quot;: {
+        &quot;low&quot;: 7,
+        &quot;high&quot;: 16
+      }
+    }
+  ],
+  &quot;surrogate&quot;: {
+    &quot;type&quot;: &quot;gpr&quot;,
+    &quot;output_transform&quot;: &quot;none&quot;,
+    &quot;nugget&quot;: 0.003,
+    &quot;n_restarts&quot;: 2,
+    &quot;length_scale_bounds&quot;: [
+      0.01,
+      100.0
+    ],
+    &quot;input_transform&quot;: {}
+  },
+  &quot;active_learning&quot;: {
+    &quot;acquisition&quot;: &quot;archived_peak_design&quot;,
+    &quot;n_init&quot;: 12,
+    &quot;budget&quot;: 42,
+    &quot;pool_size&quot;: 4096,
+    &quot;sobol_checkpoint_every&quot;: 4,
+    &quot;test_size&quot;: 20
+  },
+  &quot;sobol&quot;: {
+    &quot;estimator&quot;: &quot;builtin&quot;,
+    &quot;base_samples&quot;: 8192,
+    &quot;checkpoint_base_samples&quot;: 2048,
+    &quot;bootstrap_resamples&quot;: 150,
+    &quot;confidence_level&quot;: 0.95
+  },
+  &quot;reference&quot;: {
+    &quot;type&quot;: &quot;none&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;index_absolute_tolerance&quot;: 0.1,
+    &quot;tie_tolerance&quot;: 0.02,
+    &quot;min_test_r2&quot;: 0.9
+  },
+  &quot;source_run&quot;: &quot;20261217T043533Z-17d080c9&quot;,
+  &quot;fatigue&quot;: {
+    &quot;window_s&quot;: [
+      200,
+      4000
+    ],
+    &quot;exponent&quot;: 4,
+    &quot;frequency_Hz&quot;: 1,
+    &quot;channel&quot;: &quot;TwrBsMyt&quot;
+  }
+}</pre></details><details><summary>Implementation record</summary><ul class='notes'><li>Rainflow moment ranges counted on signed TwrBsMyt. Matérn GPR selected by repeated training-only cross-validation.</li><li>The design was acquired for peak bending. The learning curve retrospectively refits the selected fatigue model on growing subsets.</li></ul></details><details><summary>Scientific results (results.json, without history and training data)</summary><pre>{
+  &quot;schema&quot;: &quot;surrogate-gsa/1&quot;,
+  &quot;project&quot;: &quot;openfast_volturnus_fatigue&quot;,
+  &quot;project_dir&quot;: &quot;projects/openfast_volturnus_fatigue&quot;,
+  &quot;run_id&quot;: &quot;20261217T065842Z-616e4ab4&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;source_run&quot;: &quot;20261217T043533Z-17d080c9&quot;,
+  &quot;seed&quot;: 20260101,
+  &quot;fatigue&quot;: {
+    &quot;window_s&quot;: [
+      200,
+      4000
+    ],
+    &quot;exponent&quot;: 4,
+    &quot;frequency_Hz&quot;: 1,
+    &quot;channel&quot;: &quot;TwrBsMyt&quot;
+  },
+  &quot;method&quot;: &quot;Rainflow moment ranges counted on signed TwrBsMyt. Mat\u00e9rn GPR selected by repeated training-only cross-validation.&quot;,
+  &quot;surrogate&quot;: {
+    &quot;type&quot;: &quot;gpr&quot;,
+    &quot;output_transform&quot;: &quot;none&quot;,
+    &quot;nugget&quot;: 0.003,
+    &quot;n_restarts&quot;: 2,
+    &quot;length_scale_bounds&quot;: [
+      0.01,
+      100.0
+    ],
+    &quot;input_transform&quot;: {},
+    &quot;acquisition&quot;: &quot;archived_peak_design&quot;,
+    &quot;n_init&quot;: 12,
+    &quot;budget&quot;: 42,
+    &quot;pool_size&quot;: 4096,
+    &quot;sobol_checkpoint_every&quot;: 4,
+    &quot;test_size&quot;: 20,
+    &quot;used&quot;: true,
+    &quot;kernel&quot;: &quot;Constant * Matern 5/2 ARD + fixed white noise&quot;,
+    &quot;initial_design&quot;: &quot;Latin hypercube from the peak study&quot;,
+    &quot;acquisition_formula&quot;: &quot;Replay of the peak bending design&quot;,
+    &quot;final_metrics&quot;: {
+      &quot;n_train&quot;: 42,
+      &quot;r2&quot;: 0.9890608479741735,
+      &quot;mae&quot;: 3063072.9147626795,
+      &quot;rmse&quot;: 3771909.763813884
+    },
+    &quot;hyperparameters&quot;: {
+      &quot;signal_variance_normalized&quot;: 12.17285983714053,
+      &quot;length_scales_scaled_units&quot;: {
+        &quot;U&quot;: 8.288091485855098,
+        &quot;Hs&quot;: 3.6413521771636033,
+        &quot;Tp&quot;: 0.6873606228361935
+      },
+      &quot;nugget&quot;: 0.003,
+      &quot;log_marginal_likelihood&quot;: 4.702622804536219
+    },
+    &quot;optimizer_warnings&quot;: 0
+  },
+  &quot;holdout&quot;: {
+    &quot;X&quot;: [
+      [
+        14.755141135175858,
+        5.3695736216440055,
+        9.181167457865815
+      ],
+      [
+        22.471612468097177,
+        8.665097953309544,
+        11.0060044911428
+      ],
+      [
+        18.592825918711533,
+        7.7358036011433375,
+        14.500845980124103
+      ],
+      [
+        14.510267041554505,
+        8.554050865853949,
+        8.802552946956478
+      ],
+      [
+        17.998191116096617,
+        5.617609991918082,
+        10.700913515607754
+      ],
+      [
+        7.021521314879929,
+        8.13193022426509,
+        12.71195936549771
+      ],
+      [
+        12.205481265194,
+        7.602020137275566,
+        7.363430462992976
+      ],
+      [
+        8.351775441982603,
+        6.52849764867043,
+        10.602461279380345
+      ],
+      [
+        4.654754485327779,
+        9.59940851085652,
+        10.495673260126596
+      ],
+      [
+        21.12005750481466,
+        6.47742617376821,
+        9.716598619214
+      ],
+      [
+        11.314427034074612,
+        9.536959326735838,
+        13.737151614398947
+      ],
+      [
+        19.038084222929985,
+        7.099367163902957,
+        15.447592466392901
+      ],
+      [
+        22.422315319564678,
+        5.682634977528476,
+        7.288357952251864
+      ],
+      [
+        19.966309449030625,
+        7.381268345117608,
+        12.132200527677815
+      ],
+      [
+        19.310187519209435,
+        9.08576947318792,
+        14.854103466822755
+      ],
+      [
+        4.560982721941112,
+        7.017982117795034,
+        12.29517788164187
+      ],
+      [
+        5.053309910507753,
+        7.368410627835555,
+        14.055741163835414
+      ],
+      [
+        13.17986422831006,
+        4.523670675427121,
+        15.94238755545032
+      ],
+      [
+        4.979341598312356,
+        9.233913209192153,
+        11.297186866283548
+      ],
+      [
+        5.496664390225467,
+        9.66756412761115,
+        11.27016618700738
+      ]
+    ],
+    &quot;y&quot;: [
+      165015033.2937055,
+      192209130.84222728,
+      134644433.87794805,
+      247352392.98628736,
+      140946968.0281889,
+      139063466.55240312,
+      217785575.9124105,
+      147021128.35960189,
+      193640312.0124824,
+      183037387.36815393,
+      147727610.30795673,
+      126546297.01099037,
+      189857709.96972573,
+      151075957.42918593,
+      147442904.12502676,
+      114168123.57131761,
+      108817198.6582874,
+      102259247.11832842,
+      165748281.88191745,
+      174975370.09353274
+    ],
+    &quot;predicted&quot;: [
+      162353105.7144412,
+      191394493.55207688,
+      138953979.05466264,
+      247089386.06931105,
+      141642120.9364313,
+      135287884.95235652,
+      220173812.40472442,
+      140753861.46579745,
+      194816052.2584592,
+      180466546.23650327,
+      146472610.75942254,
+      133784984.51865913,
+      188585187.43388993,
+      152550194.05903068,
+      150067757.09042373,
+      121526680.57016222,
+      109336212.45156184,
+      96913999.89670429,
+      170333621.2168828,
+      179641435.61765695
+    ]
+  },
+  &quot;cross_validation&quot;: {
+    &quot;folds&quot;: 5,
+    &quot;repeats&quot;: 3,
+    &quot;candidates&quot;: [
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;none&quot;,
+          &quot;nugget&quot;: 0.003,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {}
+        },
+        &quot;rmse&quot;: 8651052.482589316
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;none&quot;,
+          &quot;nugget&quot;: 0.03,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {}
+        },
+        &quot;rmse&quot;: 8913446.891123844
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;none&quot;,
+          &quot;nugget&quot;: 0.003,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {
+            &quot;U&quot;: &quot;log&quot;
+          }
+        },
+        &quot;rmse&quot;: 9434082.650477614
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;none&quot;,
+          &quot;nugget&quot;: 0.03,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {
+            &quot;U&quot;: &quot;log&quot;
+          }
+        },
+        &quot;rmse&quot;: 9601476.672572222
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;log&quot;,
+          &quot;nugget&quot;: 0.03,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {}
+        },
+        &quot;rmse&quot;: 10587784.271638855
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;log&quot;,
+          &quot;nugget&quot;: 0.003,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {
+            &quot;U&quot;: &quot;log&quot;
+          }
+        },
+        &quot;rmse&quot;: 11180819.09253837
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;log&quot;,
+          &quot;nugget&quot;: 0.03,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {
+            &quot;U&quot;: &quot;log&quot;
+          }
+        },
+        &quot;rmse&quot;: 11299617.822979366
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;log&quot;,
+          &quot;nugget&quot;: 1e-06,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {}
+        },
+        &quot;rmse&quot;: 11667139.89494317
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;log&quot;,
+          &quot;nugget&quot;: 0.003,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {}
+        },
+        &quot;rmse&quot;: 12053413.097996578
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;none&quot;,
+          &quot;nugget&quot;: 1e-06,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {
+            &quot;U&quot;: &quot;log&quot;
+          }
+        },
+        &quot;rmse&quot;: 12172642.771710198
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;none&quot;,
+          &quot;nugget&quot;: 1e-06,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {}
+        },
+        &quot;rmse&quot;: 12493418.435921693
+      },
+      {
+        &quot;settings&quot;: {
+          &quot;type&quot;: &quot;gpr&quot;,
+          &quot;output_transform&quot;: &quot;log&quot;,
+          &quot;nugget&quot;: 1e-06,
+          &quot;n_restarts&quot;: 2,
+          &quot;length_scale_bounds&quot;: [
+            0.01,
+            100.0
+          ],
+          &quot;input_transform&quot;: {
+            &quot;U&quot;: &quot;log&quot;
+          }
+        },
+        &quot;rmse&quot;: 12745584.36580144
+      }
+    ],
+    &quot;warnings&quot;: 1
+  },
+  &quot;sobol&quot;: [
+    {
+      &quot;sym&quot;: &quot;U&quot;,
+      &quot;s1&quot;: 0.04747548407765221,
+      &quot;st&quot;: 0.04838143706226455,
+      &quot;s1lo&quot;: 0.04135354332105928,
+      &quot;s1hi&quot;: 0.052576522627995066,
+      &quot;stlo&quot;: 0.04683796150444694,
+      &quot;sthi&quot;: 0.04985198271268887
+    },
+    {
+      &quot;sym&quot;: &quot;Hs&quot;,
+      &quot;s1&quot;: 0.33978888068269497,
+      &quot;st&quot;: 0.39309594747475857,
+      &quot;s1lo&quot;: 0.3243613706701375,
+      &quot;s1hi&quot;: 0.3553599249655299,
+      &quot;stlo&quot;: 0.3813930382169505,
+      &quot;sthi&quot;: 0.40821100697884766
+    },
+    {
+      &quot;sym&quot;: &quot;Tp&quot;,
+      &quot;s1&quot;: 0.5591617164211431,
+      &quot;st&quot;: 0.6127707200674667,
+      &quot;s1lo&quot;: 0.5402231528478783,
+      &quot;s1hi&quot;: 0.5811717775069243,
+      &quot;stlo&quot;: 0.5962125244019871,
+      &quot;sthi&quot;: 0.6295637015769318
+    }
+  ],
+  &quot;interaction_share&quot;: {
+    &quot;estimate&quot;: 0.0535739188185097,
+    &quot;definition&quot;: &quot;1 - sum(S1), paired-row percentile bootstrap 95% interval&quot;,
+    &quot;lo&quot;: 0.022267168457170562,
+    &quot;hi&quot;: 0.07548147759273588
+  },
+  &quot;sobol_checkpoints&quot;: [
+    {
+      &quot;n_train&quot;: 12,
+      &quot;r2&quot;: 0.9410741607200325,
+      &quot;s1&quot;: [
+        0.02771232870686327,
+        0.2636743898910415,
+        0.6850694441826357
+      ],
+      &quot;st&quot;: [
+        0.030952490702242152,
+        0.28436655688195384,
+        0.7085796157310047
+      ],
+      &quot;max_index_change&quot;: null
+    },
+    {
+      &quot;n_train&quot;: 16,
+      &quot;r2&quot;: 0.9773462415166154,
+      &quot;s1&quot;: [
+        0.0441610241956149,
+        0.3278257694723201,
+        0.580346951522789
+      ],
+      &quot;st&quot;: [
+        0.04601662675445232,
+        0.3753006450816919,
+        0.6272825747451255
+      ],
+      &quot;max_index_change&quot;: 0.10472249265984668
+    },
+    {
+      &quot;n_train&quot;: 20,
+      &quot;r2&quot;: 0.9849991547380746,
+      &quot;s1&quot;: [
+        0.0517612282810283,
+        0.30566093213982914,
+        0.5743600395780124
+      ],
+      &quot;st&quot;: [
+        0.05504669139564647,
+        0.37247115437847295,
+        0.6411887249589034
+      ],
+      &quot;max_index_change&quot;: 0.022164837332490972
+    },
+    {
+      &quot;n_train&quot;: 24,
+      &quot;r2&quot;: 0.9856703024996684,
+      &quot;s1&quot;: [
+        0.05564125569996872,
+        0.3188243594629892,
+        0.5693066516985056
+      ],
+      &quot;st&quot;: [
+        0.05708250149418381,
+        0.37440033080462287,
+        0.6251488034510372
+      ],
+      &quot;max_index_change&quot;: 0.01603992150786626
+    },
+    {
+      &quot;n_train&quot;: 28,
+      &quot;r2&quot;: 0.9829719507667789,
+      &quot;s1&quot;: [
+        0.05371905634577815,
+        0.35361687753281573,
+        0.5436677458282871
+      ],
+      &quot;st&quot;: [
+        0.05459581313643403,
+        0.4022741489520371,
+        0.592090441555656
+      ],
+      &quot;max_index_change&quot;: 0.03479251806982653
+    },
+    {
+      &quot;n_train&quot;: 32,
+      &quot;r2&quot;: 0.9863842131490759,
+      &quot;s1&quot;: [
+        0.04647701329556698,
+        0.34024375908056054,
+        0.5659796249100454
+      ],
+      &quot;st&quot;: [
+        0.047531687027198656,
+        0.38696080918520886,
+        0.613010490354886
+      ],
+      &quot;max_index_change&quot;: 0.022311879081758246
+    },
+    {
+      &quot;n_train&quot;: 36,
+      &quot;r2&quot;: 0.9871928370345339,
+      &quot;s1&quot;: [
+        0.046650243093772636,
+        0.33918607016948243,
+        0.5662532977736346
+      ],
+      &quot;st&quot;: [
+        0.04752659272400179,
+        0.38665578593366046,
+        0.6140086138956322
+      ],
+      &quot;max_index_change&quot;: 0.001057688911078103
+    },
+    {
+      &quot;n_train&quot;: 40,
+      &quot;r2&quot;: 0.9874887278693636,
+      &quot;s1&quot;: [
+        0.0491001176170496,
+        0.3372852288343995,
+        0.5585753436812526
+      ],
+      &quot;st&quot;: [
+        0.05037672262191092,
+        0.39204057419538046,
+        0.6134383565189159
+      ],
+      &quot;max_index_change&quot;: 0.007677954092382033
+    },
+    {
+      &quot;n_train&quot;: 42,
+      &quot;r2&quot;: 0.9890608479741735,
+      &quot;s1&quot;: [
+        0.04757681735563234,
+        0.33945998266822996,
+        0.5590599575676156
+      ],
+      &quot;st&quot;: [
+        0.048390001105599545,
+        0.39316868361662216,
+        0.6127051016828815
+      ],
+      &quot;max_index_change&quot;: 0.0021747538338304784
+    }
+  ],
+  &quot;convergence&quot;: [
+    {
+      &quot;n_train&quot;: 12,
+      &quot;r2&quot;: 0.9410741607200325,
+      &quot;max_index_change&quot;: null
+    },
+    {
+      &quot;n_train&quot;: 16,
+      &quot;r2&quot;: 0.9773462415166154,
+      &quot;max_index_change&quot;: 0.10472249265984668
+    },
+    {
+      &quot;n_train&quot;: 20,
+      &quot;r2&quot;: 0.9849991547380746,
+      &quot;max_index_change&quot;: 0.022164837332490972
+    },
+    {
+      &quot;n_train&quot;: 24,
+      &quot;r2&quot;: 0.9856703024996684,
+      &quot;max_index_change&quot;: 0.01603992150786626
+    },
+    {
+      &quot;n_train&quot;: 28,
+      &quot;r2&quot;: 0.9829719507667789,
+      &quot;max_index_change&quot;: 0.03479251806982653
+    },
+    {
+      &quot;n_train&quot;: 32,
+      &quot;r2&quot;: 0.9863842131490759,
+      &quot;max_index_change&quot;: 0.022311879081758246
+    },
+    {
+      &quot;n_train&quot;: 36,
+      &quot;r2&quot;: 0.9871928370345339,
+      &quot;max_index_change&quot;: 0.001057688911078103
+    },
+    {
+      &quot;n_train&quot;: 40,
+      &quot;r2&quot;: 0.9874887278693636,
+      &quot;max_index_change&quot;: 0.007677954092382033
+    },
+    {
+      &quot;n_train&quot;: 42,
+      &quot;r2&quot;: 0.9890608479741735,
+      &quot;max_index_change&quot;: 0.0021747538338304784
+    }
+  ],
+  &quot;estimator_crosscheck&quot;: {
+    &quot;estimator&quot;: &quot;salib&quot;,
+    &quot;rows&quot;: [
+      {
+        &quot;sym&quot;: &quot;U&quot;,
+        &quot;s1&quot;: 0.04755053046841138,
+        &quot;st&quot;: 0.04838437328766405,
+        &quot;s1lo&quot;: 0.04149820676092254,
+        &quot;s1hi&quot;: 0.053602854175900216,
+        &quot;stlo&quot;: 0.04729563247661683,
+        &quot;sthi&quot;: 0.04947311409871126
+      },
+      {
+        &quot;sym&quot;: &quot;Hs&quot;,
+        &quot;s1&quot;: 0.33951659838660425,
+        &quot;st&quot;: 0.39310739756154645,
+        &quot;s1lo&quot;: 0.3234789948329036,
+        &quot;s1hi&quot;: 0.3555542019403049,
+        &quot;stlo&quot;: 0.3782032847127275,
+        &quot;sthi&quot;: 0.4080115104103654
+      },
+      {
+        &quot;sym&quot;: &quot;Tp&quot;,
+        &quot;s1&quot;: 0.5591859672588191,
+        &quot;st&quot;: 0.6126102839737859,
+        &quot;s1lo&quot;: 0.543558765895346,
+        &quot;s1hi&quot;: 0.5748131686222921,
+        &quot;stlo&quot;: 0.5989466001716994,
+        &quot;sthi&quot;: 0.6262739677758724
+      }
+    ],
+    &quot;max_absolute_difference&quot;: 0.0002722822960907201
+  },
+  &quot;sobol_settings&quot;: {
+    &quot;estimator&quot;: &quot;builtin&quot;,
+    &quot;base_samples&quot;: 8192,
+    &quot;checkpoint_base_samples&quot;: 2048,
+    &quot;bootstrap_resamples&quot;: 150,
+    &quot;confidence_level&quot;: 0.95,
+    &quot;surrogate_evaluations&quot;: 40960,
+    &quot;interval_meaning&quot;: &quot;Intervals cover Monte Carlo error on the surrogate only.&quot;
+  },
+  &quot;reference&quot;: null,
+  &quot;solver_flags&quot;: [
+    &quot;induction factor&quot;,
+    &quot;invalid output specifier&quot;,
+    &quot;large blade deflection&quot;,
+    &quot;mach number exceeds&quot;,
+    &quot;rosco warning&quot;,
+    &quot;small angle assumption&quot;
+  ],
+  &quot;validation&quot;: {
+    &quot;min_test_r2&quot;: 0.9,
+    &quot;surrogate_accuracy_passed&quot;: true,
+    &quot;model_checks&quot;: [
+      {
+        &quot;name&quot;: &quot;Cycle counts and normalization&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;Matched the MathWorks reversal example and a constant-range signal with a plateau.&quot;
+      },
+      {
+        &quot;name&quot;: &quot;OpenFAST archive&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;Signed moments checked against archived peaks, units, time grid and termination during extraction. Original holdouts verified and excluded from fitting.&quot;
+      }
+    ],
+    &quot;model_checks_passed&quot;: true,
+    &quot;reference_applicable&quot;: false
+  },
+  &quot;model_evaluations&quot;: {
+    &quot;active_learning_training&quot;: 42,
+    &quot;held_out_test&quot;: 20,
+    &quot;reference_this_run&quot;: 0,
+    &quot;reference_total&quot;: 0,
+    &quot;new_simulations&quot;: 0
+  },
+  &quot;seconds_total&quot;: 7.27504815699649,
+  &quot;reproduction_command&quot;: &quot;uv run python projects/openfast_volturnus_fatigue/study.py&quot;
+}</pre></details><details><summary>Execution, tests and reproduction</summary><pre>{
+  &quot;execution&quot;: {
+    &quot;results&quot;: &quot;runs/openfast_volturnus_fatigue/20261217T065842Z-616e4ab4/results.json&quot;,
+    &quot;seconds_total&quot;: 7.27504815699649
+  },
+  &quot;tests&quot;: {
+    &quot;total&quot;: 23,
+    &quot;passed&quot;: 23,
+    &quot;successful&quot;: true,
+    &quot;suites&quot;: [
+      {
+        &quot;suite&quot;: &quot;.claude/skills/surrogate-gsa/tests&quot;,
+        &quot;command&quot;: [
+          &quot;python&quot;,
+          &quot;-B&quot;,
+          &quot;-m&quot;,
+          &quot;unittest&quot;,
+          &quot;discover&quot;,
+          &quot;-s&quot;,
+          &quot;.claude/skills/surrogate-gsa/tests&quot;,
+          &quot;-v&quot;
+        ],
+        &quot;exit_code&quot;: 0,
+        &quot;output&quot;: &quot;test_accounting_repeatability_and_all_acquisitions (test_engine.ActiveLearningTests.test_accounting_repeatability_and_all_acquisitions) ... ok\ntest_log_transform_rejects_nonpositive (test_engine.ActiveLearningTests.test_log_transform_rejects_nonpositive) ... ok\ntest_invalid_active_learning_settings_rejected (test_engine.DistributionTests.test_invalid_active_learning_settings_rejected) ... ok\ntest_invalid_inputs_rejected (test_engine.DistributionTests.test_invalid_inputs_rejected) ... ok\ntest_lognormal_uses_arithmetic_mean_and_cov (test_engine.DistributionTests.test_lognormal_uses_arithmetic_mean_and_cov) ... ok\ntest_example_model_checks_pass (test_engine.ModelTests.test_example_model_checks_pass) ... ok\ntest_truss_inactive_vertical_area_is_weak (test_engine.ModelTests.test_truss_inactive_vertical_area_is_weak) ... ok\ntest_example_projects_load_and_template_is_valid_json (test_engine.ProjectConfigTests.test_example_projects_load_and_template_is_valid_json) ... ok\ntest_missing_seed_rejected (test_engine.ProjectConfigTests.test_missing_seed_rejected) ... ok\ntest_additive_function_exact_and_unclipped (test_engine.SobolEstimatorTests.test_additive_function_exact_and_unclipped) ... ok\ntest_compare_tie_tolerance_and_ranking (test_engine.SobolEstimatorTests.test_compare_tie_tolerance_and_ranking) ... ok\ntest_direct_ishigami_matches_closed_form (test_engine.SobolEstimatorTests.test_direct_ishigami_matches_closed_form) ... ok\ntest_salib_backend_matches_closed_form_and_builtin (test_engine.SobolEstimatorTests.test_salib_backend_matches_closed_form_and_builtin) ... ok\ntest_zero_variance_raises (test_engine.SobolEstimatorTests.test_zero_variance_raises) ... ok\ntest_active_kriging_case_order_and_partition (test_openfast.OpenFASTTests.test_active_kriging_case_order_and_partition) ... ok\ntest_jonswap_and_turbsim (test_openfast.OpenFASTTests.test_jonswap_and_turbsim) ... ok\ntest_peak_and_invalid_histories (test_openfast.OpenFASTTests.test_peak_and_invalid_histories) ... ok\ntest_project (test_openfast.OpenFASTTests.test_project) ... ok\ntest_scalar_edit (test_openfast.OpenFASTTests.test_scalar_edit) ... ok\n\n----------------------------------------------------------------------\nRan 19 tests in 1.789s\n\nOK\nTurbSim NTM B, URef=10.125, 49 x 49 over 320 x 296 m, dt=0.05 s, JONSWAP gamma=3.3\nTurbSim NTM B, URef=10, 25 x 25 over 320 x 296 m, dt=0.05 s, JONSWAP gamma=3.3\n&quot;
+      },
+      {
+        &quot;suite&quot;: &quot;projects/openfast_volturnus_fatigue/tests&quot;,
+        &quot;command&quot;: [
+          &quot;python&quot;,
+          &quot;-B&quot;,
+          &quot;-m&quot;,
+          &quot;unittest&quot;,
+          &quot;discover&quot;,
+          &quot;-s&quot;,
+          &quot;projects/openfast_volturnus_fatigue/tests&quot;,
+          &quot;-v&quot;
+        ],
+        &quot;exit_code&quot;: 0,
+        &quot;output&quot;: &quot;test_invalid_history (test_fatigue.FatigueTests.test_invalid_history) ... ok\ntest_reference_and_plateau (test_fatigue.FatigueTests.test_reference_and_plateau) ... ok\ntest_residue (test_fatigue.FatigueTests.test_residue) ... ok\ntest_signed_ranges_and_frequency (test_fatigue.FatigueTests.test_signed_ranges_and_frequency) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n&quot;
+      }
+    ]
+  },
+  &quot;generated_files&quot;: [
+    &quot;runs/openfast_volturnus_fatigue/20261217T065842Z-616e4ab4/results.json&quot;,
+    &quot;runs/openfast_volturnus_fatigue/20261217T065842Z-616e4ab4/report.json&quot;,
+    &quot;runs/openfast_volturnus_fatigue/20261217T065842Z-616e4ab4/report.html&quot;
+  ],
+  &quot;reproduction_command&quot;: &quot;uv run python projects/openfast_volturnus_fatigue/study.py&quot;
+}</pre></details></section>
+<footer class="footer">Rendered from this run's results.json, project.json and notes.json by the surrogate-gsa skill. No illustrative values are used.</footer>
+</main></div></body></html>

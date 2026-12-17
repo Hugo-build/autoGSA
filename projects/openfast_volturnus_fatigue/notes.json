@@ -1,0 +1,25 @@
+{
+  "run_id": "20261217T065842Z-616e4ab4",
+  "overview": "Short-term tower-base damage-equivalent moment ranges were calculated from signed OpenFAST histories. The GPR used 42 archived training cases and scored R² 0.9891 on 20 held-out cases.",
+  "assumptions": [
+    "Illustrative Wöhler exponent 4 and reference frequency 1 Hz. Residual half cycles included. Fixed seeds and independent uniform wind and wave inputs."
+  ],
+  "implementation": [
+    "Rainflow moment ranges counted on signed TwrBsMyt. Matérn GPR selected by repeated training-only cross-validation.",
+    "The design was acquired for peak bending. The learning curve retrospectively refits the selected fatigue model on growing subsets."
+  ],
+  "analysis": [
+    "Total effects in descending order with Monte Carlo intervals. Tp ST 0.613 [0.596, 0.630], S1 0.559 · Hs ST 0.393 [0.381, 0.408], S1 0.340 · U ST 0.048 [0.047, 0.050], S1 0.047",
+    "Interaction share from the first-order sum is 0.054. Maximum estimator difference is 0.0003.",
+    "R² changed from 0.9411 to 0.9891. Training cross-validation RMSE was 8.65 MN·m. Holdout RMSE was 3.77 MN·m and MAE was 3.06 MN·m.",
+    "Recent maximum changes in S1 or ST were 0.0011, 0.0077, 0.0022."
+  ],
+  "warnings": [
+    "No direct Sobol reference. Intervals cover Monte Carlo error on the fitted surrogate only. The holdout and training design cover different parts of the input space.",
+    "This is a short-term moment range. Lifetime damage requires site exposure, local stress conversion and material fatigue data.",
+    "Archived solver flags include induction factor, invalid output specifier, large blade deflection, mach number exceeds, rosco warning, small angle assumption."
+  ],
+  "next_actions": [
+    "Check additional seeds and the selected structural detail before drawing design conclusions."
+  ]
+}

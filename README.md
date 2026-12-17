@@ -31,7 +31,9 @@ reference check (analytical / direct Monte Carlo) → agent-written interpretati
 |---|---|
 | [`.claude/skills/surrogate-gsa/SKILL.md`](.claude/skills/surrogate-gsa/SKILL.md) | The skill: the step-by-step workflow the agent follows |
 | `.claude/skills/surrogate-gsa/scripts/` | `run_gsa.py`, `render_report.py` and the `autogsa` engine (GPR, acquisitions, Sobol) |
-| `.claude/skills/surrogate-gsa/examples/` | Three worked case studies from the paper |
+| `.claude/skills/surrogate-gsa/examples/` | Three worked case studies from the paper and VolturnUS-S examples |
+| [OpenFAST active Kriging results](.claude/skills/surrogate-gsa/examples/openfast_volturnus_ak/README.md) | Final report, checkpoint history and reusable peak bending predictor |
+| [OpenFAST time-domain example](projects/openfast_volturnus/problem.md) | TurbSim wind and JONSWAP waves on VolturnUS-S using the mcFAST CLI |
 | `.claude/skills/surrogate-gsa/templates/project/` | Starting point for a new project |
 | `.claude/skills/surrogate-gsa/references/` | Methodology, case-study guide, file contracts |
 | `.agents/skills/surrogate-gsa` | Symlink to the same skill for Codex and other agents |

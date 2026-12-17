@@ -31,6 +31,7 @@ These case-local copies preserve results, reports, and available model artifacts
 | Ten-bar truss | [Report](../examples/ten_bar_truss/reference-run/report.html) · [Results](../examples/ten_bar_truss/reference-run/results.json) | `runs/ten_bar_truss/latest/` |
 | Mass–spring–damper | [Report](../examples/mass_spring_damper/reference-run/report.html) · [Results](../examples/mass_spring_damper/reference-run/results.json) | `runs/mass_spring_damper/latest/` |
 | IEA 15 MW / VolturnUS-S | [RAFT case handoff](../examples/raft_volturnus/README.md) | `runs/raft_volturnus_*/` |
+| OpenFAST / VolturnUS-S | [Worked example](../examples/openfast_volturnus_ak/README.md) · [Report](../examples/openfast_volturnus_ak/reference-run/report.html) · [Results](../examples/openfast_volturnus_ak/reference-run/results.json) | `runs/openfast_volturnus_ak/` |
 
 The first three examples have analytical or direct-simulator Sobol references. The VolturnUS-S archive instead contains prior surrogate estimates and their held-out prediction checks. Its estimates apply to the documented operating conditions and input laws.
 
@@ -59,6 +60,12 @@ have S1 ≈ 0 but ST 0.40 and 0.11, because they act through the detuning ω −
 integrator is checked against the closed-form forced response. The quantity of interest depends on
 modelling choices (20 s window, start from rest, transient included); state these in the report.
 
+## OpenFAST time-domain companion
+
+Start with the [completed active Kriging example](../examples/openfast_volturnus_ak/README.md). The final fit reached R² 0.9532 on the same 20 holdouts after 42 training cases. Its saved report supports prediction and verification without a simulator. Use the archived checkpoints to separate the effect of changing wind-speed scaling and smoothing from the effect of adding simulations. Sobol convergence remains unconfirmed.
+
+Use the [mcFAST CLI project](../../../../projects/openfast_volturnus/problem.md) for the IEA 15 MW UMaineSemi deck. It combines the RAFT environmental inputs with the mass–spring–damper approach to positive peaks. The adapter generates fixed-seed TurbSim wind and JONSWAP waves. Check grid coverage for the moving rotor and tower. Check the solver warnings and startup window before interpreting the absolute TwrBsMyt maximum. The example includes a smoke test and a proposed study. For long records, see the [active Kriging project](../../../../projects/openfast_volturnus/ak_gsa/problem.md). Check runs/openfast_volturnus_ak before launching any new cases.
+
 ## Mapping a new problem to a case
 
 | Your model looks like… | Start from | Adjust |
@@ -66,4 +73,4 @@ modelling choices (20 s window, start from rest, transient included); state thes
 | cheap closed-form or test function | Ishigami | budget ~40d |
 | static FE / structural / steady-state solver, outputs smooth in inputs | truss | budget ~12d; `length_scale_bounds` up to 1000 |
 | time-domain simulation, extremes, amplitudes, positive and heavy-tailed outputs | mass–spring–damper | log transform; budget ~30d |
-| expensive (minutes per run) | any | `reference.type: "none"`, smaller test set, ask the human about the budget |
+| expensive (minutes per run) | [OpenFAST batch refinement](../examples/openfast_volturnus_ak/README.md) | `reference.type: "none"`, smaller test set, ask the human about the budget |

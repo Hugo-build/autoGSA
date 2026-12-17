@@ -1,0 +1,22 @@
+{
+  "name": "openfast_volturnus_ak",
+  "title": "VolturnUS-S active Kriging — time-domain tower-base bending",
+  "case": "Fixed-seed TurbSim NTM wind and JONSWAP waves",
+  "model_label": "IEA 15 MW / UMaineSemi, OpenFAST via mcFAST",
+  "response": {"sym": "M_peak", "label": "Maximum absolute fore-aft tower-base moment, 200–4000 s", "unit": "N·m"},
+  "seed": 20260101,
+  "model": {"module": "model.py", "function": "evaluate"},
+  "inputs": [
+    {"sym": "U", "name": "Target mean hub-height wind speed", "unit": "m/s", "distribution": "uniform", "params": {"low": 4, "high": 25}},
+    {"sym": "Hs", "name": "Significant wave height", "unit": "m", "distribution": "uniform", "params": {"low": 4, "high": 10}},
+    {"sym": "Tp", "name": "Peak wave period", "unit": "s", "distribution": "uniform", "params": {"low": 7, "high": 16}}
+  ],
+  "surrogate": {"type": "gpr", "output_transform": "log", "nugget": 1e-6, "n_restarts": 2, "length_scale_bounds": [0.01, 100.0]},
+  "active_learning": {
+    "acquisition": "log_amplitude",
+    "n_init": 12, "budget": 26, "pool_size": 4096, "sobol_checkpoint_every": 4, "test_size": 20
+  },
+  "sobol": {"estimator": "builtin", "base_samples": 8192, "checkpoint_base_samples": 2048, "bootstrap_resamples": 150, "confidence_level": 0.95},
+  "reference": {"type": "none"},
+  "validation": {"index_absolute_tolerance": 0.10, "tie_tolerance": 0.02, "min_test_r2": 0.90}
+}
